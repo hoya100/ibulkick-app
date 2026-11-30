@@ -9,7 +9,7 @@ G.engine.dialog=(function(){
   D.clear=function(){if(!txt)return;txt.textContent='';arrow.style.visibility='hidden'};
   D.isTyping=()=>typing;
   D.type=function(text,tp,sfx){tp=tp||{m:1,p:1};if(!box)D.show();return new Promise(res=>{typing=true;full=text;resolve=res;let k=0;txt.textContent='';arrow.style.visibility='hidden';const base=D.speed*tp.m;
-    const step=()=>{k++;txt.textContent=text.slice(0,k);txt.scrollTop=txt.scrollHeight;if(k%2===0&&sfx!==false)G.audio.beep(480+Math.random()*140,.04);
+    const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');const step=()=>{k++;txt.innerHTML=esc(text.slice(0,k))+'<span class="rest">'+esc(text.slice(k))+'</span>';txt.scrollTop=txt.scrollHeight;if(k%2===0&&sfx!==false)G.audio.beep(480+Math.random()*140,.04);
       if(k>=text.length){finish();return}
       const ch=text[k-1];let d=base;if(ch===','||ch==='，')d+=base*3*tp.p;else if(ch==='.'||ch==='…')d+=base*5*tp.p;else if(ch==='?'||ch==='!')d+=base*4*tp.p;timer=setTimeout(step,d)};
     timer=setTimeout(step,base)})};

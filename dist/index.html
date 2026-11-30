@@ -470,6 +470,28 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 .story .rdim{display:none}
 @media(min-aspect-ratio:1/1){.rb{right:auto;width:54%;left:2.5%;top:5%;bottom:max(25%,150px);background:linear-gradient(#fbf4dee8,#efe2bbe8)}}
 @media(max-aspect-ratio:1/1){.rb{top:3%;bottom:50%}}
+
+/* ===== 글꼴·대사창·효과음 글자 개선 ===== */
+:root{--f-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;--f-serif:"AppleMyungjo","Noto Serif KR","Noto Serif CJK KR","Batang","Nanum Myeongjo",serif}
+.dlg .rest{visibility:hidden}
+.dlg:before{background:linear-gradient(#f6dc8e,#9a6b22)}
+.dlg:after{background:linear-gradient(rgba(54,24,18,.97),rgba(28,10,10,.98))}
+.dlg .tag{background:linear-gradient(#f2d36e,#b98a28);color:#2a1206;font:900 15px var(--f-serif);letter-spacing:1.5px;text-shadow:0 1px 0 #fff6c8aa}
+.dlg.narr .tag{background:linear-gradient(#7a5a3c,#46301e);color:#f6dfae;text-shadow:none}
+.dlg .txt{font:600 clamp(15px,3.9vw,20px)/1.75 var(--f-family);color:#fff4e2;letter-spacing:.012em;text-shadow:0 1px 0 #000a;word-break:keep-all;overflow-wrap:anywhere}
+.story .sfx{position:absolute;left:50%;top:36%;transform:translateX(-50%);font:900 clamp(30px,9vw,56px) var(--f-serif);font-style:italic;letter-spacing:2px;white-space:nowrap;background:linear-gradient(#fffbe0,#ffcf4a 55%,#e8902a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(3px 3px 0 #2a0f08) drop-shadow(-1px -1px 0 #2a0f08) drop-shadow(1px -1px 0 #2a0f08);opacity:0;pointer-events:none}
+.story .sfx.on{animation:pop .9s forwards}
+.dustw{position:absolute;left:0;right:0;bottom:16%;height:20%;pointer-events:none}
+.dustw i{position:absolute;bottom:0;width:7vmin;height:7vmin;border-radius:50%;background:radial-gradient(#fff8e8cc,#e8d8b800 70%);animation:dust .9s ease-out forwards;opacity:0}
+@keyframes dust{0%{transform:translate(0,0) scale(.3);opacity:0}25%{opacity:.8}100%{transform:translate(var(--dx,12px),-60px) scale(1.7);opacity:0}}
+.dustw i:nth-child(odd){--dx:-18px}
+/* 설명판 글씨 */
+.rb,.rb *{word-break:keep-all}
+.rb-t{font-family:var(--f-serif);letter-spacing:1.5px}
+.rc h4{font-family:var(--f-serif);letter-spacing:.5px}
+.rc p{text-wrap:balance}
+.gz-c{text-wrap:balance;line-height:1.5}
+@media(max-aspect-ratio:1/1){.rb{top:calc(var(--safe-t,0px) + 54px)}}
 </style></head><body>
 <div id="stage">
  <div id="cine"></div>
@@ -1703,6 +1725,117 @@ G.engine.drawHDFront=function(d,B){
   d.save();d.translate(B.seats.PROSECUTOR.x+90,dy-3);R(d,0,0,60,8,'#efe6cc');R(d,6,-4,50,5,'#fff');d.restore();
   d.save();d.translate(B.seats.LAWYER.x-150,dy-3);R(d,0,0,64,8,'#efe6cc');R(d,6,-4,52,5,'#fff');d.fillStyle='#2a3a8a';d.fillRect(70,-5,34,13);d.restore();
 };
+
+/* ===== 법원 건물 바깥(스토리 컷신용) — 법정 안과 같은 방식으로 직접 그린 고해상도 그림 ===== */
+G.engine.drawCourtExt=function(c){
+  const W=1000,H=625,HZ=350,VX=500;
+  const sd=(i)=>rnd(i*3.1+7);
+  /* 하늘 */
+  R(c,0,0,W,HZ+4,LG(c,0,0,0,HZ,[[0,'#141852'],[.3,'#3d3488'],[.55,'#a1508a'],[.8,'#ff8f7a'],[1,'#ffdca4']]));
+  for(let i=0;i<110;i++){const y=sd(i+40)*190;c.fillStyle='rgba(255,255,255,'+(.15+.5*(1-y/190)*sd(i))+')';c.fillRect(sd(i)*W,y,1.4,1.4)}
+  c.fillStyle=RG(c,300,HZ-6,10,330,[[0,'rgba(255,214,150,.75)'],[.4,'rgba(255,170,120,.3)'],[1,'rgba(255,140,110,0)']]);c.fillRect(0,0,W,HZ+4);
+  /* 구름 */
+  const cloud=(x,y,w,h,a)=>{for(let i=0;i<9;i++){const px=x+(sd(i+x)-.5)*w,py=y+(sd(i+y)-.5)*h*.6,rw=w*(.18+sd(i+9)*.16),rh=h*(.35+sd(i+3)*.3);
+      c.fillStyle='rgba(255,196,190,'+a+')';c.beginPath();c.ellipse(px,py+rh*.25,rw,rh*.8,0,0,7);c.fill();
+      c.fillStyle='rgba(120,90,170,'+(a*.9)+')';c.beginPath();c.ellipse(px,py-rh*.15,rw,rh*.7,0,0,7);c.fill()}};
+  cloud(180,110,300,60,.5);cloud(760,80,260,50,.45);cloud(520,190,380,50,.35);cloud(860,230,220,40,.4);cloud(90,250,200,34,.4);
+  /* 철새 */
+  c.strokeStyle='rgba(40,20,60,.8)';c.lineWidth=1.6;[[620,120],[648,134],[600,142],[690,112]].forEach(([x,y])=>{c.beginPath();c.moveTo(x-8,y+2);c.quadraticCurveTo(x-3,y-5,x,y);c.quadraticCurveTo(x+3,y-5,x+8,y+2);c.stroke()});
+  /* 먼 도시 윤곽 두 겹 */
+  [['rgba(120,84,150,.75)',70,.5],['rgba(54,38,96,.95)',46,.8]].forEach(([col,mh,lit],li)=>{let x=-10;while(x<W){const w=24+sd(x+li*50)*40,h=18+sd(x*1.7+li)*mh;c.fillStyle=col;c.fillRect(x,HZ-h,w,h+2);
+      if(li===1)for(let k=0;k<h/9;k++)if(sd(x+k*13)>.55){c.fillStyle='rgba(255,214,130,.8)';c.fillRect(x+4+sd(k+x)*(w-9),HZ-h+4+k*8,2.2,2.6)}x+=w+2}});
+  /* 땅(광장) */
+  R(c,0,HZ,W,H-HZ,LG(c,0,HZ,0,H,[[0,'#9a8fa8'],[.25,'#6e6384'],[1,'#2a2440']]));
+  /* 건물 뒤쪽 잔디 띠 */
+  R(c,0,HZ-6,W,10,'#2c5a3a');
+  /* ---------- 법원 건물 ---------- */
+  const glass=(x,y,w,h,lit)=>{
+    R(c,x,y,w,h,LG(c,x,0,x+w,0,[[0,'#dfe2ea'],[.6,'#c6cad6'],[1,'#8c91a6']]));
+    c.save();c.beginPath();c.rect(x+5,y+8,w-10,h-8);c.clip();
+    R(c,x,y,w,h,LG(c,0,y,0,y+h,[[0,'#38507e'],[.7,'#5878ae'],[1,'#e8b78a']]));
+    for(let i=0;i<w;i+=9){c.fillStyle='rgba(20,30,60,.55)';c.fillRect(x+i+5,y+8,2,h)}
+    for(let j=0;j<h;j+=14){c.fillStyle='rgba(230,235,250,.5)';c.fillRect(x,y+8+j,w,2)}
+    for(let i=0;i<w/9;i++)for(let j=0;j<h/14;j++)if(sd(i*31+j*7+x)<lit){c.fillStyle='rgba(255,224,140,.9)';c.fillRect(x+6+i*9,y+11+j*14,6,9)}
+    c.restore();
+    c.strokeStyle='#2b3350';c.lineWidth=2;c.strokeRect(x,y,w,h);
+    R(c,x-4,y-6,w+8,8,LG(c,0,y-6,0,y+2,[[0,'#f2f3f7'],[1,'#b6bac8']]));c.strokeRect(x-4,y-6,w+8,8);
+    c.fillStyle='rgba(10,10,40,.28)';c.fillRect(x+w*.62,y,w*.38,h)};
+  /* 바닥층 기단 */
+  R(c,140,292,720,62,LG(c,0,292,0,354,[[0,'#e4e4ea'],[1,'#a3a3b4']]));c.strokeStyle='#2b3350';c.lineWidth=2;c.strokeRect(140,292,720,62);
+  R(c,136,288,728,8,LG(c,0,288,0,296,[[0,'#fbfbfd'],[1,'#c4c4d0']]));
+  /* 좌우 원통형 부속동 */
+  [[196,0],[754,1]].forEach(([x,k])=>{R(c,x,176,68,130,LG(c,x,0,x+68,0,[[0,'#eaeaf0'],[.5,'#c8c9d6'],[1,'#7e8296']]));c.strokeStyle='#2b3350';c.strokeRect(x,176,68,130);
+    c.fillStyle='#d2d3de';c.beginPath();c.ellipse(x+34,176,34,9,0,0,7);c.fill();c.stroke();
+    for(let i=0;i<4;i++)for(let j=0;j<7;j++){c.fillStyle=sd(i*9+j+k*5)<.4?'rgba(255,222,140,.95)':'rgba(70,96,150,.9)';c.fillRect(x+8+i*14,184+j*17,9,11)}});
+  /* 가운데 낮은 몸체 */
+  R(c,372,176,256,124,LG(c,372,0,628,0,[[0,'#e8e8ee'],[.65,'#d0d1dc'],[1,'#9496aa']]));c.strokeStyle='#2b3350';c.strokeRect(372,176,256,124);
+  for(let i=0;i<12;i++){c.fillStyle='rgba(70,96,150,.85)';c.fillRect(380+i*20.5,184,12,22)}
+  /* 쌍둥이 탑 */
+  glass(274,44,104,262,.28);glass(622,44,104,262,.3);
+  [[274,0],[622,1]].forEach(([x,k])=>{R(c,x+34,22,36,22,'#c6c9d6');c.strokeStyle='#2b3350';c.strokeRect(x+34,22,36,22);c.beginPath();c.moveTo(x+52,22);c.lineTo(x+52,-4);c.stroke();c.fillStyle='#ff4a3a';c.beginPath();c.arc(x+52,-2,2.5,0,7);c.fill();
+    c.fillStyle=RG(c,x+52,-2,1,14,[[0,'rgba(255,90,70,.9)'],[1,'rgba(255,90,70,0)']]);c.fillRect(x+36,-16,32,28)});
+  /* 문장(둥근 상징) */
+  c.save();c.translate(500,232);c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.arc(3,5,40,0,7);c.fill();
+  c.fillStyle=LG(c,0,-40,0,40,[[0,'#fff0b0'],[.5,'#e0b04e'],[1,'#a87a22']]);c.beginPath();c.arc(0,0,39,0,7);c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
+  c.fillStyle=RG(c,-8,-10,3,36,[[0,'#4f9be8'],[1,'#173f88']]);c.beginPath();c.arc(0,0,32,0,7);c.fill();
+  c.strokeStyle='#fff6d0';c.fillStyle='#fff6d0';c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(0,-20);c.lineTo(0,17);c.moveTo(-20,-13);c.lineTo(20,-13);c.stroke();c.lineWidth=1.4;[-20,20].forEach(x=>{c.beginPath();c.moveTo(x,-13);c.lineTo(x-7,2);c.moveTo(x,-13);c.lineTo(x+7,2);c.stroke();c.beginPath();c.ellipse(x,3,8,3,0,0,Math.PI);c.fill()});c.fillRect(-10,17,20,4);c.restore();
+  /* 현관(기둥 + 처마) */
+  R(c,384,262,232,10,LG(c,0,262,0,272,[[0,'#fff'],[1,'#b6b8c8']]));c.strokeStyle='#2b3350';c.strokeRect(384,262,232,10);
+  R(c,378,254,244,10,LG(c,0,254,0,264,[[0,'#f2d58a'],[1,'#a87a22']]));c.strokeRect(378,254,244,10);
+  R(c,404,272,192,82,'#2a2440');
+  R(c,468,296,64,58,LG(c,0,296,0,354,[[0,'#ffeaa8'],[1,'#e09a40']]));c.strokeStyle='#4a2c10';c.lineWidth=2.5;c.strokeRect(468,296,64,58);c.beginPath();c.moveTo(500,296);c.lineTo(500,354);c.stroke();
+  c.fillStyle=RG(c,500,330,4,120,[[0,'rgba(255,224,150,.65)'],[1,'rgba(255,224,150,0)']]);c.fillRect(380,250,240,140);
+  for(let i=0;i<9;i++){const x=404+i*22.5;R(c,x,272,13,82,LG(c,x,0,x+13,0,[[0,'#fbfbfd'],[.55,'#d8dae6'],[1,'#8a8ea4']]));c.strokeStyle='#2b3350';c.lineWidth=1.4;c.strokeRect(x,272,13,82)}
+  /* 양옆 깃대 */
+  [[352,0],[648,1]].forEach(([x,k])=>{c.strokeStyle='#c9ccd8';c.lineWidth=2.5;c.beginPath();c.moveTo(x,352);c.lineTo(x,214);c.stroke();R(c,x+(k?0:-34),216,34,20,k?'#2a4a9a':'#c9342f');c.fillStyle='rgba(255,255,255,.25)';c.fillRect(x+(k?0:-34),216,34,5)});
+  /* 건물 앞 울타리 화단 */
+  [[142,372],[630,860]].forEach(([a,b])=>{for(let x=a;x<b;x+=22){const h=8+sd(x)*5;c.fillStyle=LG(c,0,346-h,0,356,[[0,'#3f8a4c'],[1,'#1c4a2a']]);c.beginPath();c.ellipse(x+11,352,13,h,0,0,7);c.fill()}});
+  /* 건물 하단에 올라오는 조명 */
+  c.fillStyle=RG(c,500,356,10,430,[[0,'rgba(255,214,140,.28)'],[1,'rgba(255,214,140,0)']]);c.fillRect(0,100,W,300);
+  /* ---------- 광장 바닥 ---------- */
+  c.save();c.beginPath();c.rect(0,HZ+3,W,H);c.clip();
+  c.strokeStyle='rgba(20,10,40,.22)';c.lineWidth=1.6;for(let i=-10;i<=10;i++){c.beginPath();c.moveTo(VX+i*8,HZ);c.lineTo(VX+i*150,H);c.stroke()}
+  c.strokeStyle='rgba(255,230,200,.06)';for(let i=-10;i<=10;i++){c.beginPath();c.moveTo(VX+i*8+1,HZ);c.lineTo(VX+i*150+1,H);c.stroke()}
+  for(let i=1;i<16;i++){const y=HZ+Math.pow(i/16,1.7)*(H-HZ);c.strokeStyle='rgba(20,10,40,.2)';c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+  c.restore();
+  /* 좌우 잔디밭 */
+  const lawn=(sx)=>{c.save();c.beginPath();c.moveTo(sx<0?0:W,HZ+2);c.lineTo(sx<0?330:670,HZ+2);c.lineTo(sx<0?-300:1300,H);c.lineTo(sx<0?0:W,H);c.closePath();c.clip();
+    R(c,0,HZ,W,H-HZ,LG(c,0,HZ,0,H,[[0,'#3b7a48'],[1,'#17361f']]));
+    for(let i=0;i<260;i++){const y=HZ+sd(i+3)*(H-HZ),x=sd(i)*W,h=3+(y-HZ)*.02;c.strokeStyle='rgba('+(60+sd(i)*50|0)+','+(130+sd(i+1)*60|0)+',70,.45)';c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.lineTo(x+1.5,y-h);c.stroke()}
+    c.restore()};
+  lawn(-1);lawn(1);
+  /* ---------- 계단(원근) ---------- */
+  const N=15,T=y=>(y-HZ)/(H-HZ),xl=t=>405-470*t,xr=t=>595+470*t,tb=i=>Math.pow(i/N,1.55);
+  /* 측벽 */
+  [[-1],[1]].forEach(([d])=>{c.fillStyle=LG(c,0,HZ,0,H,[[0,'#8c8a9c'],[1,'#4a4660']]);c.beginPath();const t0=0,t1=1;
+    const o=d<0?-26:26;c.moveTo(xl(0)+(d<0?0:190)+0,HZ+2);c.lineTo((d<0?xl(0):xr(0)),HZ+2);c.lineTo(d<0?xl(1):xr(1),H);c.lineTo((d<0?xl(1):xr(1))+o*3,H);c.lineTo((d<0?xl(0):xr(0))+o*.4,HZ+2);c.closePath();c.fill()});
+  for(let i=0;i<N;i++){const t0=HZ+tb(i)*(H-HZ),t1=HZ+tb(i+1)*(H-HZ),tm=t0+(t1-t0)*.42,a=T(t0),b=T(tm),e=T(t1);
+    c.fillStyle=i%2?'#b2aa98':'#bdb5a2';c.beginPath();c.moveTo(xl(a),t0);c.lineTo(xr(a),t0);c.lineTo(xr(b),tm);c.lineTo(xl(b),tm);c.closePath();c.fill();
+    c.fillStyle=i%2?'#f0e8d6':'#e8dfca';c.beginPath();c.moveTo(xl(b),tm);c.lineTo(xr(b),tm);c.lineTo(xr(e),t1);c.lineTo(xl(e),t1);c.closePath();c.fill();
+    c.strokeStyle='rgba(255,252,240,.95)';c.lineWidth=1.4;c.beginPath();c.moveTo(xl(a),t0);c.lineTo(xr(a),t0);c.stroke();
+    c.strokeStyle='rgba(90,80,60,.45)';c.beginPath();c.moveTo(xl(b),tm);c.lineTo(xr(b),tm);c.stroke()}
+  c.fillStyle=RG(c,500,HZ+4,10,320,[[0,'rgba(255,224,160,.35)'],[1,'rgba(255,224,160,0)']]);c.fillRect(150,HZ,700,H);
+  /* 난간(청동) */
+  c.strokeStyle='#caa14a';c.lineWidth=3;[[xl,-1],[xr,1]].forEach(([f,d])=>{c.beginPath();c.moveTo(f(0)+d*(-6),HZ-1);c.lineTo(f(1)+d*(-6)*8,H-130);c.stroke();for(let i=0;i<=N;i+=3){const y=HZ+tb(i)*(H-HZ),t=T(y);c.fillStyle='#f0cf7a';c.beginPath();c.arc(f(t)+d*(-6)*(1+t*7),y-6-t*30,2+t*3,0,7);c.fill();c.strokeStyle='#8a6a22';c.lineWidth=1.5;c.beginPath();c.moveTo(f(t)+d*(-6)*(1+t*7),y-4-t*30);c.lineTo(f(t)+d*(-6)*(1+t*7),y);c.stroke()}});
+  /* 가로등 */
+  const lampPost=(x,y,sc)=>{c.save();c.translate(x,y);c.scale(sc,sc);c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(4,2,16,4,0,0,7);c.fill();R(c,-3,-150,6,152,LG(c,-3,0,3,0,[[0,'#6a6070'],[1,'#2a2438']]));R(c,-7,-6,14,8,'#2a2438');
+    c.fillStyle=RG(c,0,-158,2,70,[[0,'rgba(255,236,170,.95)'],[.25,'rgba(255,214,120,.45)'],[1,'rgba(255,190,90,0)']]);c.fillRect(-72,-228,144,140);
+    c.fillStyle='#fff4c0';rr(c,-9,-168,18,16,5);c.fill();c.lineWidth=2;c.strokeStyle='#2a2438';c.stroke();R(c,-12,-172,24,5,'#2a2438');c.restore()};
+  lampPost(70,520,1);lampPost(930,520,1);lampPost(300,412,.6);lampPost(700,412,.6);
+  /* 나무 */
+  const tree=(x,y,sc)=>{c.save();c.translate(x,y);c.scale(sc,sc);c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(8,2,52,9,0,0,7);c.fill();
+    R(c,-9,-130,18,132,LG(c,-9,0,9,0,[[0,'#4a3020'],[.6,'#2a1a12'],[1,'#1a100c']]));c.strokeStyle='#14090a';c.lineWidth=2;c.strokeRect(-9,-130,18,132);
+    const blob=(cx,cy,r,col1,col2)=>{c.fillStyle=RG(c,cx-r*.3,cy-r*.35,r*.1,r,[[0,col1],[1,col2]]);c.beginPath();c.arc(cx,cy,r,0,7);c.fill()};
+    [[-34,-150,42],[34,-150,44],[0,-190,52],[-52,-122,36],[52,-120,38],[0,-130,44]].forEach(([a,b,r],i)=>blob(a,b,r,i%2?'#5aa860':'#4a9a56','#1c4a2a'));
+    c.fillStyle='rgba(255,170,110,.22)';c.beginPath();c.arc(-30,-196,26,0,7);c.fill();c.restore()};
+  tree(150,470,1.15);tree(870,470,1.15);tree(40,560,1.5);tree(960,560,1.5);
+  /* 전체 분위기 */
+  c.fillStyle=RG(c,500,300,200,720,[[0,'rgba(0,0,0,0)'],[1,'rgba(10,4,30,.55)']]);c.fillRect(0,0,W,H);
+  c.fillStyle=LG(c,0,H-70,0,H,[[0,'rgba(10,4,30,0)'],[1,'rgba(10,4,30,.55)']]);c.fillRect(0,H-70,W,70);
+  for(let i=0;i<900;i++){c.fillStyle=sd(i+9)>.5?'rgba(255,240,210,.03)':'rgba(0,0,0,.05)';c.fillRect(sd(i)*W,sd(i+500)*H,1.4,1.4)}
+};
+let extURL=null;
+G.engine.courtExtURL=function(){if(extURL)return extURL;const cv=document.createElement('canvas');cv.width=2000;cv.height=1250;const c=cv.getContext('2d');c.scale(2,2);G.engine.drawCourtExt(c);extURL=cv.toDataURL('image/jpeg',.9);return extURL};
 })();
 
 /* 분위기 효과: 창문 빛줄기 일렁임, 먼지 입자, 따뜻한 색감(soft-light). 핵심 장면 영역 위에 얹는다. */
@@ -1851,7 +1984,7 @@ G.engine.dialog=(function(){
   D.clear=function(){if(!txt)return;txt.textContent='';arrow.style.visibility='hidden'};
   D.isTyping=()=>typing;
   D.type=function(text,tp,sfx){tp=tp||{m:1,p:1};if(!box)D.show();return new Promise(res=>{typing=true;full=text;resolve=res;let k=0;txt.textContent='';arrow.style.visibility='hidden';const base=D.speed*tp.m;
-    const step=()=>{k++;txt.textContent=text.slice(0,k);txt.scrollTop=txt.scrollHeight;if(k%2===0&&sfx!==false)G.audio.beep(480+Math.random()*140,.04);
+    const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');const step=()=>{k++;txt.innerHTML=esc(text.slice(0,k))+'<span class="rest">'+esc(text.slice(k))+'</span>';txt.scrollTop=txt.scrollHeight;if(k%2===0&&sfx!==false)G.audio.beep(480+Math.random()*140,.04);
       if(k>=text.length){finish();return}
       const ch=text[k-1];let d=base;if(ch===','||ch==='，')d+=base*3*tp.p;else if(ch==='.'||ch==='…')d+=base*5*tp.p;else if(ch==='?'||ch==='!')d+=base*4*tp.p;timer=setTimeout(step,d)};
     timer=setTimeout(step,base)})};
@@ -2457,30 +2590,27 @@ G.scene.story=(function(){
   const ART={
    bed:BED_HTML,
    card:CARD_HTML,
-   court:'<div class="bd" style="background:linear-gradient(#232766 0%,#7a58a8 38%,#ff9f78 64%,#ffd9a0 100%)"></div>'
-     +'<div class="bd" style="top:6%;height:20%;opacity:.7;background:radial-gradient(ellipse 18% 40% at 20% 40%,#ffffffb0,#fff0),radial-gradient(ellipse 22% 36% at 78% 60%,#ffffff90,#fff0)"></div>'
-     +'<div id="bldg" class="bd" style="bottom:30%;top:4%;left:-6%;right:-6%;transform-origin:50% 100%;transition:transform .8s">'+COURT+'</div>'
-     +STAIR_HTML
-     +'<div id="doorlight" class="bd" style="opacity:0;background:radial-gradient(circle at 50% 45%,#fff8d6,#ffd36e 55%,#c68b2a);transition:opacity 1.6s"></div>'
+   get court(){return '<img class="bd" src="'+G.engine.courtExtURL()+'" style="object-fit:cover;object-position:50% 70%;inset:auto;top:0;left:50%;transform:translateX(-50%);width:max(100%,calc(100vh*.95));height:100%;max-width:none">'
+     +'<div id="doorlight" class="bd" style="opacity:0;background:radial-gradient(circle at 50% 50%,#fff8d6,#ffd36e 55%,#c68b2a);transition:opacity 1.6s"></div>'}
   };
 
   /* ===== 법정 오리엔테이션 설명판 ===== */
   const RB=(t,b)=>'<div class="bd rdim"></div><div class="rb"><div class="rb-t">'+t+'</div><div class="rb-b">'+b+'</div></div>';
   const RC=(i,ic,h,sub,cls)=>'<div class="rc '+(cls||'')+'" data-i="'+i+'"><b class="rn">'+i+'</b><div class="ri">'+ic+'</div><h4>'+h+'</h4><p>'+sub+'</p></div>';
   const RULE={
-   r_flow:RB('📋 재판은 이렇게 흘러요','<div class="rgrid">'+RC(1,'📝','소장 제출','흑역사를 적어 낸다')+RC(2,'⚔️','1막 공방','검사의 공격')+RC(3,'💬','나의 변명','받아치기')+RC(4,'⚔️','2막 공방','더 거세진 공격')+RC(5,'🔥','최후의 변론','위기 탈출 카드')+RC(6,'🔨','판결','무죄 · 감형 · 유죄')+'</div>'),
+   r_flow:RB('📋 재판은 이렇게 흘러요','<div class="rgrid">'+RC(1,'📝','소장 제출','흑역사를 적는다')+RC(2,'⚔️','1막 공방','검사의 공격')+RC(3,'💬','나의 변명','받아치기')+RC(4,'⚔️','2막 공방','더 센 공격')+RC(5,'🔥','최후의 변론','위기 탈출 카드')+RC(6,'🔨','판결','무죄·감형·유죄')+'</div>'),
    r_gauge:RB('🌡️ 유죄 게이지','<div class="gz"><div class="gz-l"><span style="width:30%">무죄 ≤30%</span><span style="width:70%">감형</span></div><div class="gz-bar"><i class="g1"></i><i class="g2"></i><i class="g3"></i><div class="nd" style="left:50%"><u></u><em>50%</em></div></div><div class="gz-e"><span>0</span><span class="red">100% 즉시 유죄</span></div><p class="gz-c">재판은 <b>50%</b>에서 시작해요</p></div>'),
-   r_att:RB('🎭 태도 선택 · ⏱ 제한시간','<div class="rgrid g2">'+RC(1,'😏','당당함','잘 쓰면 크게 ↓ · 허술하면 크게 ↑','hot')+RC(2,'😭','눈물','조금씩 안정적으로 ↓')+RC(3,'🔍','논리','앞뒤가 맞을수록 효과 ↑')+'<div class="rc tm" data-i="4"><div class="ring"><b>1:30</b></div><h4>답변 제한시간</h4><p>다 지나면 게이지가 껑충!</p></div></div>'),
+   r_att:RB('🎭 태도 선택 · ⏱ 제한시간','<div class="rgrid g2">'+RC(1,'😏','당당함','통하면 크게 ↓, 허술하면 크게 ↑','hot')+RC(2,'😭','눈물','조금씩, 꾸준히 ↓')+RC(3,'🔍','논리','앞뒤가 맞을수록 효과 ↑')+'<div class="rc tm" data-i="4"><div class="ring"><b>1:30</b></div><h4>답변 제한시간</h4><p>다 지나면 게이지가 껑충!</p></div></div>'),
    r_last:RB('🔥 최후의 변론','<div class="gz"><div class="gz-bar"><i class="g1"></i><i class="g2"></i><i class="g3"></i><div class="nd" style="left:93%"><u></u><em>93%</em></div></div><div class="lastbtn" id="lb">🔥 최후의 변론<small>남은 횟수 1/1</small></div><p class="gz-c">게이지 <b>90%</b> 넘으면 등장 · 법봉이 내려오기 전에!</p></div>'),
    r_rank:RB('🏅 판결과 평판 · 랭크','<div class="rres"><div data-i="1" class="w"><b>⚖️ 무죄</b><em>평판 +30</em></div><div data-i="2" class="m"><b>🤝 감형</b><em>평판 +10</em></div><div data-i="3" class="l"><b>🔨 유죄</b><em>평판 −20</em></div></div><div class="lad" data-i="4"><div class="lad-b"><i style="width:0"></i></div>'+G.cfg.RANKS.map((r,i)=>'<div class="lad-n" data-r="'+i+'"><span>'+r[1]+'</span><small>'+r[2]+'</small><u>'+r[0]+'</u></div>').join('')+'</div><p class="gz-c" data-i="5">내 평판 <b id="repn">100</b> · 쌓이면 랭크가 올라요</p>'),
    r_fee:RB('🎫 선임비','<div class="tks">'+[1,2,3].map(i=>'<div class="tk" data-i="'+i+'">🎫</div>').join('')+'</div><div class="rgrid g2"><div class="rc" data-i="4"><div class="ri">⏳</div><h4>10분마다 +1장</h4><p>최대 3장까지 저절로 충전</p></div><div class="rc" data-i="5"><div class="ri">⚖️</div><h4>재판 1회 = 1장</h4><p>개시할 때 한 장 사용</p></div></div>'),
-   r_cast:RB('🪑 법정 편성','<div class="rgrid">'+RC(1,'⚖️','판사','법정의 성격 · 약점')+RC(2,'🗂️','검사','공격 스타일 · 난이도')+RC(3,'💼','변호사','방어 스타일 · 스킬')+'</div><p class="gz-c" data-i="4">세 자리를 직접 고르고, 모은 캐릭터가 늘수록 조합도 늘어요</p>')
+   r_cast:RB('🪑 법정 편성','<div class="rgrid">'+RC(1,'⚖️','판사','법정의 성격')+RC(2,'🗂️','검사','공격 스타일')+RC(3,'💼','변호사','방어 스타일')+'</div><p class="gz-c" data-i="4">세 자리를 직접 고르고, 모은 캐릭터가 늘수록 조합도 늘어요</p>')
   };
   RULE.r_goal=RB('🎯 오늘의 목표','<div class="rgrid">'+RC(1,'⚖️','무죄 받기','유죄 게이지를 30% 아래로')+RC(2,'🛡️','평판 지키기','판결마다 평판이 오르내려요')+RC(3,'👑','랭크 올리기','끝까지 오르면 이불킥 청정수')+'</div><p class="gz-c" data-i="4">흑역사를 판결로 끝내고, 이불킥에서 졸업하자!</p>');
   RULE.r_crown=RB('👑 최고 랭크','<div class="lad on" data-i="1"><div class="lad-b"><i style="width:0"></i></div>'+G.cfg.RANKS.map((r,i)=>'<div class="lad-n" data-r="'+i+'"><span>'+r[1]+'</span><small>'+r[2]+'</small><u>'+r[0]+'</u></div>').join('')+'</div><p class="gz-c" data-i="2">평판 <b>200</b> 이상이면 <b>이불킥 청정수</b>!</p>');
   Object.assign(ART,RULE);
   let host=null,popEl=null;
-  function pop(t){popEl.textContent=t;popEl.classList.remove('on');void popEl.offsetWidth;popEl.classList.add('on')}
+  function pop(t){if(!popEl)return;popEl.textContent=t;popEl.classList.remove('on');void popEl.offsetWidth;popEl.classList.add('on')}
   X.play=function(){return new Promise(async resolve=>{const s=S(),d=D(),steps=G.data.storySteps(),C=G.data.cast;let dead=false,sn=0,curV='',curB=null,lastSp='L',lastSh='',shown='';d.noLook=true;
     G.ui.hud(null);G.$('cover').style.opacity=0;
     const scr=G.$('cine');scr.innerHTML='';host=G.el('div','scr','',scr);host.style.cssText='position:absolute;inset:0;background:#000;pointer-events:auto';
@@ -2488,7 +2618,7 @@ G.scene.story=(function(){
     const art=G.el('div','','',story);art.style.cssText='position:absolute;inset:0';
     const fxl=G.el('div','sfxl','<div class="mote-w">'+Array.from({length:16},(_,i)=>'<i style="left:'+((i*37)%100)+'%;animation-delay:-'+(i*1.3)+'s;animation-duration:'+(9+i%5*2)+'s;width:'+(2+i%3)+'px;height:'+(2+i%3)+'px"></i>').join('')+'</div><div class="lbx t"></div><div class="lbx b"></div>',story);
     const brd=G.el('div','','',story);brd.style.cssText='position:absolute;inset:0;pointer-events:none';
-    const fade=G.el('div','fadeb','',story);popEl=G.el('div','pop','',story);
+    const fade=G.el('div','fadeb','',story);popEl=G.el('div','sfx','',story);
     const skip=G.el('button','btn sm ghost skipb','스킵 ▶▶',story);
     dl().show();dl().setName('나');
     const ALL=['JUDGE','PROSECUTOR','LAWYER'],RL={J:'JUDGE',P:'PROSECUTOR',L:'LAWYER'};
@@ -2503,6 +2633,7 @@ G.scene.story=(function(){
     function setArt(v){curV=v;host.style.background='#000';hideStage();fxl.classList.add('art');
       art.style.display='block';art.innerHTML='<div id="acam" style="position:absolute;inset:0;transform-origin:50% 50%;transition:transform 2s cubic-bezier(.35,.05,.2,1)">'+ART[v]+'</div>';
       const n=art.querySelector('#nm_l');if(n)n.textContent=C.LAWYER.name;fade.classList.remove('on');void fade.offsetWidth;fade.classList.add('on')}
+    function dust(){const w=G.el('div','dustw',Array.from({length:7},(_,i)=>'<i style="left:'+(18+i*11)+'%;animation-delay:'+(i%3)*60+'ms"></i>').join(''),fxl);setTimeout(()=>w.remove(),1100)}
     function cam(a){const el=art.querySelector('#acam');if(!el||!a)return;el.style.transitionDuration=(a[3]||0)+'ms';el.style.transform='scale('+a[2]+') translate('+(50-a[0])+'%,'+(50-a[1])+'%)'}
     /* ---- 무대(진짜 법정) 장면 ---- */
     function enterStage(){curV='st';host.style.background='transparent';art.innerHTML='';art.style.display='none';fxl.classList.remove('art');s.stageEl.classList.remove('rv');
@@ -2553,8 +2684,8 @@ G.scene.story=(function(){
       if(e.v&&e.v!==curV){if(e.v==='st')enterStage();else setArt(e.v);wait=700}
       if(e.v==='st'){const sp=stageStep(e);if(e.w&&spk[e.w])role=RL[sp]}
       else{if(e.cam)cam(e.cam);if(e.cam2)setTimeout(()=>{if(!dead)cam(e.cam2)},120)}
-      if(e.k==='s'){sn++;const b=art.querySelector('#bldg'),st=art.querySelector('#stairs');if(b)b.style.transform='scale('+(1+sn*.05)+') translateY('+(sn*1.5)+'%)';if(st)st.style.transform='translateY('+(sn*1.1)+'%)';
-        cam([50,58-sn*1.6,1.04+sn*.025,700]);pop(sn%2?'뚜벅…':'뚜벅!');A.sfx('step',sn);wait=Math.max(wait,700);const ac=art.querySelector('#acam');if(ac)ac.animate([{translate:'0 0'},{translate:'0 6px'},{translate:'0 -3px'},{translate:'0 0'}],{duration:300})}
+      if(e.k==='s'){sn++;const b=art.querySelector('#bldg'),st=art.querySelector('#stairs');if(!b)cam([50,62-sn*1.2,1.1+sn*.06,900]);else{b.style.transform='scale('+(1+sn*.05)+') translateY('+(sn*1.5)+'%)';if(st)st.style.transform='translateY('+(sn*1.1)+'%)'}
+        cam([50,58-sn*1.6,1.04+sn*.025,700]);dust();A.sfx('step',sn);wait=Math.max(wait,700);const ac=art.querySelector('#acam');if(ac)ac.animate([{translate:'0 0'},{translate:'0 6px'},{translate:'0 -3px'},{translate:'0 0'}],{duration:300})}
       else if(e.k==='d'){const l=art.querySelector('#doorlight');if(l)l.style.opacity=1;A.beep(90,1.4,.05,'sawtooth');wait=1900;setTimeout(()=>{if(dead)return;const l2=art.querySelector('#doorlight');if(l2)l2.style.opacity=0},1700)}
       else if(e.k==='g'||e.k==='e'){const f=G.$('flashw');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');if(e.pp)pop(e.pp);A.fanfare();wait=Math.max(wait,800)}
       if(e.fx)String(e.fx).split(' ').forEach(fxdo);
