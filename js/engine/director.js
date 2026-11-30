@@ -18,7 +18,7 @@ G.engine.Director=(function(){
     JPUSH:{shot:'JUDGE_CLOSE',dur:6000,ease:'out'},PPUSH:{shot:'PROSECUTOR_CLOSE',dur:6000,ease:'out'},LPUSH:{shot:'LAWYER_CLOSE',dur:6000,ease:'out'},
     PSLAM:{shot:'PROSECUTOR_CLOSE',dur:220,ease:'out'},LCROSS:{shot:'LAWYER',dur:1400},JSLEEP:{shot:'JUDGE_CLOSE',dur:1100,ease:'out',angle:2},
     JGAV:{shot:'JUDGE_CLOSE',dur:500},JGHIT:{shot:'JUDGE_CLOSE',dur:180,ease:'out'},
-    LDIAG:{shot:'LAWYER',dur:'slow',angle:-5},LDIAG2:{shot:'LAWYER_CLOSE',dur:7000,ease:'out',angle:-7},LDESP:{shot:'LAWYER_CLOSE',dur:6000,ease:'out',angle:-9},LLEAVE:{shot:'LAWYER_EXIT',dur:4500}};
+    LDIAG:{shot:'LAWYER',dur:'slow',angle:-2},LDIAG2:{shot:'LAWYER',dur:7000,ease:'out',angle:-3},LDESP:{shot:'LAWYER_CLOSE',dur:6000,ease:'out',angle:-3.5},LLEAVE:{shot:'LAWYER_EXIT',dur:4500}};
   D.LOOK=LOOK;
   D.look=function(name,over){const L=Object.assign({},LOOK[name]||LOOK.J,over||{});S.shot(L.shot,{dur:L.dur,ease:L.ease,angle:L.angle||0});return typeof L.dur==='number'?L.dur:({cut:0,fast:350,normal:700,slow:1400})[L.dur||'normal']};
   D.push=who=>D.look(who==='P'?'PPUSH':who==='L'?'LPUSH':'JPUSH');

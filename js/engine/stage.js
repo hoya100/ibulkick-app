@@ -43,10 +43,9 @@ G.engine.Stage=(function(){
   S.refit=function(){apply()};
   function apply(){
     const f=fit(S.cam),W=S.world,ang=S.cam.angle||0;
-    const tx=S.vw/2-f.cx*f.s+S.shake.x,ty=S.vh/2-f.cy*f.s+S.shake.y;
-    W.style.transform='translate('+tx.toFixed(2)+'px,'+ty.toFixed(2)+'px) scale('+f.s.toFixed(4)+')'+(ang?' rotate('+ang+'deg)':'');
-    W.style.transformOrigin=ang?(f.cx+'px '+f.cy+'px'):'0 0';
-    if(ang){W.style.transform='translate('+(S.vw/2-f.cx*f.s+S.shake.x).toFixed(2)+'px,'+(S.vh/2-f.cy*f.s+S.shake.y).toFixed(2)+'px) scale('+f.s.toFixed(4)+') rotate('+ang+'deg)';W.style.transformOrigin='0 0'}
+    /* 카메라 중심을 기준으로 회전: 화면 중앙으로 이동 → 회전 → 배율 → 월드 좌표를 카메라 중심으로 */
+    W.style.transformOrigin='0 0';
+    W.style.transform='translate('+(S.vw/2+S.shake.x).toFixed(2)+'px,'+(S.vh/2+S.shake.y).toFixed(2)+'px) rotate('+ang.toFixed(3)+'deg) scale('+f.s.toFixed(4)+') translate('+(-f.cx).toFixed(2)+'px,'+(-f.cy).toFixed(2)+'px)';
     S.scale=f.s}
   S.resize=function(){S.vw=S.stageEl.clientWidth;S.vh=S.stageEl.clientHeight;apply()};
 
