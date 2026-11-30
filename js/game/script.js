@@ -117,4 +117,6 @@ G.ai={
     if(G.cfg.AI_URL){try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),G.cfg.AI_TIMEOUT||60000);
       const r=await fetch(G.cfg.AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,ctx}),signal:ctl.signal});clearTimeout(to);
       if(!r.ok)throw new Error('HTTP '+r.status);return {raw:await r.json(),fallback:false}}catch(e){}}
-    return {raw:G.script.fallbackRaw(kind,ctx),fallback:true}}};
+    return {raw:G.script.fallbackRaw(kind,ctx),fallback:true}},
+  /* 연결 확인(설정 화면용): 'off'=주소 없음 · 'ok'=연결됨 · 'fail'=주소는 있는데 응답 없음 */
+  async ping(){if(!G.cfg.AI_URL)return 'off';try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);const r=await fetch(G.cfg.AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'ping',ctx:{}}),signal:ctl.signal});clearTimeout(to);const j=await r.json();return r.ok&&j.ok?'ok':'fail'}catch(e){return 'fail'}}};
