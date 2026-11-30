@@ -82,7 +82,7 @@ G.engine.Director=(function(){
     let lk=0,pk=null;
     if(role){curRole=role;
       if(st.cam!==false)lk=D.look(st.cam||KEY[role]);
-      applyExpr(role,st);S.stageEl.classList.toggle('rv',!!st.rv);const v=G.$('vig');if(v&&!(o&&o.keepVig)){v.style.transition='opacity .9s';v.style.opacity=st.rv?.4:0}
+      applyExpr(role,st);if(o.mode==='verdict'&&o.card){const gr=o.card.ruling==='유죄';if(S.figs.LAWYER&&role!=='LAWYER')D.setExpr('LAWYER',gr?'tears':(o.card.ruling==='무죄'?'smirk':'neutral'));if(gr&&role==='PROSECUTOR')D.setExpr('PROSECUTOR','neutral')}S.stageEl.classList.toggle('rv',!!st.rv);const v=G.$('vig');if(v&&!(o&&o.keepVig)){v.style.transition='opacity .9s';v.style.opacity=st.rv?.4:0}
       clearCH();D.basePose(role);pk=D.chooseCombo(st,n,steps,o.mode,o.card);
       if(st.k==='act2'){D.hit();D.actTitle('제 2 막','변명 공방 & 최후 심문')}}
     const tp=D.tempoFor(role||'JUDGE',pk,st),prev=n>0?(steps[n-1].t||''):'',slow=/…\s*$/.test(prev)?1.5:1,gap=Math.round(tp.gap*slow);

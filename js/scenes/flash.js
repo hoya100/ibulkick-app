@@ -4,7 +4,7 @@
 G.scene.flash=(function(){
   const F={},A=G.audio,D=()=>G.engine.Director,S=()=>G.engine.Stage,dl=()=>G.engine.dialog;
   const ROLE={J:'JUDGE',P:'PROSECUTOR',L:'LAWYER'},TEMPO0={P:.85,L:1,J:1.3};
-  F.play=function(steps){return new Promise(async resolve=>{const s=S(),d=D();let dead=false,tmo=null,skipBtn=null,wake=null;const L0={};['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>L0[r]=s.slots[r].style.left);
+  F.play=function(steps){return new Promise(async resolve=>{const s=S(),d=D();let dead=false,MOOD={},tmo=null,skipBtn=null,wake=null;const L0={};['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>L0[r]=s.slots[r].style.left);
     const cover=G.$('cover'),fc=G.$('fcard'),slot=c=>s.slots[ROLE[c]];
     const wait=ms=>new Promise(r=>{wake=r;tmo=setTimeout(()=>{wake=null;r()},ms)});
     s.stageEl.classList.add('rv');G.$('vig').style.transition='opacity 1.5s';G.$('vig').style.opacity=.34;G.ui.hud(null);dl().show();cover.style.transition='opacity .9s';
@@ -22,11 +22,13 @@ G.scene.flash=(function(){
       else if(k==='fadeout')cover.style.opacity=1;else if(k==='fadein')cover.style.opacity=0}
     async function body(st){if(dead)return;
       if(st.nite!=null)G.$('nite').classList.toggle('on',!!st.nite);
+      if(st.s==='N'||st.nite){['JUDGE','PROSECUTOR'].forEach(r=>{d.setExpr(r,'neutral');MOOD[r[0]]='neutral'});if(st.nite&&!st.keepL){d.setExpr('LAWYER','neutral');MOOD.L='neutral'}}
+      if(st.lx)for(const k in st.lx){d.setExpr(ROLE[k],st.lx[k]);MOOD[k]=st.lx[k]}
       const sp=st.s&&st.s!=='N'?ROLE[st.s]:null,key=st.s;
       if(st.cam){d.look(st.cam);if(st.cam2)setTimeout(()=>{if(!dead)d.look(st.cam2)},st.cam2d||1600)}
       (st.fx||[]).forEach(fx);
       if(st.also)for(const k in st.also){const F_=s.figs[ROLE[k]];if(F_)F_.pose(st.also[k],{rate:7})}
-      if(sp){const ex=st.expr||st.e;/* 듣는 사람 표정: 말하는 쪽이 억울·눈물이면 안쓰럽게, 그 밖엔 평온하게 */['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>{if(r!==sp)d.setExpr(r,(ex==='aggrieved'||ex==='tears')?'soft':'neutral')});if(ex)d.setExpr(sp,ex);d.runCombo(sp,st.pose||({J:'j_main',P:'p_main',L:'l_smug'})[key])}
+      if(sp){const ex=st.expr||st.e;/* 듣는 사람 표정: 말하는 쪽이 억울·눈물이면 안쓰럽게, 그 밖엔 평온하게. 변호사는 울상이면 판결 내내 유지(웃는 평상 표정 금지) */['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>{if(r===sp)return;if(r==='LAWYER'&&(MOOD.L==='tears'||MOOD.L==='aggrieved')&&!(st.lx&&st.lx.L))return;d.setExpr(r,(ex==='aggrieved'||ex==='tears')?'soft':'neutral');MOOD[r[0]==='P'?'P':r[0]]='neutral'});if(ex){d.setExpr(sp,ex);MOOD[sp[0]]=ex}d.runCombo(sp,st.pose||({J:'j_main',P:'p_main',L:'l_smug'})[key])}
       dl().setName(sp?G.data.cast[sp].name:'—',!sp);dl().clear();
       const t=st.t,hold=st.hold!=null?st.hold:Math.min(3600,1300+(t||'').length*26);
       await wait(st.wait!=null?st.wait:700);if(dead)return;

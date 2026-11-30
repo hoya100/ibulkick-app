@@ -713,8 +713,15 @@ G.data.storySteps=function(){const C=G.data.cast,NJ=C.JUDGE.name,NP=C.PROSECUTOR
  {v:'law',k:'t',w:DP,x:'“…변호사님, 의뢰인 앞에서 쇼는 그만하시죠. 저는 오늘도 증거만 봅니다.”'},
  {v:'law',k:'t',w:DL,x:'“어머, 냉정이는 여전하네. 이번엔 안 져요. 3년 전에 못 이긴 한 판, 오늘 이 분과 함께 갚을 거예요.”'},
  {v:'law',k:'t',w:DJ,x:'“…누가 이기든 상관없으니 퇴근만 시켜 주십시오.” 그러면서도 판사는 서류에 한 줄 한 줄, 직접 손으로 쓰고 있었다.'},
+ {v:'law',k:'t',x:'…3년 전에 못 이긴 한 판? 궁금하지만, 지금은 내 흑역사가 먼저다.'},
+ {v:'law',k:'t',w:DL,x:'“규칙은 간단해요. 흑역사를 소장에 적어 내면, 검사님이 물고 늘어지고, 저는 그걸 최대한 예쁘게 포장해 드려요.”'},
+ {v:'pros',k:'t',w:DP,x:'“피고인의 해명은 두 번 받습니다. 앞뒤가 맞지 않으면 그대로 기록에 남을 겁니다.”'},
+ {v:'judge',k:'t',w:DJ,x:'“유죄 게이지가 30% 이하면 무죄, 100%가 되면 그 자리에서 유죄. 그 사이는… 감형입니다. 빨리 끝냅시다.”'},
+ {v:'law',k:'t',w:DL,x:'“게이지가 90%를 넘으면 [최후의 변론] 버튼이 떠요. 판사님이 법봉을 내리치기 전에 누르면 한 번 더 기회! 재판당 딱 한 번이니까 아껴 써요~”'},
+ {v:'law',k:'t',w:DL,x:'“참, 재판 한 번에 입장권 한 장이 들어요. 무죄면 평판 +30, 감형이면 +10, 유죄면 −20. 랭크는 평판으로 결정되고요.”'},
  {v:'gauge',k:'t',x:'나는 안다. 내가 저지른 흑역사 때문에 내 평판과 이불킥 랭크는 이미 바닥을 기고 있다는 것을.'},
  {v:'goal',k:'g',x:'그래서 오늘의 목표는 단 하나! 어떻게든 무죄를 받아내서, 평판과 이불킥 랭크를 지켜내는 것이다!'},
+ {v:'goal',k:'t',x:'평판이 오르면 랭크가 오르고, 랭크가 오르면… 이불킥도 줄어든다. 이건 내 흑역사를 갚는 재판이다.'},
  {v:'crown',k:'g',x:'무죄를 연달아 받아내면… 최고 랭크 👑 [이불킥 청정수]가 될 수도 있다고 한다.'},
  {v:'enter',k:'t',x:'…좋아. 심호흡을 하고 한 발 내디뎠다. 이제, 법정 안으로 들어가 보자.'}
  ]};
@@ -1639,7 +1646,7 @@ G.engine.Director=(function(){
     let lk=0,pk=null;
     if(role){curRole=role;
       if(st.cam!==false)lk=D.look(st.cam||KEY[role]);
-      applyExpr(role,st);S.stageEl.classList.toggle('rv',!!st.rv);const v=G.$('vig');if(v&&!(o&&o.keepVig)){v.style.transition='opacity .9s';v.style.opacity=st.rv?.4:0}
+      applyExpr(role,st);if(o.mode==='verdict'&&o.card){const gr=o.card.ruling==='유죄';if(S.figs.LAWYER&&role!=='LAWYER')D.setExpr('LAWYER',gr?'tears':(o.card.ruling==='무죄'?'smirk':'neutral'));if(gr&&role==='PROSECUTOR')D.setExpr('PROSECUTOR','neutral')}S.stageEl.classList.toggle('rv',!!st.rv);const v=G.$('vig');if(v&&!(o&&o.keepVig)){v.style.transition='opacity .9s';v.style.opacity=st.rv?.4:0}
       clearCH();D.basePose(role);pk=D.chooseCombo(st,n,steps,o.mode,o.card);
       if(st.k==='act2'){D.hit();D.actTitle('제 2 막','변명 공방 & 최후 심문')}}
     const tp=D.tempoFor(role||'JUDGE',pk,st),prev=n>0?(steps[n-1].t||''):'',slow=/…\s*$/.test(prev)?1.5:1,gap=Math.round(tp.gap*slow);
@@ -2033,7 +2040,7 @@ G.scene.verdict=(function(){
 G.scene.flash=(function(){
   const F={},A=G.audio,D=()=>G.engine.Director,S=()=>G.engine.Stage,dl=()=>G.engine.dialog;
   const ROLE={J:'JUDGE',P:'PROSECUTOR',L:'LAWYER'},TEMPO0={P:.85,L:1,J:1.3};
-  F.play=function(steps){return new Promise(async resolve=>{const s=S(),d=D();let dead=false,tmo=null,skipBtn=null,wake=null;const L0={};['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>L0[r]=s.slots[r].style.left);
+  F.play=function(steps){return new Promise(async resolve=>{const s=S(),d=D();let dead=false,MOOD={},tmo=null,skipBtn=null,wake=null;const L0={};['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>L0[r]=s.slots[r].style.left);
     const cover=G.$('cover'),fc=G.$('fcard'),slot=c=>s.slots[ROLE[c]];
     const wait=ms=>new Promise(r=>{wake=r;tmo=setTimeout(()=>{wake=null;r()},ms)});
     s.stageEl.classList.add('rv');G.$('vig').style.transition='opacity 1.5s';G.$('vig').style.opacity=.34;G.ui.hud(null);dl().show();cover.style.transition='opacity .9s';
@@ -2051,11 +2058,13 @@ G.scene.flash=(function(){
       else if(k==='fadeout')cover.style.opacity=1;else if(k==='fadein')cover.style.opacity=0}
     async function body(st){if(dead)return;
       if(st.nite!=null)G.$('nite').classList.toggle('on',!!st.nite);
+      if(st.s==='N'||st.nite){['JUDGE','PROSECUTOR'].forEach(r=>{d.setExpr(r,'neutral');MOOD[r[0]]='neutral'});if(st.nite&&!st.keepL){d.setExpr('LAWYER','neutral');MOOD.L='neutral'}}
+      if(st.lx)for(const k in st.lx){d.setExpr(ROLE[k],st.lx[k]);MOOD[k]=st.lx[k]}
       const sp=st.s&&st.s!=='N'?ROLE[st.s]:null,key=st.s;
       if(st.cam){d.look(st.cam);if(st.cam2)setTimeout(()=>{if(!dead)d.look(st.cam2)},st.cam2d||1600)}
       (st.fx||[]).forEach(fx);
       if(st.also)for(const k in st.also){const F_=s.figs[ROLE[k]];if(F_)F_.pose(st.also[k],{rate:7})}
-      if(sp){const ex=st.expr||st.e;/* 듣는 사람 표정: 말하는 쪽이 억울·눈물이면 안쓰럽게, 그 밖엔 평온하게 */['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>{if(r!==sp)d.setExpr(r,(ex==='aggrieved'||ex==='tears')?'soft':'neutral')});if(ex)d.setExpr(sp,ex);d.runCombo(sp,st.pose||({J:'j_main',P:'p_main',L:'l_smug'})[key])}
+      if(sp){const ex=st.expr||st.e;/* 듣는 사람 표정: 말하는 쪽이 억울·눈물이면 안쓰럽게, 그 밖엔 평온하게. 변호사는 울상이면 판결 내내 유지(웃는 평상 표정 금지) */['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>{if(r===sp)return;if(r==='LAWYER'&&(MOOD.L==='tears'||MOOD.L==='aggrieved')&&!(st.lx&&st.lx.L))return;d.setExpr(r,(ex==='aggrieved'||ex==='tears')?'soft':'neutral');MOOD[r[0]==='P'?'P':r[0]]='neutral'});if(ex){d.setExpr(sp,ex);MOOD[sp[0]]=ex}d.runCombo(sp,st.pose||({J:'j_main',P:'p_main',L:'l_smug'})[key])}
       dl().setName(sp?G.data.cast[sp].name:'—',!sp);dl().clear();
       const t=st.t,hold=st.hold!=null?st.hold:Math.min(3600,1300+(t||'').length*26);
       await wait(st.wait!=null?st.wait:700);if(dead)return;
@@ -2075,19 +2084,74 @@ G.scene.flash=(function(){
 G.scene.story=(function(){
   const X={},A=G.audio,D=()=>G.engine.Director,S=()=>G.engine.Stage,dl=()=>G.engine.dialog;
   /* ---- 그림 장면(CSS 일러스트) ---- */
+  const SV=(vb,body,extra,par)=>'<svg viewBox="'+vb+'" preserveAspectRatio="'+(par||'xMidYMid slice')+'" style="position:absolute;inset:0;width:100%;height:100%;'+(extra||'')+'">'+body+'</svg>';
+  /* 침실: 새벽 3시 7분, 이불 속에서 뒤척이는 장면 */
+  const BED=SV('0 0 400 260',
+   '<defs><linearGradient id="bw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141a4a"/><stop offset="1" stop-color="#2b2a62"/></linearGradient>'
+   +'<linearGradient id="bs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1240"/><stop offset="1" stop-color="#2c3f96"/></linearGradient>'
+   +'<linearGradient id="bf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3326"/><stop offset="1" stop-color="#26180f"/></linearGradient>'
+   +'<linearGradient id="bq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b86e8"/><stop offset="1" stop-color="#3a4fb4"/></linearGradient>'
+   +'<radialGradient id="bg1" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3b0" stop-opacity=".55"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient>'
+   +'<radialGradient id="bg2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff5a5a" stop-opacity=".5"/><stop offset="1" stop-color="#ff5a5a" stop-opacity="0"/></radialGradient>'
+   +'<radialGradient id="bvg" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient></defs>'
+   +'<rect width="400" height="260" fill="url(#bw)"/>'
+   +'<g stroke="#ffffff10" stroke-width="1">'+[40,80,120,160,200,240,280,320,360].map(x=>'<line x1="'+x+'" y1="0" x2="'+x+'" y2="170"/>').join('')+'</g>'
+   +'<rect x="238" y="22" width="120" height="96" rx="3" fill="#0b0f2e" stroke="#46507f" stroke-width="6"/><rect x="244" y="28" width="108" height="84" fill="url(#bs)"/>'
+   +'<g fill="#fff">'+[[252,36],[270,50],[300,34],[330,44],[340,70],[262,74],[318,60],[286,66]].map(q=>'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1"/>').join('')+'</g>'
+   +'<circle cx="326" cy="52" r="12" fill="#fff3b0"/><circle cx="331" cy="49" r="11" fill="#2a3a9a"/><circle cx="326" cy="52" r="34" fill="url(#bg1)"/>'
+   +'<path d="M244 112V92h10V80h8V96h8V70h12V100h10V84h8V104h10V88h14V112z" fill="#0a0e2a"/><g fill="#ffd36e">'+[[250,98],[270,80],[284,92],[300,88],[318,96],[332,98]].map(q=>'<rect x="'+q[0]+'" y="'+q[1]+'" width="3" height="3"/>').join('')+'</g>'
+   +'<line x1="298" y1="28" x2="298" y2="112" stroke="#46507f" stroke-width="4"/><line x1="244" y1="70" x2="352" y2="70" stroke="#46507f" stroke-width="3"/>'
+   +'<path d="M228 18Q246 60 236 122L222 122Q232 60 216 18Z" fill="#5a2f6e" opacity=".9"/><path d="M368 18Q352 60 362 122L376 122Q366 60 380 18Z" fill="#5a2f6e" opacity=".9"/>'
+   +'<rect x="40" y="38" width="46" height="60" fill="#20254f" stroke="#3a4278" stroke-width="3"/><rect x="46" y="44" width="34" height="30" fill="#3d4a8e"/><path d="M46 74L58 58L66 66L72 56L80 74Z" fill="#2c3770"/><circle cx="70" cy="52" r="4" fill="#ffd36e"/><rect x="48" y="80" width="30" height="3" fill="#5a63a0"/><rect x="48" y="86" width="22" height="3" fill="#5a63a0"/>'
+   +'<rect x="0" y="168" width="400" height="92" fill="url(#bf)"/><rect x="0" y="164" width="400" height="6" fill="#1a1020"/>'
+   +'<g stroke="#00000030" stroke-width="1">'+[190,210,232].map(y=>'<line x1="0" y1="'+y+'" x2="400" y2="'+y+'"/>').join('')+'</g>'
+   +'<rect x="318" y="136" width="62" height="40" rx="3" fill="#2a1d3a" stroke="#0d0b1c" stroke-width="3"/><rect x="326" y="140" width="46" height="20" fill="#050510" stroke="#3a3f5c" stroke-width="2"/><text x="349" y="156" font-family="monospace" font-weight="900" font-size="15" text-anchor="middle" fill="#ff4d4d">3:07</text><circle cx="349" cy="150" r="46" fill="url(#bg2)"/>'
+   +'<rect x="326" y="176" width="46" height="34" fill="#2a1d3a" stroke="#0d0b1c" stroke-width="3"/>'
+   +'<rect x="20" y="130" width="12" height="44" fill="#1a1230"/><path d="M12 128L40 128L34 108L18 108Z" fill="#3a2c5c"/>'
+   +'<rect x="30" y="150" width="300" height="70" rx="6" fill="#3b2418" stroke="#0d0b1c" stroke-width="4"/><rect x="30" y="118" width="26" height="102" rx="4" fill="#4b2e1e" stroke="#0d0b1c" stroke-width="4"/>'
+   +'<rect x="52" y="140" width="84" height="32" rx="14" fill="#f4f1ff" stroke="#0d0b1c" stroke-width="4"/><path d="M60 146Q94 142 128 146" stroke="#cfd6ee" stroke-width="3" fill="none"/>'
+   +'<path d="M62 142Q70 118 94 120Q104 128 100 142Z" fill="#6b4a36" stroke="#0d0b1c" stroke-width="3"/>'
+   +'<g id="blanket" style="transform-box:fill-box;transform-origin:50% 100%"><path d="M96 150Q104 124 150 130Q200 120 250 128Q300 124 336 152L338 214Q200 226 92 214Z" fill="url(#bq)" stroke="#0d0b1c" stroke-width="4"/>'
+   +'<path d="M120 150Q160 144 200 150Q250 146 300 152" stroke="#9fb4ff" stroke-width="3" fill="none" opacity=".6"/><path d="M110 176Q140 168 176 178M214 170Q252 160 296 174M126 198Q170 190 220 200" stroke="#2e3f98" stroke-width="3" fill="none" opacity=".7"/>'
+   +'<ellipse cx="170" cy="138" rx="26" ry="14" fill="#7a96f0" opacity=".7"/><ellipse cx="256" cy="140" rx="22" ry="12" fill="#7a96f0" opacity=".6"/></g>'
+   +'<rect width="400" height="260" fill="url(#bvg)"/>','','xMidYMid meet');
+  const BED_HTML='<div class="bd" style="background:linear-gradient(#141a4a 0 52%,#3a281c 52% 100%)"></div>'+BED+'<div id="think" class="pop" style="font-size:clamp(18px,5vw,28px);top:14%;transition:opacity .4s;text-shadow:0 2px 0 #000">💭 …그 글, 왜 올렸지…</div>';
+  /* 명함: 책상 위 스탠드 불빛 아래. 앞면/뒷면을 따로 만들어 뒤집어도 글씨가 거울상이 되지 않게 한다 */
+  const CARD_HTML='<div class="bd" style="background:radial-gradient(ellipse at 50% 38%,#4d3a2a 0,#2a1d14 55%,#120b08 100%)"></div>'
+   +SV('0 0 400 260','<defs><radialGradient id="lg" cx=".5" cy=".3" r=".7"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".5"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>'
+     +'<g stroke="#00000028" stroke-width="2">'+[40,80,120,160,200,240].map(y=>'<line x1="0" y1="'+y+'" x2="400" y2="'+y+'"/>').join('')+'</g><ellipse cx="200" cy="110" rx="190" ry="120" fill="url(#lg)"/>'
+     +'<rect x="290" y="150" width="70" height="44" rx="4" fill="#2c3a66" stroke="#0d0b1c" stroke-width="3" transform="rotate(8 325 172)"/><rect x="300" y="160" width="44" height="3" fill="#7a8ac8" transform="rotate(8 325 172)"/><rect x="40" y="170" width="46" height="46" rx="6" fill="#b3402e" stroke="#0d0b1c" stroke-width="3" transform="rotate(-10 62 192)"/><rect x="48" y="180" width="30" height="5" fill="#f6d1c8" transform="rotate(-10 62 192)"/><path d="M330 214L388 190" stroke="#e8c14a" stroke-width="5" stroke-linecap="round"/>')
+   +'<div style="position:absolute;left:0;right:0;top:12%;bottom:30%;display:flex;align-items:center;justify-content:center;perspective:900px"><div id="bcard" style="position:relative;width:min(74%,360px);aspect-ratio:1.75;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,.1,.2,1);transform:rotate(-3deg);">'
+   +'<div style="position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:8px;background:linear-gradient(135deg,#fffaf0,#f1e6c8);border:3px solid #b18a3c;box-shadow:0 14px 14px #0008,inset 0 0 0 5px #fffaf0,inset 0 0 0 7px #d8b45c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#2c1d0a;text-align:center;font-weight:800">'
+   +'<div style="font-size:clamp(22px,7vw,36px);line-height:1">⚖️</div><div style="font-size:clamp(15px,4.6vw,24px);letter-spacing:5px;font-weight:900">이불킥 법정</div><div style="width:46%;height:2px;background:linear-gradient(90deg,#0000,#b18a3c,#0000)"></div>'
+   +'<div style="font-size:clamp(10px,2.8vw,14px);font-weight:600;color:#5a4426">당신의 흑역사, 무죄로 만들어 드립니다</div><div style="font-size:clamp(10px,2.8vw,14px);color:#8a1f1f">평판 방어 전문 · 변호사 <span id="nm_l"></span></div></div>'
+   +'<div style="position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(180deg);border-radius:8px;background:repeating-linear-gradient(#f6efd8 0 22px,#e3d7b0 22px 23px);border:3px solid #b18a3c;display:flex;align-items:center;justify-content:center;text-align:center;color:#2a2a6a;font-weight:800;font-size:clamp(14px,4.2vw,22px);line-height:1.7;transform-origin:50% 50%">“오늘 새벽,<br>법원 정문 계단 위에서<br>기다리겠습니다.”<span style="position:absolute;right:12px;bottom:6px;font-size:.6em;color:#8a1f1f">— 한</span></div></div></div>';
+  /* 법원: 서울중앙지법을 참고한 원본 일러스트(쌍둥이 줄무늬 탑 + 둥근 청색 상징 + 낮고 넓은 기단) */
+  const WIN=(x,y,w,h,cols,rows,c)=>{let o='';for(let i=0;i<cols;i++)for(let j=0;j<rows;j++)o+='<rect x="'+(x+i*(w/cols))+'" y="'+(y+j*(h/rows))+'" width="'+(w/cols*.55)+'" height="'+(h/rows*.62)+'" fill="'+c+'"/>';return o};
+  const STRIPE=(x,y,w,h)=>{let o='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#d9dde4"/>';for(let i=0;i<w/6;i++)o+='<rect x="'+(x+2+i*6)+'" y="'+y+'" width="3" height="'+h+'" fill="#56668a"/>';for(let j=0;j<h/16;j++)o+='<rect x="'+x+'" y="'+(y+j*16+13)+'" width="'+w+'" height="2.5" fill="#eceff4"/>';return o+'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="#2c3550" stroke-width="2"/>'};
+  const COURT=SV('0 0 400 260',
+   '<defs><linearGradient id="cb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e3e6ec"/><stop offset="1" stop-color="#b9bfcb"/></linearGradient><radialGradient id="ce" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#4f9be8"/><stop offset="1" stop-color="#1b4a96"/></radialGradient></defs>'
+   +'<g fill="#2c3550" opacity=".35"><rect x="0" y="120" width="30" height="100"/><rect x="368" y="110" width="32" height="110"/></g>'
+   +'<rect x="150" y="62" width="100" height="108" fill="#cdd2db" stroke="#2c3550" stroke-width="2"/>'+WIN(156,70,88,28,11,2,'#56668a')
+   +'<circle cx="200" cy="116" r="25" fill="#e8c35a" stroke="#2c3550" stroke-width="2"/><circle cx="200" cy="116" r="20" fill="url(#ce)"/><text x="200" y="126"  font-family="serif" font-weight="900" text-anchor="middle" fill="#fff" style="font-size:34px">法</text>'
+   +STRIPE(88,6,56,164)+STRIPE(256,6,56,164)
+   +'<rect x="84" y="2" width="64" height="6" fill="#eef0f5" stroke="#2c3550" stroke-width="2"/><rect x="252" y="2" width="64" height="6" fill="#eef0f5" stroke="#2c3550" stroke-width="2"/>'
+   +'<rect x="14" y="120" width="68" height="94" rx="3" fill="url(#cb)" stroke="#2c3550" stroke-width="2"/><rect x="318" y="120" width="68" height="94" rx="3" fill="url(#cb)" stroke="#2c3550" stroke-width="2"/>'
+   +WIN(20,130,56,70,5,5,'#56668a')+WIN(324,130,56,70,5,5,'#56668a')
+   +'<rect x="70" y="150" width="260" height="64" fill="#d6dae2" stroke="#2c3550" stroke-width="2"/>'+WIN(78,160,56,44,6,3,'#56668a')+WIN(266,160,56,44,6,3,'#56668a')
+   +'<rect x="136" y="140" width="128" height="10" fill="#f0f2f6" stroke="#2c3550" stroke-width="2"/><rect x="132" y="150" width="136" height="6" fill="#a8aebb" stroke="#2c3550" stroke-width="1.5"/>'
+   +[0,1,2,3,4,5,6,7].map(i=>'<rect x="'+(142+i*16)+'" y="156" width="8" height="58" fill="#f4f5f8" stroke="#2c3550" stroke-width="1.5"/>').join('')
+   +'<rect x="178" y="170" width="44" height="44" fill="#1b1d33" stroke="#2c3550" stroke-width="2"/><rect x="198" y="170" width="3" height="44" fill="#6a6f8c"/><rect x="182" y="174" width="15" height="36" fill="#2e3350"/><rect x="203" y="174" width="15" height="36" fill="#2e3350"/>'
+   +'<g fill="#e8c35a"><circle cx="100" cy="150" r="0"/></g>'
+   +'<g fill="#2f7a3d" stroke="#16381e" stroke-width="1.5"><ellipse cx="46" cy="214" rx="26" ry="14"/><ellipse cx="352" cy="214" rx="26" ry="14"/><ellipse cx="108" cy="216" rx="14" ry="9"/><ellipse cx="292" cy="216" rx="14" ry="9"/></g>','', 'xMidYMax meet');
+  const STAIR_HTML='<div id="stairs" class="bd" style="top:auto;height:34%;transition:transform .6s;background:#4e4b43;overflow:hidden">'+Array.from({length:9},(_,i)=>{const t=i*i*.9+i*3.2;return '<i style="position:absolute;left:'+(-i*1.2)+'%;right:'+(-i*1.2)+'%;top:'+(t*1.12)+'%;height:'+(14+i*2.4)+'%;display:block;border-top:3px solid #fffb;background:linear-gradient(#ebe4d2 0 58%,#a69e89 58%)"></i>'}).join('')+'<div class="bd" style="background:linear-gradient(90deg,#000b,#0000 16%,#0000 84%,#000b)"></div></div>';
   const ART={
-   bed:'<div class="bd" style="background:linear-gradient(#0a0e2e,#1a1f4a 60%,#2a2350)"></div>'
-     +'<div class="bd" style="left:62%;top:8%;width:26%;height:30%;right:auto;bottom:auto;border:6px solid #3a3f66;background:linear-gradient(#26306f,#0a0e2e);box-shadow:inset 0 0 30px #000"><div style="position:absolute;right:18%;top:18%;width:34%;aspect-ratio:1;border-radius:50%;background:#fff3b0;box-shadow:0 0 30px #fff3b0"></div></div>'
-     +'<div class="bd" style="top:auto;height:46%;background:linear-gradient(#3a2a4a,#1c1426)"></div>'
-     +'<div id="blanket" class="bd" style="left:10%;right:10%;top:auto;bottom:10%;height:34%;border-radius:50% 50% 12px 12px/80% 80% 12px 12px;background:radial-gradient(ellipse at 40% 30%,#8a78c8,#4a3d8a);box-shadow:0 12px 0 #1a1230"></div>'
-     +'<div id="think" class="pop" style="font-size:clamp(18px,5vw,28px);top:20%;transition:opacity .4s">💭 …그 글…</div>',
-   card:'<div class="bd" style="background:radial-gradient(#3a2a4a,#0e0a18)"></div>'
-     +'<div id="bcard" class="bd" style="left:12%;right:12%;top:14%;bottom:36%;border-radius:10px;background:#fbf3d4;border:4px solid #7a5a1e;box-shadow:0 10px 0 #0006;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#3a2a0e;font-weight:800;text-align:center;padding:10px;transition:transform .7s"><div style="font-size:clamp(14px,4vw,22px);letter-spacing:3px">이불킥 법정</div><div style="font-size:clamp(11px,3vw,16px);font-weight:600">당신의 흑역사, 무죄로 만들어 드립니다</div><div style="font-size:clamp(11px,3vw,15px);color:#7a1f1f">평판 방어 전문 · 변호사 '+'<span id="nm_l"></span></div></div>',
+   bed:BED_HTML,
+   card:CARD_HTML,
    court:'<div class="bd" style="background:linear-gradient(#232766 0%,#7a58a8 38%,#ff9f78 64%,#ffd9a0 100%)"></div>'
-     +'<div id="bldg" class="bd" style="bottom:30%;top:6%;left:-10%;right:-10%;transform-origin:50% 100%;transition:transform .8s"><svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax meet" style="width:100%;height:100%"><polygon points="20,70 200,10 380,70" fill="#c9bfae" stroke="#0d0f26" stroke-width="5"/><circle cx="200" cy="48" r="14" fill="#f1d77a" stroke="#0d0f26" stroke-width="4"/><rect x="30" y="70" width="340" height="14" fill="#a99d88" stroke="#0d0f26" stroke-width="4"/>'
-     +[0,1,2,3,4,5,6].map(i=>'<rect x="'+(48+i*46)+'" y="84" width="26" height="130" fill="#e6dec8" stroke="#0d0f26" stroke-width="4"/>').join('')
-     +'<rect x="174" y="150" width="52" height="64" fill="#3a2412" stroke="#0d0f26" stroke-width="4"/><rect x="20" y="214" width="360" height="30" fill="#bdb29a" stroke="#0d0f26" stroke-width="4"/></svg></div>'
-     +'<div id="stairs" class="bd" style="top:auto;height:32%;background:linear-gradient(#e1dac8,#8f8774);transition:transform .6s;border-top:5px solid #0d0f26"></div>'
+     +'<div class="bd" style="top:6%;height:20%;opacity:.7;background:radial-gradient(ellipse 18% 40% at 20% 40%,#ffffffb0,#fff0),radial-gradient(ellipse 22% 36% at 78% 60%,#ffffff90,#fff0)"></div>'
+     +'<div id="bldg" class="bd" style="bottom:30%;top:4%;left:-6%;right:-6%;transform-origin:50% 100%;transition:transform .8s">'+COURT+'</div>'
+     +STAIR_HTML
      +'<div id="doorlight" class="bd" style="opacity:0;background:radial-gradient(circle at 50% 45%,#fff8d6,#ffd36e 55%,#c68b2a);transition:opacity 1.6s"></div>'
   };
   let host=null,popEl=null;
@@ -2117,7 +2181,7 @@ G.scene.story=(function(){
     function fxdo(x){const bl=art.querySelector('#blanket'),th=art.querySelector('#think'),bc=art.querySelector('#bcard');
       if(x==='think'&&th){th.classList.add('on');th.style.opacity=1;A.beep(520,.1,.05);setTimeout(()=>A.beep(390,.14,.05),120)}
       else if(x==='kick'&&bl){bl.animate([{transform:'translateY(0)'},{transform:'translateY(-14px) rotate(-2deg)'},{transform:'translateY(4px) rotate(2deg)'},{transform:'translateY(-10px)'},{transform:'none'}],{duration:420,iterations:4});[0,420,840,1260].forEach((t,j)=>setTimeout(()=>{A.sfx('step',j);pop(j%2?'퍽퍽!':'퍽!')},t))}
-      else if(x==='drop')A.sfx('paper');else if(x==='paper')A.sfx('paper');else if(x==='flip'&&bc){bc.style.transform='rotateY(180deg)';A.sfx('paper')}}
+      else if(x==='drop')A.sfx('paper');else if(x==='paper')A.sfx('paper');else if(x==='flip'&&bc){bc.style.transform='rotate(-3deg) rotateY(180deg)';A.sfx('paper')}}
     setScene(steps[0].v);hideStage();
     for(let i=0;i<steps.length&&!dead;i++){const e=steps[i];
       dl().setName(e.w||(e.k==='g'?'다짐':'나'),false);dl().clear();let wait=250;
