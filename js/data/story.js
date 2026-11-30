@@ -187,7 +187,7 @@ G.data.flash=[
 "cam": "LDIAG2",
 "pose": "l_stand",
 "expr": "soft",
-"t": "나 같은 사람이 또 있을 텐데. 그럼 다음엔 내가 변호하면 되지."
+"t": "저 같은 사람이 또 있을 거예요. 그럼 다음엔 제가 변호하면 되죠."
 },
 {
 "s": "N",
@@ -237,7 +237,7 @@ G.data.storySteps=function(){const C=G.data.cast,NJ=C.JUDGE.name,NP=C.PROSECUTOR
  T({v:'st',show:'L',w:DL,sh:'c:L',ex:'smirk',cmb:'l_cross',x:'“기다리고 있었어요~ 당신의 흑역사, 제가 그럴듯하게 포장해서 무죄로 만들어 드릴게요.”'}),
  T({v:'st',show:'L',w:DL,sh:'c:L',ex:'soft',x:'…그러고 보니 이 사람, 어딘가 낯설지 않은 웃음이다. 명함의 “같은 새벽을 겪어 본 사람”이라는 말이 괜히 와닿는다.'}),
  T({v:'st',show:'P',w:DP,sh:'f:P',ex:'angry',cmb:'p_ask',ang:1.5,x:'“…변호사님, 의뢰인 앞에서 쇼는 그만하시죠. 저는 오늘도 증거만 봅니다.”'}),
- T({v:'st',show:'L',w:DL,sh:'f:L',ex:'smirk',cmb:'l_cross',ang:-1.5,x:'“어머, 냉정이는 여전하네. 이번엔 안 져요. 3년 전에 못 이긴 한 판, 오늘 이 분과 함께 갚을 거예요.”'}),
+ T({v:'st',show:'L',w:DL,sh:'f:L',ex:'smirk',cmb:'l_cross',ang:-1.5,x:'“어머, 냉정 검사님은 여전하시네요. 이번엔 안 져요. 3년 전에 못 이긴 한 판, 오늘 이 분과 함께 갚을 거예요.”'}),
  T({v:'st',show:'PL',sh:'wide',ang:0,k2:1.12,dur:6000,rx:{P:'angry',L:'smirk'},x:'두 사람 사이에 보이지 않는 불꽃이 튄다. …3년 전에 못 이긴 한 판? 궁금하지만, 지금은 내 흑역사가 먼저다.'}),
  T({v:'st',show:'J',w:DJ,sh:'f:J',ex:'neutral',cmb:'j_sigh',x:'“…누가 이기든 상관없으니 퇴근만 시켜 주십시오.” 그러면서도 판사는 서류에 한 줄 한 줄, 직접 손으로 쓰고 있었다.'}),
  /* ───── 오리엔테이션 ───── */
@@ -247,7 +247,7 @@ G.data.storySteps=function(){const C=G.data.cast,NJ=C.JUDGE.name,NP=C.PROSECUTOR
  T({v:'st',b:'r_flow',show:'L',w:DL,fx:'hl:0',x:'“재판은 딱 여섯 단계예요. 어렵지 않아요, 이불킥보다 훨씬 쉬워요.”'}),
  T({v:'st',b:'r_flow',w:DL,fx:'hl:1',x:'“①소장 제출! 의뢰인님이 밤새 이불을 걷어찬 그 흑역사를 글로 적어 내는 거예요. 길어도 짧아도 괜찮아요. 솔직할수록 재판이 재밌어져요.”'}),
  T({v:'st',b:'r_flow',show:'P',w:DP,fx:'hl:2',ex:'neutral',x:'“②1막 공방. 제가 공소를 읽고 공격합니다. 변호인 측의 허점은 하나도 놓치지 않겠습니다.”'}),
- T({v:'st',b:'r_flow',show:'L',w:DL,fx:'hl:3',x:'“③그럼 의뢰인님이 변명으로 받아치는 거예요. 직접 써서 한 방! 냉정이 공격이 날아올 때마다 해명하는 거죠.”'}),
+ T({v:'st',b:'r_flow',show:'L',w:DL,fx:'hl:3',x:'“③그럼 의뢰인님이 변명으로 받아치는 거예요. 직접 써서 한 방! 검사의 공격이 날아올 때마다 해명하는 거죠.”'}),
  T({v:'st',b:'r_flow',show:'P',w:DP,fx:'hl:4',ex:'angry',x:'“④2막. 공방이 한 번 더 이어집니다. 이번엔 더 세게 갑니다.”'}),
  T({v:'st',b:'r_flow',show:'L',w:DL,fx:'hl:5',x:'“⑤위험할 땐 비장의 카드, 최후의 변론! 이건 조금 있다가 자세히 알려 드릴게요.”'}),
  T({v:'st',b:'r_flow',show:'J',w:DJ,fx:'hl:6',cmb:'j_gavel',x:'“⑥판결. 제가 법봉을 내리칩니다. 무죄, 감형, 유죄. …빨리 끝냅시다.”'}),
@@ -282,7 +282,7 @@ G.data.storySteps=function(){const C=G.data.cast,NJ=C.JUDGE.name,NP=C.PROSECUTOR
  T({v:'st',b:'r_cast',show:'L',w:DL,fx:'hl:0',x:'“마지막! 지금 이 법정에 앉은 세 사람, 판사·검사·변호사는 의뢰인님이 직접 고를 수 있어요.”'}),
  T({v:'st',b:'r_cast',show:'J',w:DJ,fx:'hl:1',x:'“판사는 법정의 성격을 정합니다. 어떤 변명에 약한지, 얼마나 관대한지가 저마다 달라요.”'}),
  T({v:'st',b:'r_cast',show:'P',w:DP,fx:'hl:2',ex:'smirk',x:'“검사는 공격 스타일과 난이도입니다. …저를 편성하시면 후회 없으실 겁니다.”'}),
- T({v:'st',b:'r_cast',show:'L',w:DL,fx:'hl:3',ex:'smirk',cmb:'l_cross',x:'“흥, 냉정이는 저 상대하느라 바쁠걸? 변호사는 의뢰인님을 지키는 방어 스타일이에요!”'}),
+ T({v:'st',b:'r_cast',show:'L',w:DL,fx:'hl:3',ex:'smirk',cmb:'l_cross',x:'“흥, 차 검사님은 저를 상대하느라 바쁘실 거예요. 변호사는 의뢰인님을 지키는 방어 스타일이에요!”'}),
  T({v:'st',b:'r_cast',w:DL,fx:'hl:4',x:'“모은 캐릭터가 늘수록 조합도 늘어나요. 저희는 그 첫걸음이에요.”'}),
  /* ───── 목표 ───── */
  T({v:'st',b:'',show:'L',w:DL,sh:'c:L',ex:'smirk',cmb:'l_smug',x:'“설명은 여기까지! 더 궁금한 건 하다 보면 알게 돼요. 이불킥은 몸으로 배우는 거니까요.”'}),
