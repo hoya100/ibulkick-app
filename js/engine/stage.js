@@ -3,7 +3,7 @@
    - 카메라: 좌표를 직접 쓰지 않고 "찍고 싶은 상자(box: 중심·가로·세로)"를 정한다. 화면비에 맞춰 자동으로 배율·중심을 계산(자동 프레이밍).
    - 앵커: 캐릭터 머리·책상 위치는 배경 데이터(seats)와 스프라이트 규격에서 계산 → 캐릭터·배경이 바뀌어도 구도 유지. */
 G.engine.Stage=(function(){
-  const S={figs:{},slots:{},cam:{cx:640,cy:400,w:1300,h:700,angle:0},shake:{x:0,y:0},bgId:'photo',vw:1,vh:1,shotName:'WIDE'};
+  const S={figs:{},slots:{},cam:{cx:640,cy:400,w:1300,h:700,angle:0},shake:{x:0,y:0},bgId:'hd',vw:1,vh:1,shotName:'WIDE'};
   const ROLES=['LAWYER','PROSECUTOR','JUDGE'];
   const DUR={cut:0,fast:350,normal:700,slow:1400};
 

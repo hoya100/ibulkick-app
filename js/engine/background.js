@@ -67,13 +67,27 @@ function drawDesk(ctx,x,y,w,h,T,plate){
 G.engine.WORLD={EW:2000,EH:3000,OX:360,OY:1100,CW:1280,CH:720};
 /* 사진 배경: 가로 1280에 맞추고(비율 3:2 → 높이 853) 위로 40px 올려서 핵심 장면 720px 안에 넣는다. 사진은 한 번만 읽어 두고 재사용. */
 const PH={ox:0,oy:-40,w:1280,h:853};let photoImg=null;
-function photo(cb){if(photoImg&&photoImg.complete){cb(photoImg);return}if(!photoImg){photoImg=new Image();photoImg.src=G.data.courtPhoto.src}photoImg.addEventListener('load',()=>cb(photoImg))}
-G.engine.bg.preload=()=>new Promise(res=>{photo(()=>res());setTimeout(res,4000)});
+function photo(cb){if(!G.data.courtPhoto){cb(null);return}if(photoImg&&photoImg.complete){cb(photoImg);return}if(!photoImg){photoImg=new Image();photoImg.src=G.data.courtPhoto.src}photoImg.addEventListener('load',()=>cb(photoImg))}
+G.engine.bg.preload=()=>new Promise(res=>{res()});
 function drawPhoto(c){const draw=im=>{c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(im,PH.ox,PH.oy,PH.w,PH.h)};photo(draw)}
 /* 앞가림막(난간·법대 앞면): 사진 %좌표 다각형을 핵심 장면 좌표로 바꿔서 사진을 한 번 더 오려 얹는다 */
 const OCC=[[0,68.3],[31,68.3],[31,54.6],[69,54.6],[69,68.3],[100,68.3],[100,100],[0,100]];
 G.engine.bg.build=function(bgId){
   const B=G.data.backgrounds[bgId],T=B.theme,Wd=G.engine.WORLD;
+  if(B.hd){/* 고해상도: 핵심 장면은 2배 캔버스로 또렷하게, 바깥 확장은 1배 */
+    const hi=document.createElement('canvas');hi.width=Wd.CW*2;hi.height=Wd.CH*2;hi.className='layer';hi.style.cssText='left:'+Wd.OX+'px;top:'+Wd.OY+'px;width:'+Wd.CW+'px;height:'+Wd.CH+'px';
+    const hc=hi.getContext('2d');hc.scale(2,2);G.engine.drawHDCourt(hc);
+    const ext=document.createElement('canvas');ext.width=Wd.EW;ext.height=Wd.EH;ext.className='layer';const w=ext.getContext('2d');
+    const core=document.createElement('canvas');core.width=Wd.CW;core.height=Wd.CH;core.getContext('2d').drawImage(hi,0,0,Wd.CW,Wd.CH);
+    ext.getContext('2d');w.drawImage(core,Wd.OX,Wd.OY);
+    w.drawImage(core,0,0,1,Wd.CH,0,Wd.OY,Wd.OX,Wd.CH);w.drawImage(core,Wd.CW-1,0,1,Wd.CH,Wd.OX+Wd.CW,Wd.OY,Wd.EW-Wd.OX-Wd.CW,Wd.CH);
+    w.drawImage(core,0,0,Wd.CW,1,Wd.OX,0,Wd.CW,Wd.OY);w.drawImage(core,0,Wd.CH-1,Wd.CW,1,Wd.OX,Wd.OY+Wd.CH,Wd.CW,Wd.EH-Wd.OY-Wd.CH);
+    [[0,0,0,0,Wd.OX,Wd.OY],[Wd.CW-1,0,Wd.OX+Wd.CW,0,Wd.EW-Wd.OX-Wd.CW,Wd.OY],[0,Wd.CH-1,0,Wd.OY+Wd.CH,Wd.OX,Wd.EH-Wd.OY-Wd.CH],[Wd.CW-1,Wd.CH-1,Wd.OX+Wd.CW,Wd.OY+Wd.CH,Wd.EW-Wd.OX-Wd.CW,Wd.EH-Wd.OY-Wd.CH]].forEach(a=>w.drawImage(core,a[0],a[1],1,1,a[2],a[3],a[4],a[5]));
+    let g=w.createLinearGradient(0,0,0,Wd.OY);g.addColorStop(0,'rgba(0,0,0,.9)');g.addColorStop(1,'rgba(0,0,0,0)');w.fillStyle=g;w.fillRect(0,0,Wd.EW,Wd.OY);
+    g=w.createLinearGradient(0,Wd.OY+Wd.CH,0,Wd.EH);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.75)');w.fillStyle=g;w.fillRect(0,Wd.OY+Wd.CH,Wd.EW,Wd.EH-Wd.OY-Wd.CH);
+    g=w.createLinearGradient(0,0,Wd.OX,0);g.addColorStop(0,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');w.fillStyle=g;w.fillRect(0,Wd.OY,Wd.OX,Wd.CH);
+    g=w.createLinearGradient(Wd.OX+Wd.CW,0,Wd.EW,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.8)');w.fillStyle=g;w.fillRect(Wd.OX+Wd.CW,Wd.OY,Wd.EW-Wd.OX-Wd.CW,Wd.CH);
+    const box=document.createElement('div');box.style.cssText='position:absolute;left:0;top:0;width:'+Wd.EW+'px;height:'+Wd.EH+'px';box.appendChild(ext);box.appendChild(hi);return box}
   const core=document.createElement('canvas');core.width=Wd.CW;core.height=Wd.CH;const c=core.getContext('2d');
   if(B.photo)drawPhoto(c);else drawCourt(c,Wd.CW,Wd.CH,T);
   const world=document.createElement('canvas');world.width=Wd.EW;world.height=Wd.EH;world.className='layer';const w=world.getContext('2d');
@@ -91,6 +105,12 @@ G.engine.bg.build=function(bgId){
 /* 책상 + 명패: 핵심 장면 크기 캔버스 1장 + 아래쪽 확장은 CSS 그라데이션(메모리 절약) */
 G.engine.bg.buildDesks=function(bgId){
   const B=G.data.backgrounds[bgId],T=B.theme,Wd=G.engine.WORLD,N=G.data.names;
+  if(B.hd){const box=document.createElement('div');box.style.cssText='position:absolute;left:0;top:0;width:'+Wd.EW+'px;height:'+Wd.EH+'px;pointer-events:none';
+    const cv=document.createElement('canvas');cv.width=Wd.CW*2;cv.height=Wd.CH*2;cv.className='layer';cv.style.cssText='left:'+Wd.OX+'px;top:'+Wd.OY+'px;width:'+Wd.CW+'px;height:'+Wd.CH+'px';box.appendChild(cv);const d=cv.getContext('2d');d.scale(2,2);G.engine.drawHDFront(d,B);
+    /* 책상 아래쪽은 화면 아래까지 이어지게 */
+    const ext=document.createElement('div');ext.style.cssText='position:absolute;left:'+(Wd.OX)+'px;top:'+(Wd.OY+Wd.CH-1)+'px;width:'+Wd.CW+'px;height:'+(Wd.EH-Wd.OY-Wd.CH+1)+'px;background:linear-gradient(#1c0f0a,#000)';
+    const ex2=document.createElement('div');ex2.style.cssText='position:absolute;left:'+(Wd.OX+B.seats.PROSECUTOR.x-B.deskW/2)+'px;top:'+(Wd.OY+B.deskTopY+B.deskH-1)+'px;width:'+B.deskW+'px;height:'+(Wd.EH-Wd.OY-B.deskTopY-B.deskH+1)+'px;background:linear-gradient(#2a1408,#000)';
+    const ex3=ex2.cloneNode();ex3.style.left=(Wd.OX+B.seats.LAWYER.x-B.deskW/2)+'px';box.appendChild(ex2);box.appendChild(ex3);return box}
   if(B.photo){const box=document.createElement('div');box.style.cssText='position:absolute;left:0;top:0;width:'+Wd.EW+'px;height:'+Wd.EH+'px;pointer-events:none';
     const cv=document.createElement('canvas');cv.width=Wd.CW;cv.height=Wd.CH;cv.className='layer';cv.style.cssText='left:'+Wd.OX+'px;top:'+Wd.OY+'px';box.appendChild(cv);const d=cv.getContext('2d');
     photo(im=>{d.save();d.beginPath();OCC.forEach((p,i)=>{const x=p[0]/100*PH.w+PH.ox,y=p[1]/100*PH.h+PH.oy;i?d.lineTo(x,y):d.moveTo(x,y)});d.closePath();d.clip();d.imageSmoothingEnabled=true;d.imageSmoothingQuality='high';d.drawImage(im,PH.ox,PH.oy,PH.w,PH.h);d.restore()});

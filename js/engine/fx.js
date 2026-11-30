@@ -7,7 +7,7 @@ G.engine.fx=(function(){
     motes=Array.from({length:36},()=>({x:Math.random()*Wd.CW,y:Math.random()*Wd.CH*.7,r:1+Math.random()*2.2,v:4+Math.random()*9,p:Math.random()*6}));
     const t0=performance.now();(function loop(now){const t=(now-t0)/1000,W=Wd.CW,H=Wd.CH,L=B.theme.light;
       cx.clearRect(0,0,W,H);const fl=.07+.03*Math.sin(t*.9);
-      (B.photo?[]:[[W*.135,W*.12],[W*.865,W*.12]]).forEach(([x,w])=>{cx.fillStyle='rgba('+rgb(L)+','+fl+')';cx.beginPath();cx.moveTo(x-w/2,H*.14);cx.lineTo(x+w/2,H*.14);cx.lineTo(x+w*1.6,H*.9);cx.lineTo(x-w*1.6,H*.9);cx.fill()});
+      ((B.photo||B.hd)?[]:[[W*.135,W*.12],[W*.865,W*.12]]).forEach(([x,w])=>{cx.fillStyle='rgba('+rgb(L)+','+fl+')';cx.beginPath();cx.moveTo(x-w/2,H*.14);cx.lineTo(x+w/2,H*.14);cx.lineTo(x+w*1.6,H*.9);cx.lineTo(x-w*1.6,H*.9);cx.fill()});
       for(const m of motes){const y=(m.y+t*m.v)%(H*.75),x=m.x+Math.sin(t*.6+m.p)*14;cx.fillStyle='rgba(255,236,190,'+(.25+.25*Math.sin(t*1.3+m.p))+')';cx.beginPath();cx.arc(x,y,m.r,0,7);cx.fill()}
       requestAnimationFrame(loop)})(t0)};
   F.setBackground=function(bg){B=bg};

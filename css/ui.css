@@ -409,3 +409,18 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 .lad-n{font-size:clamp(10px,min(2.6vw,2.6vh),16px)}.lad-n span{width:clamp(30px,6.4vh,52px);font-size:clamp(16px,3.6vh,28px)}.lad-b{top:clamp(26px,5vh,40px)}.lad{padding-top:clamp(16px,3vh,28px)}
 .tk{font-size:clamp(40px,min(11vw,13vh),88px)}
 .rc.tm .ring{width:clamp(48px,min(12vw,11vh),88px)}.rc.tm .ring b{font-size:clamp(13px,2.6vh,22px)}
+
+/* ===== 컷신 카메라 레이어 ===== */
+.sfxl{position:absolute;inset:0;pointer-events:none}
+.sfxl .lbx{position:absolute;left:0;right:0;height:0;background:#000;transition:height .9s cubic-bezier(.3,.1,.2,1);z-index:2}
+.sfxl .lbx.t{top:0}.sfxl .lbx.b{bottom:0}.sfxl.art .lbx{height:7.5%}
+.sfxl .mote-w{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity 1s}.sfxl.art .mote-w{opacity:1}
+.sfxl .mote-w i{position:absolute;bottom:-4px;border-radius:50%;background:#fff6d0;opacity:.55;filter:blur(.6px);animation:mote linear infinite}
+@keyframes mote{from{transform:translate(0,0);opacity:0}15%{opacity:.6}to{transform:translate(30px,-110vh);opacity:0}}
+.story .fadeb{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+.story .fadeb.on{animation:fadein .9s ease-out}
+@keyframes fadein{from{opacity:1}to{opacity:0}}
+/* 설명판: 옆에 말하는 사람이 보이도록 한쪽으로 */
+.story .rdim{display:none}
+@media(min-aspect-ratio:1/1){.rb{right:auto;width:54%;left:2.5%;top:5%;bottom:max(25%,150px);background:linear-gradient(#fbf4dee8,#efe2bbe8)}}
+@media(max-aspect-ratio:1/1){.rb{top:3%;bottom:50%}}
