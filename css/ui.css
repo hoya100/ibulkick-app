@@ -476,3 +476,6 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 .sm-it.lock{filter:grayscale(.85) brightness(.7);border-color:#8d8aa0}.sm-it.lock u{position:absolute;right:5px;top:3px;font-size:12px;text-decoration:none}
 .sm-it.off{filter:grayscale(.6) brightness(.75)}
 .sm-it.close{background:linear-gradient(#3a3a48,#22222c);border-color:#a4a4b4;box-shadow:0 4px 0 #0c0c12;width:64px}
+
+/* 대사창: 세로 스크롤바 제거(긴 대사는 창이 늘어남) */
+.dlg .txt{overflow:visible!important;max-height:none!important;padding-right:0!important;scrollbar-width:none}.dlg .txt::-webkit-scrollbar{display:none}
