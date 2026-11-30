@@ -9,9 +9,17 @@ G.scene.title=(function(){
       +'<div class="menu"><button class="btn main big" id="t_start">▶ 시  작</button><button class="btn big" id="t_story">📖 스토리 보기'+(ST.data.story_seen?'':' ✨')+'</button></div></div>','title');
     scr.querySelector('#t_start').onclick=()=>{A.unlock();A.sfx('ok');ST.resetRun();if(ST.data.story_asked)G.scene.lobby.show();else T.ask()};
     scr.querySelector('#t_story').onclick=()=>{A.unlock();A.sfx('ok');ST.data.story_asked=true;ST.save();G.app.story()}};
-  T.ask=function(){G.$('cine').innerHTML=TS;const scr=G.ui.screen('<div class="title-wrap"><div style="font-size:54px">📖</div><div class="logo" style="font-size:clamp(24px,7vw,38px);letter-spacing:2px">스토리를 보시겠습니까?</div>'
-      +'<div class="logo-sub" style="letter-spacing:0;font-weight:500;color:#c9bfae">이 질문은 한 번만 나와요.<br>처음이라면 스토리를 추천해요!</div>'
-      +'<div class="menu"><button class="btn main big" id="a_yes">📖 스토리 보고 시작하기</button><button class="btn big" id="a_no">⚡ 바로 재판장으로 가기</button></div></div>','ask');
-    scr.querySelector('#a_yes').onclick=()=>{ST.data.story_asked=true;ST.save();G.app.story()};
-    scr.querySelector('#a_no').onclick=()=>{ST.data.story_asked=true;ST.save();G.scene.lobby.show()}};
+  const BLK='<div style="position:absolute;inset:0;background:#000"></div>';
+  const note=(h,body,btns)=>'<div class="title-wrap ask-wrap" style="animation:askin .6s both"><div style="font-size:52px">'+h[0]+'</div><div class="logo" style="font-size:clamp(22px,6.4vw,34px);letter-spacing:1px;line-height:1.35">'+h[1]+'</div>'
+      +'<div class="logo-sub" style="letter-spacing:0;font-weight:500;color:#d8cfbf;line-height:1.75;background:none;border:0;box-shadow:none;padding:0;word-break:keep-all;text-wrap:balance;max-width:min(88vw,520px);margin:0 auto">'+body+'</div><div class="menu">'+btns+'</div></div>';
+  /* 처음 한 번만: 스토리의 중요성 안내 → 보기/건너뛰기 */
+  T.ask=function(){G.$('cine').innerHTML=BLK;
+    const scr=G.ui.screen(note(['📖','스토리를 먼저 보시겠어요?'],'스토리에는 <b style="color:#ffe9a8">튜토리얼과 대부분의 규칙</b>이 담겨 있어요.<br>건너뛰면 재판이 막막할 수 있으니, 처음이라면 꼭 보시길 추천해요.<br><small style="opacity:.7">(약 3분 · 이 질문은 한 번만 나와요)</small>',
+      '<button class="btn main big" id="a_yes">📖 스토리 보고 시작하기</button><button class="btn big" id="a_no">건너뛰기</button>'),'ask');
+    scr.querySelector('#a_yes').onclick=()=>{A.sfx('ok');ST.data.story_asked=true;ST.save();G.app.story()};
+    scr.querySelector('#a_no').onclick=()=>{A.sfx('tap');ST.data.story_asked=true;ST.save();T.skipped()}};
+  T.skipped=function(){G.$('cine').innerHTML=BLK;
+    const scr=G.ui.screen(note(['👌','알겠습니다!'],'스토리는 <b style="color:#ffe9a8">홈 화면 왼쪽의 📖 스토리 버튼</b>에서<br>언제든 다시 볼 수 있어요.',
+      '<button class="btn main big" id="a_ok">⚖️ 홈으로 가기</button>'),'ask');
+    scr.querySelector('#a_ok').onclick=()=>{A.sfx('ok');G.scene.lobby.show()}};
   return T})();

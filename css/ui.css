@@ -465,3 +465,4 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
  .rc .rn{left:-3px;top:-5px;width:20px;height:20px;line-height:20px;font-size:12px}
  .rb-t{font-size:clamp(15px,4.4vw,19px);padding:8px 12px}
 }
+@keyframes askin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
