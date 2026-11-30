@@ -79,7 +79,7 @@ G.scene.trial=(function(){
       const e1=await excuseSheet({title:'1차 변명 · 쓰고 → 태도를 눌러 제출',ph:'1차 변명을 입력하세요 (최대 200자)',max:200,stances:true,timer:true});if(!alive)return;
       run.ex1=e1.text;run.stance1=e1.stance;run.timeout1=e1.timeout;
       /* p2 */
-      const r2=await waitScene('p2',G.ai.call('p2',{name:run.case_name,history:run.history,ex1:run.ex1,stance:run.stance1}),KEY(p1.steps));if(!alive)return;
+      const r2=await waitScene('p2',G.ai.call('p2',{name:run.case_name,history:run.history,facts:run.facts,tr1:TR(p1.steps),ex1:run.ex1,stance:run.stance1}),KEY(p1.steps));if(!alive)return;
       const p2=G.script.normalizePhase2(r2.raw);let q=p2.quality;q=q==null?G.script.fallbackQuality(run.ex1):q;if(run.ex1.trim().length<10&&!run.timeout1)q=Math.min(q,20);
       const g0=run.guilt,delta=G.script.gaugeDelta(q,run.stance1,run.timeout1),rs=G.script.reactionSteps(run.stance1,q,run.timeout1);
       if(rs.length){const half=Math.round(delta/2);rs[0].g=half;if(rs.length>1)rs[1].g=delta-half}
@@ -96,13 +96,14 @@ G.scene.trial=(function(){
       if(!alive)return;
       run.ex2=ex2.text;run.stance2=ex2.stance;run.timeout2=ex2.timeout;
       /* 판결 */
-      const r3=await waitScene('verdict',G.ai.call('verdict',{name:run.case_name,history:run.history,ex1:run.ex1,ex2:run.ex2,guilt:run.guilt,stance1:run.stance1,stance2:run.stance2,timeout2:run.timeout2,ls:!!run.ls_text,cut:run.cut}),KEY(steps2));if(!alive)return;
+      const r3=await waitScene('verdict',G.ai.call('verdict',{name:run.case_name,history:run.history,facts:run.facts,tr1:TR(p1.steps),tr2:TR(run.p2.steps),ls_text:run.ls_text||'',ex1:run.ex1,ex2:run.ex2,guilt:run.guilt,stance1:run.stance1,stance2:run.stance2,timeout2:run.timeout2,ls:!!run.ls_text,cut:run.cut}),KEY(steps2));if(!alive)return;
       const ctx={timeout2:!!run.timeout2,last_stand:!!run.ls_text,cut:!!run.cut,guilt:run.guilt};
       run.verdict=G.script.normalizeVerdict(r3.raw,run.ex1,run.ex2,ctx);run.verdict.gauge=[run.guilt,run.verdict.final_guilt];
       const res=ST.finishTrial();
       await verdictScene(run.verdict,res);
     }catch(e){console.error(e);if(alive){G.ui.toast('😴 재판 중 문제가 생겼어요. 로비로 돌아갑니다. (선임비는 차감되지 않았습니다)');T.exit()}}
   };
+  const TR=steps=>(steps||[]).map(x=>({s:x.s,t:x.t}));
   const KEY=steps=>{const l=steps[steps.length-1];return l?({JUDGE:'JUDGE',PROSECUTOR:'P',LAWYER:'L'})[l.s]||'JUDGE':'JUDGE'};
   G._trialId=0;
 
