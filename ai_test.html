@@ -24,9 +24,9 @@ button{margin-top:14px;padding:12px 22px;border:0;border-radius:12px;background:
 <div class="grid" id="out"></div>
 <script>
 const URL_='https://ibulkick-ai.ibulkick-court.workers.dev';
-const M=['@cf/google/gemma-4-26b-a4b-it','@cf/qwen/qwen3-30b-a3b-fp8','@cf/google/gemma-3-12b-it','@cf/meta/llama-3.3-70b-instruct-fp8-fast','@cf/openai/gpt-oss-120b','@cf/zai-org/glm-4.7-flash','@cf/mistralai/mistral-small-3.1-24b-instruct','@cf/moonshotai/kimi-k2.6'];
+const M=['@cf/google/gemma-4-26b-a4b-it','@cf/meta/llama-3.3-70b-instruct-fp8-fast','@cf/mistralai/mistral-small-3.1-24b-instruct','@cf/openai/gpt-oss-120b','@cf/zai-org/glm-4.7-flash'];
 const NAME={JUDGE:'서판결 (판사)',PROSECUTOR:'차냉정 (검사)',LAWYER:'한유리 (변호사)'},KEY=s=>/PROS|검사|차냉정/i.test(s)?'P':/LAW|변호|한유리/i.test(s)?'L':'J';
-const ms=document.getElementById('ms');M.forEach((m,i)=>{const l=document.createElement('label');l.innerHTML='<input type="checkbox" value="'+m+'"'+(i<4?' checked':'')+'> '+m.split('/').pop();ms.appendChild(l)});
+const ms=document.getElementById('ms');M.forEach((m,i)=>{const l=document.createElement('label');l.innerHTML='<input type="checkbox" value="'+m+'"'+(i<3?' checked':'')+'> '+m.split('/').pop();ms.appendChild(l)});
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 document.getElementById('go').onclick=async()=>{
   const btn=document.getElementById('go'),out=document.getElementById('out');const list=[...ms.querySelectorAll('input:checked')].map(x=>x.value);const cu=document.getElementById('cu').value.trim();if(cu)list.push(cu);

@@ -7,17 +7,19 @@
 const CONFIG = {
   /* 위에서부터 차례로 시도합니다. 첫 모델이 실패·엉터리 JSON 이면 다음 모델로 넘어갑니다. (무료 하루 한도가 모델마다 다르게 닳습니다) */
   MODELS: [
-    '@cf/google/gemma-4-26b-a4b-it',       // 최신 구글 모델(한국어 기대) — 이름이 틀렸거나 안 되면 자동으로 다음으로
-    '@cf/qwen/qwen3-30b-a3b-fp8',          // 가장 싸고(한도 오래 감) 한국어 양호
-    '@cf/google/gemma-3-12b-it',           // 한국어 안정적
-    '@cf/meta/llama-3.3-70b-instruct-fp8-fast', // 마지막 보루(한도를 가장 많이 씀)
+    '@cf/google/gemma-4-26b-a4b-it',            // 구글 최신, 싸고(100만 글자당 약 0.1~0.3달러) 한국어 기대
+    '@cf/meta/llama-3.3-70b-instruct-fp8-fast', // 안정적이지만 한도를 더 씀
+    '@cf/mistralai/mistral-small-3.1-24b-instruct',
+    '@cf/openai/gpt-oss-120b',
   ],
+
 
   /* 이 주소에서 온 요청만 허용. 앱 주소(깃허브 페이지)와 안드로이드 앱 주소('null' = 내 컴퓨터에서 파일로 직접 연 앱). 배포 후 본인 주소로 바꾸세요. */
   ALLOWED_ORIGINS: ['https://hoya100.github.io', 'https://localhost', 'capacitor://localhost', 'http://localhost', 'null'],
   RATE_MAX: 20, RATE_WINDOW_SEC: 600,   // 같은 사람이 10분에 20번까지(재판 1번 = 3번 호출)
   MAX_BODY: 12000,                       // 요청 최대 크기(글자)
-  TEMPERATURE: 0.85,
+  TEMPERATURE: 0.7,
+  DEADLINE_MS: 95000,                    // 이 시간이 넘으면 더 시도하지 않고 앱이 준비된 대본으로 넘어가게 함
 };
 
 /* ===================== 프롬프트 (게임 캐릭터·규칙) ===================== */
@@ -175,19 +177,32 @@ function buildMessages(kind, ctx) {
 }
 
 /* ===================== 응답 해석 ===================== */
+function partsText(c) {
+  if (typeof c === 'string') return c;
+  if (Array.isArray(c)) return c.map((p) => (typeof p === 'string' ? p : (p && (p.text || p.content)) || '')).join('');
+  return '';
+}
+/* 모델마다 답이 담겨 오는 위치가 달라서 가능한 곳을 모두 확인한다. 본문이 비어 있으면 생각(reasoning) 쪽에서라도 JSON 을 찾는다. */
 function pickText(res) {
   if (res == null) return null;
   if (typeof res === 'string') return res;
-  if (typeof res.response === 'string') return res.response;
-  if (res.response && typeof res.response === 'object') return JSON.stringify(res.response);
-  if (res.choices && res.choices[0]) {
-    const m = res.choices[0].message || {};
-    if (typeof m.content === 'string') return m.content;
-    if (typeof res.choices[0].text === 'string') return res.choices[0].text;
+  const cands = [];
+  if (typeof res.response === 'string') cands.push(res.response);
+  else if (res.response && typeof res.response === 'object') cands.push(JSON.stringify(res.response));
+  if (Array.isArray(res.choices) && res.choices[0]) {
+    const ch = res.choices[0], m = ch.message || {};
+    cands.push(partsText(m.content), typeof ch.text === 'string' ? ch.text : '');
+    cands.push(partsText(m.reasoning_content), partsText(m.reasoning));
   }
-  if (typeof res.result === 'string') return res.result;
-  if (typeof res === 'object' && (res.script || res.facts)) return JSON.stringify(res);
-  return null;
+  if (Array.isArray(res.output)) {
+    for (const o of res.output) { if (o && o.type !== 'reasoning') cands.push(partsText(o.content)); }
+    for (const o of res.output) { if (o && o.type === 'reasoning') cands.push(partsText(o.content) + partsText(o.summary)); }
+  }
+  if (typeof res.result === 'string') cands.push(res.result);
+  if (typeof res.output_text === 'string') cands.push(res.output_text);
+  if (res.script || res.facts) cands.push(JSON.stringify(res));
+  for (const c of cands) if (c && c.indexOf('{') >= 0) return c;
+  return cands.find((c) => c) || null;
 }
 
 function parseJson(text) {
@@ -215,8 +230,16 @@ function parseJson(text) {
 function lines(arr, min) {
   return Array.isArray(arr) && arr.filter((x) => x && typeof x === 'object' && String(x.dialogue || '').trim().length >= 6).length >= min;
 }
+/* 한글·영어·숫자·기호·이모지 외의 글자(일본어·러시아어·아랍어·태국어·한자 등)가 섞이면 불량으로 보고 다시 쓰게 한다 */
+const FOREIGN = /[\u3040-\u30ff\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\u0400-\u052f\u0590-\u06ff\u0700-\u074f\u0900-\u0dff\u0e00-\u0eff\uff66-\uff9f]/;
+function clean(d) {
+  const bad = (v) => typeof v === 'string' && FOREIGN.test(v);
+  const walk = (v) => (typeof v === 'string' ? bad(v) : Array.isArray(v) ? v.some(walk) : v && typeof v === 'object' ? Object.keys(v).some((k) => walk(v[k])) : false);
+  return !walk(d);
+}
 function valid(kind, d) {
   if (!d || typeof d !== 'object') return false;
+  if (!clean(d)) return false;
   if (kind === 'p1') return lines(d.script, 5) && String(d.question || '').trim().length >= 6;
   if (kind === 'p2') return lines(d.script, 4) && !!d.final_question && String(d.final_question.text || '').trim().length >= 6;
   return lines(d.script, 2) && !!d.summary_card && String(d.summary_card.final_sentence || '').trim().length >= 2 && String(d.summary_card.crime_summary || '').trim().length >= 2;
@@ -231,15 +254,31 @@ function lawyerBanmal(d) {
 
 const MAXTOK = { p1: 2000, p2: 1800, verdict: 1500 };
 
+/* 모델 종류별 요청 옵션: 생각(추론) 단계를 줄여 빠르게, 한도(토큰)를 넉넉히 */
+function buildReq(model, kind, messages) {
+  const base = MAXTOK[kind] || 1800;
+  const req = { messages, temperature: CONFIG.TEMPERATURE, top_p: 0.9 };
+  if (/gpt-oss/i.test(model)) { req.max_tokens = base + 1500; req.reasoning = { effort: 'low' }; }
+  else if (/gemma-4|glm|deepseek|qwen3|kimi|nemotron/i.test(model)) { req.max_completion_tokens = base + 1500; req.chat_template_kwargs = { enable_thinking: false }; }
+  else req.max_tokens = base;
+  if (/qwen3/i.test(model)) req.messages = messages.map((m, i) => (i === messages.length - 1 ? { role: m.role, content: m.content + '\n/no_think' } : m));
+  return req;
+}
+const snippet = (res) => { try { return JSON.stringify(res).slice(0, 260); } catch (e) { return String(res).slice(0, 260); } };
+
 async function askModel(env, model, kind, messages) {
-  const req = { messages, max_tokens: MAXTOK[kind] || 1800, temperature: CONFIG.TEMPERATURE };
-  if (/qwen3/i.test(model)) {
-    /* 생각(think) 단계를 끄고 바로 답하게 한다 — 시간·한도 절약 */
-    req.chat_template_kwargs = { enable_thinking: false };
-    req.messages = messages.map((m, i) => (i === messages.length - 1 ? { role: m.role, content: m.content + '\n/no_think' } : m));
+  const req = buildReq(model, kind, messages);
+  let res;
+  try { res = await env.AI.run(model, req); }
+  catch (e) {
+    /* 낯선 옵션 때문에 거절당했으면 옵션을 걷어내고 한 번 더 */
+    if (/invalid|validation|unexpected|not allowed.*param|5006|3010|chat_template|reasoning|max_completion/i.test(String((e && e.message) || e)) && !/not allowed to access|deprecated/i.test(String((e && e.message) || e))) {
+      res = await env.AI.run(model, { messages, temperature: CONFIG.TEMPERATURE, max_tokens: (MAXTOK[kind] || 1800) + 800 });
+    } else throw e;
   }
-  const res = await env.AI.run(model, req);
-  return pickText(res);
+  const text = pickText(res);
+  if (!text) { const er = new Error('빈 응답: ' + snippet(res)); er.empty = true; throw er; }
+  return { text, raw: res };
 }
 
 async function generate(env, kind, ctx) {
@@ -249,16 +288,19 @@ async function generate(env, kind, ctx) {
   const errs = [], t0 = Date.now();
   for (const model of models) {
     for (let attempt = 0; attempt < 2; attempt++) {
-      if (Date.now() - t0 > 40000) return { data: null, errs: errs.concat('시간 초과') }; // 앱 대기 한도(70초) 안에 끝내기
+      if (Date.now() - t0 > CONFIG.DEADLINE_MS) return { data: null, errs: errs.concat('시간 초과') };
       try {
-        const text = await askModel(env, model, kind, messages);
+        const { text, raw } = await askModel(env, model, kind, messages);
         const d = parseJson(text);
-        if (valid(kind, d) && !(kind !== 'verdict' && lawyerBanmal(d) && attempt === 0)) { d._model = model; return { data: d, model }; }
-        errs.push(`${model}: 형식 불량`);
+        if (!d) { errs.push(`${model}: JSON 아님 → ${String(text).slice(0, 160).replace(/\s+/g, ' ')}`); continue; }
+        if (!clean(d)) { errs.push(`${model}: 외국 글자 섞임 → 다시 시도`); continue; }
+        if (!valid(kind, d)) { errs.push(`${model}: 대본 모양 불량 → ${snippet(d).slice(0, 160)}`); continue; }
+        if (kind !== 'verdict' && lawyerBanmal(d) && attempt === 0) { errs.push(`${model}: 변호사 반말 → 다시 시도`); continue; }
+        d._model = model; return { data: d, model };
       } catch (e) {
         const msg = String((e && e.message) || e);
-        errs.push(`${model}: ${msg.slice(0, 120)}`);
-        if (/limit|quota|capacity|neurons|3036|4006|no such model|not found|unknown model|invalid model|5007/i.test(msg)) break; // 한도·용량 문제는 같은 모델 재시도 무의미 → 다음 모델
+        errs.push(`${model}: ${msg.slice(0, 200)}`);
+        if (/limit|quota|capacity|neurons|3036|4006|no such model|not found|unknown model|invalid model|5007|5018|5028|deprecated|not allowed to access/i.test(msg)) break; // 같은 모델은 더 해도 소용없음 → 다음 모델
       }
     }
   }
