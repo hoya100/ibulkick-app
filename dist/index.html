@@ -238,6 +238,53 @@ button{font-family:var(--f-family);color:inherit;-webkit-tap-highlight-color:tra
 .office #o_bubble.on{opacity:1;transform:none}
 .office #o_bubble:after{content:"";position:absolute;left:14px;bottom:-12px;border:6px solid transparent;border-top:8px solid #0d0f26}
 .office #o_vig{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0001 2px 3px);box-shadow:inset 0 0 90px #0008}
+/* ===== 로비 허브: 홈 / 전체 화면 페이지 / 하단 탭 ===== */
+.chip.wl{border:2px solid rgba(255,255,255,.22);color:var(--c-text);cursor:default}
+button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px}.chip em{font-style:normal;background:var(--c-accent);color:var(--c-accent-ink);border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;margin-left:2px}
+.pg-wl{display:flex;gap:6px;align-items:center}
+.hm-top{position:absolute;left:calc(var(--sp-3) + var(--safe-l));right:calc(var(--sp-3) + var(--safe-r));top:calc(var(--sp-3) + var(--safe-t));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.hm-right{display:flex;gap:8px;align-items:center;margin-left:auto}
+.hm-card{display:flex;gap:8px;align-items:center;padding:6px 14px 6px 6px;border-radius:999px;background:rgba(20,16,30,.8);border:2px solid rgba(255,255,255,.25);color:var(--c-text);cursor:pointer;text-align:left}
+.hm-card .av{width:42px;height:42px;border-radius:50%;background:#2a2340;border:2px solid var(--c-accent);display:flex;align-items:center;justify-content:center;font-size:22px}
+.hm-card .tx{display:flex;flex-direction:column;gap:2px;min-width:110px}.hm-card b{font:800 14px var(--f-family)}.hm-card small{font-size:11px;color:var(--c-text-dim)}
+.hm-card .bar2{height:6px;border-width:1px;border-radius:3px}
+.ibtn{width:44px;height:44px;border-radius:50%;background:rgba(20,16,30,.8);border:2px solid rgba(255,255,255,.25);font-size:20px;cursor:pointer;color:#fff}
+.hm-side{position:absolute;left:calc(var(--sp-3) + var(--safe-l));top:96px;display:flex;flex-direction:column;gap:10px}
+.sbtn{position:relative;width:62px;padding:7px 2px 5px;border-radius:14px;background:rgba(20,16,30,.78);border:2px solid rgba(255,255,255,.25);color:var(--c-text);font:700 11px var(--f-family);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;word-break:keep-all;text-align:center}
+.sbtn .ic{font-size:22px;line-height:1}.sbtn.lock{opacity:.7}.sbtn u{position:absolute;right:2px;top:0;text-decoration:none;font-size:11px}
+.sbtn .dot{position:absolute;right:4px;top:3px;width:10px;height:10px;border-radius:50%;background:#ff4d4d;border:2px solid #fff}
+.hm-bottom{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:var(--sp-3);background:linear-gradient(transparent,rgba(8,6,14,.8) 45%)}
+.hm-bottom .start-btn{width:min(360px,calc(100% - 32px));animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.03)}}
+.nav{display:flex;width:100%;background:rgba(14,11,22,.97);border-top:3px solid var(--c-line);padding-bottom:var(--safe-b)}
+.nv{flex:1;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:0;color:var(--c-text-dim);font:700 11px var(--f-family);cursor:pointer;position:relative}
+.nv .ic{font-size:22px;line-height:1;filter:grayscale(.7)}.nv.on{color:var(--c-accent)}.nv.on .ic{filter:none}
+.nv.on:before{content:"";position:absolute;top:-3px;left:20%;right:20%;height:3px;background:var(--c-accent)}
+.pg{background:linear-gradient(#1c1730,#0e0b18);display:flex;flex-direction:column;pointer-events:auto!important}
+.pg-top{display:flex;align-items:center;gap:10px;padding:calc(var(--sp-3) + var(--safe-t)) calc(var(--sp-3) + var(--safe-r)) var(--sp-3) calc(var(--sp-3) + var(--safe-l));border-bottom:3px solid var(--c-line);background:rgba(14,11,22,.9)}
+.pg-top h1{flex:1;margin:0;font:900 var(--f-l) var(--f-family);color:var(--c-accent)}
+.pg-back{width:44px;height:44px;border-radius:12px;background:var(--c-surface-2);border:2px solid var(--c-line);color:#fff;font-size:16px;cursor:pointer}
+.pg-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.pg-in{max-width:760px;margin:0 auto;padding:var(--sp-4) calc(var(--sp-4) + var(--safe-r)) var(--sp-5) calc(var(--sp-4) + var(--safe-l))}
+.pg-in h3{margin:14px 0 6px;font:800 15px var(--f-family);color:var(--c-text)}
+.pg .rec .row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:6px 0}
+.pg .sub{color:var(--c-text-dim);font-size:12px;line-height:1.5}
+.pcard{display:flex;gap:14px;align-items:center;margin-bottom:8px}.pcard h2{margin:0;font:900 22px var(--f-family)}
+.big-av{width:68px;height:68px;border-radius:50%;background:#2a2340;border:3px solid var(--c-accent);display:flex;align-items:center;justify-content:center;font-size:34px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.stats>div{background:var(--c-surface-2);border:2px solid var(--c-line);border-radius:12px;padding:10px 4px;text-align:center}.stats b{display:block;font:900 18px var(--f-family);color:var(--c-accent)}.stats small{font-size:11px;color:var(--c-text-dim)}
+.ladder>div{display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;font-size:13px}.ladder .me{background:rgba(255,211,106,.18);outline:2px solid var(--c-accent)}.ladder small{color:var(--c-text-dim)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:10px}
+.ccard{display:flex;gap:10px;align-items:center;padding:10px;border-radius:16px;background:var(--c-surface-2);border:2px solid var(--c-line)}
+.ccard .cp{width:92px;height:106px;flex:none;position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(#5a3f28,#2a1a10)}.ccard .cp canvas{position:absolute;left:-14px;top:-4px;width:120px;height:auto}
+.ccard .ci{display:flex;flex-direction:column;gap:3px}.ccard .ci small{color:var(--c-accent);font-weight:800}.ccard .ci b{font:900 17px var(--f-family)}.ccard .ci span{font-size:12px;color:var(--c-text-dim);line-height:1.4;word-break:keep-all}.ccard em{font-style:normal;align-self:flex-start;background:#2f7a4f;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:800}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.item{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:14px 8px;border-radius:14px;background:var(--c-surface-2);border:2px solid var(--c-line)}.item .ic{font-size:30px}.item b{font-size:13px}.item small{color:var(--c-text-dim);font-size:11px}
+.lockg .item{opacity:.55;position:relative}.lockg .item:after{content:"🔒";position:absolute;right:8px;top:6px;font-size:14px}
+.seg.wide .btn{flex:1}.empty{text-align:center;color:var(--c-text-dim);padding:36px 0;font-size:14px;line-height:1.8}
+.ofc-room{border-radius:16px;overflow:hidden;border:3px solid var(--c-line);background:linear-gradient(#cfe6ff,#8fa7d6 55%,#8a5a34 55%);padding:20px 12px 14px;margin-bottom:10px}
+.ofc-sign{display:inline-block;background:#0d0f26;color:#ffd23f;font:700 13px var(--f-family);padding:6px 12px;box-shadow:0 0 0 3px #ffd23f;margin-bottom:34px}
+.ofc-slots{display:flex;justify-content:space-around;font-size:30px;opacity:.55;filter:grayscale(.6)}
+@media (max-height:430px){.hm-side{top:70px;flex-direction:row;left:calc(var(--sp-3) + var(--safe-l))}.hm-side .sbtn{width:56px}.nv{min-height:46px}.nv .ic{font-size:18px}.hm-bottom{gap:6px}.pg-top{padding-top:calc(6px + var(--safe-t));padding-bottom:6px}}
 </style></head><body>
 <div id="stage">
  <div id="cine"></div>
@@ -2062,28 +2109,50 @@ G.scene.office=(function(){
     api={say:say,fit:fit};fit();raf=requestAnimationFrame(loop);return O};
   return O})();
 
-/* 로비 + 소장 접수(입력) + 프로필·상점·설정. 로비는 "한 화면, 한 목적": 가운데 큰 [재판 개시] 버튼 하나, 정보는 상단 한 줄, 기능은 하단 탭. */
+/* 로비 허브: 홈(한유리 사무실) + 하단 탭(편성/상점/도감/사무소) + 전체 화면 페이지(프로필/설정). 팝업 대신 "화면 이동" 구조. 소장 접수(변명 입력)는 별도 전체 화면. */
 G.scene.lobby=(function(){
   const L={},C=G.cfg,ST=G.state,A=G.audio,S=()=>G.engine.Stage;
   let iv=null;
   const fmtT=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
-  function stageIdle(shot){const s=S();s.stageEl.classList.remove('rv','slowmo');['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>{s.slots[r].style.opacity=1;G.engine.Director.setExpr(r,'neutral')});
-    s.pose('LAWYER','smug',{snap:true});s.pose('PROSECUTOR','main',{snap:true});s.pose('JUDGE','main',{snap:true});s.shot(shot||'WIDE',{dur:'slow'})}
+  const coin=()=>ST.data.coin||0;
   function pips(){let h='';for(let k=0;k<C.FEE_MAX;k++)h+='<i class="pip'+(k<ST.data.fee?' on':'')+'"></i>';return '<span class="pips">'+h+'</span>'}
-  L.show=function(){G.engine.Director.abort();G.engine.dialog.hide();G.ui.hud(null);G.$('cover').style.opacity=0;ST.regen();
-    const scr=G.ui.screen('','lobby');clearInterval(iv);G.scene.office.mount();
-    const top=G.el('div','lobby-top','',scr),bot=G.el('div','lobby-bottom','',scr);
-    const chips=G.el('div','','',top);chips.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1';
-    function drawTop(){ST.regen();const p=ST.data.profile,r=C.rankInfo(p.rep),eta=ST.feeEta();
-      chips.innerHTML='<span class="chip">'+r.icon+' <b>'+G.esc(ST.data.user_name)+'</b> · '+G.esc(r.name)+'</span><span class="chip">평판 <b>'+p.rep+'</b>'+(p.streak>=2?' 🔥'+p.streak:'')+'</span><span class="chip">⚖️ '+pips()+(eta!=null?' <span style="color:var(--c-text-dim)">'+fmtT(eta)+'</span>':'')+'</span>';
-      const b=bot.querySelector('.start-btn');if(b)b.disabled=ST.data.fee<=0}
-    const start=G.el('button','btn main big start-btn','⚖️ 재판 개시',bot);start.onclick=()=>{if(ST.data.fee<=0){G.ui.toast('💸 선임비가 바닥났어요! 🛒 상점에서 충전할 수 있어요.');A.sfx('no');return}A.sfx('ok');L.input()};
-    const tabs=G.el('div','tabs','',bot);
-    [['👤','프로필',L.profile],['🛒','상점',L.shop],['📖','스토리',()=>G.app.story()],['⚙️','설정',L.settings]].forEach(([ic,t,f])=>{const b=G.el('button','tab','<span class="ic">'+ic+'</span><span>'+t+'</span>',tabs);b.onclick=()=>{A.sfx('tap');f()}});
-    drawTop();iv=setInterval(drawTop,1000);
-    setTimeout(()=>G.scene.office.say(G.pick(C.TIPS),3600),3200);
-    requestAnimationFrame(()=>{G.scene.office.fit(top.offsetHeight+16+44,bot.offsetHeight)})};
-  L.hide=()=>{clearInterval(iv);iv=null;G.scene.office.stop();G.$('cine').innerHTML='';G.ui.clearScreen()};
+  function wallet(){ST.regen();const eta=ST.feeEta();
+    return '<button class="chip wl" data-go="shop">⚖️ '+pips()+(eta!=null?'<small>'+fmtT(eta)+'</small>':'')+'<em>＋</em></button><span class="chip wl">🪙 <b>'+coin()+'</b></span>'}
+  function leave(){clearInterval(iv);iv=null;G.scene.office.stop();G.$('cine').innerHTML='';G.engine.Director.abort();G.engine.dialog.hide();G.ui.hud(null);G.$('cover').style.opacity=0}
+  function tick(fn){clearInterval(iv);iv=setInterval(fn,1000)}
+  const TABS=[['home','🏠','홈'],['cast','🎭','편성'],['shop','🛒','상점'],['dex','📚','도감'],['office','🏢','사무소']];
+  function nav(active,parent){const n=G.el('nav','nav','',parent);
+    TABS.forEach(([id,ic,t])=>{const b=G.el('button','nv'+(id===active?' on':''),'<span class="ic">'+ic+'</span><span>'+t+'</span>',n);b.onclick=()=>{if(id!==active){A.sfx('tap');L.go(id)}}});return n}
+  /* 전체 화면 페이지: 위 제목줄(◀ 뒤로 · 제목 · 지갑) / 가운데 본문(스크롤) / 아래 탭(선택) */
+  function page(title,o){o=o||{};leave();const scr=G.ui.screen('','pg');
+    const top=G.el('header','pg-top','',scr);
+    if(o.back){const b=G.el('button','pg-back','◀',top);b.onclick=()=>{A.sfx('tap');L.go(o.back)}}
+    G.el('h1','',G.esc(title),top);const w=G.el('div','pg-wl','',top);
+    const body=G.el('main','pg-body','',scr);const inner=G.el('div','pg-in','',body);
+    if(o.tab)nav(o.tab,scr);
+    const refresh=()=>{w.innerHTML=wallet();w.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{A.sfx('tap');L.go(b.dataset.go)});if(o.tickFn)o.tickFn()};
+    refresh();tick(refresh);return inner}
+  L.go=function(id){({home:L.show,cast:L.cast,shop:L.shop,dex:L.dex,office:L.office,profile:L.profile,settings:L.settings})[id]()};
+
+  /* ================= 홈 ================= */
+  L.show=function(){leave();ST.regen();const scr=G.ui.screen('','lobby');G.scene.office.mount();
+    const p=ST.data.profile,r=C.rankInfo(p.rep),pct=r.next==null?100:Math.round(Math.min((p.rep-r.cur)/(r.next-r.cur),1)*100);
+    const top=G.el('div','hm-top','',scr);
+    const card=G.el('button','hm-card','<span class="av">'+r.icon+'</span><span class="tx"><b>'+G.esc(ST.data.user_name)+'</b><small>'+G.esc(r.name)+' · 평판 '+p.rep+(p.streak>=2?' 🔥'+p.streak:'')+'</small><i class="bar2"><i style="width:'+pct+'%"></i></i></span>',top);
+    card.onclick=()=>{A.sfx('tap');L.profile()};
+    const right=G.el('div','hm-right','',top);const wl=G.el('div','pg-wl','',right);
+    const gear=G.el('button','ibtn','⚙️',right);gear.onclick=()=>{A.sfx('tap');L.settings()};
+    const refresh=()=>{wl.innerHTML=wallet();wl.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{A.sfx('tap');L.go(b.dataset.go)});const b=scr.querySelector('.start-btn');if(b)b.disabled=ST.data.fee<=0;const d=scr.querySelector('#hm_daily .dot');if(d)d.style.display=(ST.dailyClaimed()||ST.data.fee>=C.FEE_MAX)?'none':'block'};
+    /* 왼쪽 아이콘 열: 자주 쓰는 보조 기능 */
+    const side=G.el('div','hm-side','',scr);
+    [['hm_story','📖','스토리',()=>G.app.story()],['hm_daily','🎁','출석',()=>{if(ST.claimDaily()){G.ui.toast('🎁 출석 보상! 선임비 +1');A.sfx('ok');refresh()}else G.ui.toast(ST.dailyClaimed()?'오늘 보상은 이미 받았어요':'선임비가 가득 차 있어요')}],['hm_case','📅','오늘의 사건',()=>G.ui.toast('🔒 곧 열려요! (4단계 업데이트)'),1]].forEach(([id,ic,t,f,lock])=>{
+      const b=G.el('button','sbtn'+(lock?' lock':''),'<span class="ic">'+ic+'</span><span>'+t+'</span>'+(lock?'<u>🔒</u>':'')+(id==='hm_daily'?'<i class="dot"></i>':''),side);b.id=id;b.onclick=()=>{A.sfx('tap');f()}});
+    const bot=G.el('div','hm-bottom','',scr);
+    const start=G.el('button','btn main big start-btn','⚖️ 재판 개시',bot);start.onclick=()=>{if(ST.data.fee<=0){G.ui.toast('💸 선임비가 바닥났어요! 상점에서 충전할 수 있어요.');A.sfx('no');return}A.sfx('ok');L.input()};
+    nav('home',bot);
+    refresh();tick(refresh);setTimeout(()=>G.scene.office.say(G.pick(C.TIPS),3600),3200);
+    requestAnimationFrame(()=>{side.style.top=(top.offsetHeight+22)+'px';G.scene.office.fit(top.offsetHeight+16+44,bot.offsetHeight)})};
+  L.hide=()=>{leave();G.ui.clearScreen()};
 
   /* ---- 소장 접수(변명 입력 전 사건 접수) ---- */
   L.input=function(){clearInterval(iv);const scr=G.ui.screen('','input');scr.style.background='rgba(8,6,14,.82)';scr.style.overflow='auto';scr.style.display='flex';scr.style.pointerEvents='auto';
@@ -2098,39 +2167,61 @@ G.scene.lobby=(function(){
     go.onclick=()=>{const h=hist.value.trim();if(!h){G.ui.toast('심판받을 흑역사 내용을 입력해 주세요!');return}if(ST.data.fee<=0){G.ui.toast('선임비가 없어요');return}
       const n=name.value.trim()||'익명의 피고인';ST.run.history=h;G.scene.lobby.hide();A.sfx('ok');G.scene.trial.start(n,h)}};
 
-  /* ---- 프로필 ---- */
-  L.profile=function(tab){tab=tab||'badge';const p=ST.data.profile,r=C.rankInfo(p.rep);
+
+  /* ================= 프로필 (홈 → 프로필, ◀ 로 복귀) ================= */
+  L.profile=function(){const b=page('프로필',{back:'home'}),p=ST.data.profile,r=C.rankInfo(p.rep);
     const pct=r.next==null?100:Math.round(Math.min((p.rep-r.cur)/(r.next-r.cur),1)*100);
-    let html='<h2>👤 내 프로필</h2><div class="rec"><b>'+r.icon+' '+G.esc(r.name)+'</b> · 평판 '+p.rep+(r.next!=null?' <span class="sub">(다음 랭크까지 '+(r.next-p.rep)+')</span>':'')+'<div class="bar2" style="margin:8px 0"><i style="width:'+pct+'%"></i></div>'
-      +'<span class="sub">연승 🔥'+(p.streak||0)+' · 무죄 '+p.wins+' / 재판 '+p.trials+' · 칭호 '+p.badges.length+'</span></div>'
-      +'<div class="seg"><button class="btn '+(tab==='badge'?'on':'')+'" id="tb1">🎖️ 칭호</button><button class="btn '+(tab==='rec'?'on':'')+'" id="tb2">📚 흑역사 기록</button></div><div style="margin-top:10px">';
-    if(tab==='badge'){html+=p.badges.length?p.badges.slice().reverse().map(b=>'<div class="rec">'+G.esc(b)+'</div>').join(''):'<div class="sub">아직 받은 칭호가 없습니다. 첫 재판을 받아 보세요!</div>'}
-    else{html+=p.records.length?p.records.slice().reverse().map((rc,i)=>{const v=rc.verdict;return '<div class="rec"><b>'+G.esc(rc.ts)+' · '+G.esc(C.RULING_LABEL[v.ruling])+' · '+G.esc(v.badge)+'</b><br>죄목 '+G.esc(v.crime)+'<br>선고 '+G.esc(v.sentence)+'<br><span class="sub">흑역사: '+G.esc(rc.history.slice(0,80))+(rc.history.length>80?'…':'')+'</span><br><button class="btn sm" data-i="'+(p.records.length-1-i)+'" style="margin-top:6px">▶ 판결 다시 보기</button></div>'}).join(''):'<div class="sub">아직 기록이 없습니다.</div>'}
-    html+='</div><div class="sub" style="margin-top:10px">랭크 기준: 👑 이불킥 청정수 200↑ · 🟢 정상인 120↑ · 🟡 새벽 감성러 60↑ · 🟠 이불킥 장인 20↑ · 🔴 인간 흑역사 박물관</div><div class="acts"><button class="btn" id="pf_close">닫기</button></div>';
-    const m=G.ui.modal(html);m.querySelector('#tb1').onclick=()=>L.profile('badge');m.querySelector('#tb2').onclick=()=>L.profile('rec');m.querySelector('#pf_close').onclick=G.ui.closeModal;
-    m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const rc=p.records[+b.dataset.i];G.ui.closeModal();L.hide();ST.run.case_name=rc.name;G.scene.verdict.show(G.scene.trial.cardData(rc.verdict),rc.res,{live:false})})};
+    b.innerHTML='<div class="pcard"><div class="big-av">'+r.icon+'</div><div><h2>'+G.esc(ST.data.user_name)+'</h2><div class="sub">'+G.esc(r.name)+'</div></div></div>'
+     +'<div class="rec"><div class="row"><b>평판 '+p.rep+'</b><span class="sub">'+(r.next!=null?'다음 랭크까지 '+(r.next-p.rep):'최고 랭크!')+'</span></div><div class="bar2"><i style="width:'+pct+'%"></i></div></div>'
+     +'<div class="stats"><div><b>'+p.trials+'</b><small>재판</small></div><div><b>'+p.wins+'</b><small>무죄</small></div><div><b>🔥'+(p.streak||0)+'</b><small>연승</small></div><div><b>'+p.badges.length+'</b><small>칭호</small></div></div>'
+     +'<div class="rec"><b>랭크 사다리</b><div class="ladder">'+[['👑','이불킥 청정수','200↑'],['🟢','정상인','120↑'],['🟡','새벽 감성러','60↑'],['🟠','이불킥 장인','20↑'],['🔴','인간 흑역사 박물관','시작']].map(x=>'<div'+(r.name===x[1]?' class="me"':'')+'><span>'+x[0]+' '+x[1]+'</span><small>'+x[2]+'</small></div>').join('')+'</div></div>'
+     +'<div class="rec"><div class="row"><span>닉네임</span><input class="field" id="pf_nick" maxlength="12" value="'+G.esc(ST.data.user_name)+'" style="max-width:170px;padding:6px 10px"></div></div>';
+    b.querySelector('#pf_nick').onchange=e=>{const n=e.target.value.trim();if(n){ST.data.user_name=n;ST.save();G.ui.toast('닉네임을 바꿨어요')}}};
 
-  /* ---- 상점(선임비 충전) ---- */
-  L.shop=function(){ST.regen();const full=ST.data.fee>=C.FEE_MAX,eta=ST.feeEta();
-    const m=G.ui.modal('<h2>🛒 상점</h2><div class="rec"><b>⚖️ 변호사 선임비 '+ST.data.fee+'/'+C.FEE_MAX+'</b><br><span class="sub">⏳ 자동 충전: 10분마다 +1'+(eta!=null?' (다음 +1까지 '+fmtT(eta)+')':'')+'</span></div>'
-     +'<div class="rec"><b>📺 광고 보고 충전 (+1)</b><br><span class="sub">연출용 가상 광고입니다. 4초 뒤 충전됩니다.</span><br><button class="btn sm" id="sp_ad" style="margin-top:6px" '+(full?'disabled':'')+'>광고 보기</button><div class="bar2" id="sp_bar" style="margin-top:8px;display:none"><i style="width:0"></i></div></div>'
-     +'<div class="rec"><b>🎁 오늘의 출석 보상 (+1)</b><br><button class="btn sm" id="sp_daily" style="margin-top:6px" '+(full||ST.dailyClaimed()?'disabled':'')+'>'+(ST.dailyClaimed()?'오늘은 이미 받았습니다':'보상 받기')+'</button></div>'
-     +'<div class="rec">🔒 선임비 3개 팩 · 법정 스킨 · 캐릭터 의상 · 시즌 패스<br><span class="sub">앱 출시 후 열려요! (현재는 결제가 없는 데모입니다)</span></div><div class="acts"><button class="btn" id="sp_close">닫기</button></div>');
-    m.querySelector('#sp_close').onclick=()=>{G.ui.closeModal();if(G.$('screen').querySelector('.lobby'))L.show()};
-    m.querySelector('#sp_daily').onclick=()=>{if(ST.claimDaily()){G.ui.toast('🎁 출석 보상! 선임비 +1');A.sfx('ok');L.shop()}};
-    m.querySelector('#sp_ad').onclick=e=>{const bar=m.querySelector('#sp_bar'),i=bar.querySelector('i');e.target.disabled=true;bar.style.display='block';let t=0;const tv=setInterval(()=>{t++;i.style.width=(t*2.5)+'%';if(t>=40){clearInterval(tv);ST.addFee(1);G.ui.toast('✅ 변호사 선임비가 +1 충전되었습니다!');A.sfx('ok');L.shop()}},100)}};
+  /* ================= 편성 ================= */
+  L.cast=function(){const b=page('법정 편성',{tab:'cast'}),N=G.data.cast;
+    const roles=[['JUDGE','판사','나른한 퇴근 요정 — 졸리면 관대해져요'],['PROSECUTOR','검사','냉정한 팩트 폭격기 — 증거를 던져요'],['LAWYER','변호사','능청스러운 포장 장인 — 내 편이에요']];
+    b.innerHTML='<div class="sub" style="margin-bottom:10px">재판 전에 판사·검사·변호사를 한 명씩 고르게 돼요.</div><div class="cgrid" id="cg"></div>'
+      +'<div class="rec">🔒 <b>캐릭터 교체</b><br><span class="sub">새 캐릭터를 모으면 여기서 편성을 바꿀 수 있어요. (캐릭터는 스토리·이벤트로 계속 추가돼요)</span></div>';
+    const g=b.querySelector('#cg');
+    roles.forEach(([k,t,desc])=>{const c=G.el('div','ccard','<div class="cp"></div><div class="ci"><small>'+t+'</small><b>'+G.esc(N[k].name)+'</b><span>'+desc+'</span><em>편성 중</em></div>',g);
+      try{const f=hdBust(c.querySelector('.cp'),k);if(f&&f.pose)f.pose(k==='LAWYER'?'smug':'main',{snap:true})}catch(e){c.querySelector('.cp').textContent='🙂'}})};
 
-  /* ---- 설정 ---- */
-  L.settings=function(){const s=ST.data.settings;
+  /* ================= 상점 ================= */
+  L.shop=function(){const b=page('상점',{tab:'shop'});ST.regen();const full=ST.data.fee>=C.FEE_MAX,eta=ST.feeEta();
+    b.innerHTML='<h3>⚖️ 변호사 선임비</h3><div class="rec"><div class="row"><b>보유 '+ST.data.fee+' / '+C.FEE_MAX+'</b><span class="sub">'+(eta!=null?'다음 +1까지 '+fmtT(eta):'가득 참')+'</span></div><div class="sub">10분마다 1개씩 자동으로 충전돼요.</div></div>'
+     +'<div class="sgrid"><div class="item"><div class="ic">📺</div><b>광고 보고 충전</b><small>+1 · 연출용 가상 광고</small><button class="btn sm main" id="sp_ad" '+(full?'disabled':'')+'>보기</button><div class="bar2" id="sp_bar" style="display:none;width:100%"><i style="width:0"></i></div></div>'
+     +'<div class="item"><div class="ic">🎁</div><b>오늘의 출석</b><small>매일 +1</small><button class="btn sm main" id="sp_daily" '+(full||ST.dailyClaimed()?'disabled':'')+'>'+(ST.dailyClaimed()?'받음':'받기')+'</button></div></div>'
+     +'<h3>🔒 앱 출시 후 열려요</h3><div class="sgrid lockg"><div class="item"><div class="ic">🎰</div><b>캐릭터 뽑기</b><small>확률표 공개</small></div><div class="item"><div class="ic">🪙</div><b>합의금 팩</b><small>선임비·꾸미기</small></div><div class="item"><div class="ic">🔨</div><b>황금 법봉</b><small>프리미엄 재화</small></div><div class="item"><div class="ic">👗</div><b>스킨·의상</b><small>캐릭터 꾸미기</small></div></div>'
+     +'<div class="sub" style="margin-top:8px">※ 지금은 결제가 없는 데모예요.</div>';
+    b.querySelector('#sp_daily').onclick=()=>{if(ST.claimDaily()){G.ui.toast('🎁 출석 보상! 선임비 +1');A.sfx('ok');L.shop()}};
+    b.querySelector('#sp_ad').onclick=e=>{const bar=b.querySelector('#sp_bar'),i=bar.querySelector('i');e.target.disabled=true;bar.style.display='block';let t=0;const tv=setInterval(()=>{if(!b.isConnected){clearInterval(tv);return}t++;i.style.width=(t*2.5)+'%';if(t>=40){clearInterval(tv);ST.addFee(1);G.ui.toast('✅ 변호사 선임비가 +1 충전되었습니다!');A.sfx('ok');L.shop()}},100)}};
+
+  /* ================= 도감 (칭호 · 흑역사 기록) ================= */
+  L.dex=function(tab){tab=tab||'badge';const b=page('도감',{tab:'dex'}),p=ST.data.profile;
+    let html='<div class="seg wide"><button class="btn '+(tab==='badge'?'on':'')+'" id="tb1">🎖️ 칭호 '+p.badges.length+'</button><button class="btn '+(tab==='rec'?'on':'')+'" id="tb2">📚 흑역사 기록 '+p.records.length+'</button></div><div style="margin-top:10px">';
+    if(tab==='badge'){html+=p.badges.length?p.badges.slice().reverse().map(x=>'<div class="rec">'+G.esc(x)+'</div>').join(''):'<div class="empty">🎖️<br>아직 받은 칭호가 없어요.<br>첫 재판을 받아 보세요!</div>'}
+    else{html+=p.records.length?p.records.slice().reverse().map((rc,i)=>{const v=rc.verdict;return '<div class="rec"><b>'+G.esc(rc.ts)+' · '+G.esc(C.RULING_LABEL[v.ruling])+' · '+G.esc(v.badge)+'</b><br>죄목 '+G.esc(v.crime)+'<br>선고 '+G.esc(v.sentence)+'<br><span class="sub">흑역사: '+G.esc(rc.history.slice(0,80))+(rc.history.length>80?'…':'')+'</span><br><button class="btn sm" data-i="'+(p.records.length-1-i)+'" style="margin-top:6px">▶ 판결 다시 보기</button></div>'}).join(''):'<div class="empty">📚<br>아직 기록이 없어요.</div>'}
+    html+='</div><div class="rec" style="margin-top:12px">🔒 <b>흑역사 유형 도감</b><br><span class="sub">새벽 감성·단톡방·고백 같은 유형이 자동으로 모여요. (곧 열려요)</span></div>';
+    b.innerHTML=html;b.querySelector('#tb1').onclick=()=>L.dex('badge');b.querySelector('#tb2').onclick=()=>L.dex('rec');
+    b.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{const rc=p.records[+x.dataset.i];L.hide();ST.run.case_name=rc.name;G.scene.verdict.show(G.scene.trial.cardData(rc.verdict),rc.res,{live:false})})};
+
+  /* ================= 사무소 ================= */
+  L.office=function(){const b=page('사무소',{tab:'office'});
+    b.innerHTML='<div class="ofc"><div class="ofc-room"><div class="ofc-sign">🏛️ '+G.esc(G.data.cast.LAWYER.name)+' 법률사무소</div><div class="ofc-slots"><span>🪴</span><span>🖼️</span><span>🛋️</span><span>☕</span><span>📚</span><span>💡</span></div></div></div>'
+     +'<div class="rec">🔒 <b>사무소 꾸미기</b><br><span class="sub">합의금(🪙)으로 소품과 배경을 바꿀 수 있어요. 한유리의 사무실이 점점 근사해져요. (앱 출시 후 열려요)</span></div>'
+     +'<div class="rec">🔒 <b>법정 배경 테마</b><br><span class="sub">야간 법정·학교 강당·카페 법정… 재판 배경도 바꿀 수 있어요.</span></div>'};
+
+  /* ================= 설정 ================= */
+  L.settings=function(){const b=page('설정',{back:'home'}),s=ST.data.settings;
     const seg=(k,opts)=>'<div class="seg">'+opts.map(o=>'<button class="btn '+(s[k]===o[0]?'on':'')+'" data-k="'+k+'" data-v="'+o[0]+'">'+o[1]+'</button>').join('')+'</div>';
-    const m=G.ui.modal('<h2>⚙️ 설정</h2><div class="row"><span>닉네임</span><input class="field" id="st_nick" maxlength="12" value="'+G.esc(ST.data.user_name)+'" style="max-width:190px;padding:6px 10px"></div>'
-     +'<div class="row"><span>🔊 효과음</span>'+seg('sound',[[true,'켜짐'],[false,'꺼짐']])+'</div><div class="row"><span>⌨️ 대사 속도</span>'+seg('speed',[['느리게','느리게'],['보통','보통'],['빠르게','빠르게']])+'</div>'
-     +'<div class="row"><span>📳 화면 흔들림</span>'+seg('shake',[[true,'켜짐'],[false,'줄임']])+'</div><div class="sub">효과음·속도는 바로 적용돼요. 흔들림을 줄이면 멀미가 덜해요.</div><hr>'
-     +'<div class="row"><span>🏠 타이틀 화면</span><button class="btn sm" id="st_title">이동</button></div><div class="row"><span>🧹 기록 초기화</span><button class="btn sm danger" id="st_reset">초기화</button></div><div class="acts"><button class="btn main" id="st_close">저장하고 닫기</button></div>');
-    m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;let v=b.dataset.v;if(v==='true')v=true;else if(v==='false')v=false;s[k]=v;A.muted=!s.sound;G.engine.dialog.speed=C.SPEED_MS[s.speed]||30;ST.save();b.parentNode.querySelectorAll('.btn').forEach(x=>x.classList.toggle('on',x===b))});
-    const rs=m.querySelector('#st_reset');rs.onclick=()=>{if(!rs.dataset.sure){rs.dataset.sure=1;rs.textContent='정말 지울까요?';return}ST.resetAll();G.ui.closeModal();G.ui.toast('🧹 기록이 초기화되었습니다.');L.show()};
-    m.querySelector('#st_title').onclick=()=>{G.ui.closeModal();G.app.title()};
-    m.querySelector('#st_close').onclick=()=>{const n=m.querySelector('#st_nick').value.trim();if(n)ST.data.user_name=n;ST.save();G.ui.closeModal();if(G.$('screen').querySelector('.lobby'))L.show()}};
+    b.innerHTML='<div class="rec"><div class="row"><span>🔊 효과음</span>'+seg('sound',[[true,'켜짐'],[false,'꺼짐']])+'</div><div class="row"><span>⌨️ 대사 속도</span>'+seg('speed',[['느리게','느리게'],['보통','보통'],['빠르게','빠르게']])+'</div>'
+     +'<div class="row"><span>📳 화면 흔들림</span>'+seg('shake',[[true,'켜짐'],[false,'줄임']])+'</div><div class="sub">흔들림을 줄이면 멀미가 덜해요.</div></div>'
+     +'<div class="rec"><div class="row"><span>🏠 타이틀 화면</span><button class="btn sm" id="st_title">이동</button></div><div class="row"><span>🧹 기록 초기화</span><button class="btn sm danger" id="st_reset">초기화</button></div></div>'
+     +'<div class="sub" style="text-align:center">이불킥 법정 · 웹판 1단계</div>';
+    b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;let v=x.dataset.v;if(v==='true')v=true;else if(v==='false')v=false;s[k]=v;A.muted=!s.sound;G.engine.dialog.speed=C.SPEED_MS[s.speed]||30;ST.save();x.parentNode.querySelectorAll('.btn').forEach(y=>y.classList.toggle('on',y===x))});
+    b.querySelector('#st_title').onclick=()=>G.app.title();
+    const rs=b.querySelector('#st_reset');rs.onclick=()=>{if(!rs.dataset.sure){rs.dataset.sure=1;rs.textContent='정말 지울까요?';return}ST.resetAll();G.ui.toast('🧹 기록이 초기화되었습니다.');L.show()}};
   return L})();
 
 /* 타이틀 · 스토리 시청 질문 */
