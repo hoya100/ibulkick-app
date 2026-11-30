@@ -48,7 +48,7 @@ G.scene.trial=(function(){
   /* ---------- 대기 연출: 판사가 서류를 살피며 고민하는 동안 AI(또는 예비 대본) 응답을 기다린다 ---------- */
   const WAIT_PRE={p1:'재판관이 접수된 소장을 펼쳐 놓고\n쟁점을 하나씩 짚어 보고 있습니다.',p2:'재판관이 방금 들은 1차 변명을 곱씹으며\n다음 심문을 준비하고 있습니다.',verdict:'재판관이 모든 변론과 증거를 검토하며\n최종 판결을 깊이 고민하고 있습니다.'};
   async function waitScene(kind,work,src){const d=D();d.clearCombo();dl().hide();G.ui.hud(null);setCaption('');resetStagePoses();
-    let out;try{out=await G.scene.wait.run(kind,work,WAIT_PRE[kind])}finally{G.scene.wait.stop()}
+    let out;try{out=await G.scene.wait.run(kind,work,WAIT_PRE[kind],src)}finally{G.scene.wait.stop()}
     return out}
   function resetStagePoses(){const s=S();s.pose('LAWYER','smug',{snap:true});s.pose('PROSECUTOR','main',{snap:true});s.pose('JUDGE','main',{snap:true});['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>D().setExpr(r,'neutral'))}
 
