@@ -67,14 +67,25 @@ G.scene.lobby=(function(){
      +'<div class="rec"><div class="row"><span>닉네임</span><input class="field" id="pf_nick" maxlength="12" value="'+G.esc(ST.data.user_name)+'" style="max-width:170px;padding:6px 10px"></div></div>';
     b.querySelector('#pf_nick').onchange=e=>{const n=e.target.value.trim();if(n){ST.data.user_name=n;ST.save();G.ui.toast('닉네임을 바꿨어요')}}};
 
-  /* ================= 편성 ================= */
-  L.cast=function(){const b=page('법정 편성',{tab:'cast'}),N=G.data.cast;
-    const roles=[['JUDGE','판사','나른한 퇴근 요정 — 졸리면 관대해져요'],['PROSECUTOR','검사','냉정한 팩트 폭격기 — 증거를 던져요'],['LAWYER','변호사','능청스러운 포장 장인 — 내 편이에요']];
-    b.innerHTML='<div class="sub" style="margin-bottom:10px">재판 전에 판사·검사·변호사를 한 명씩 고르게 돼요.</div><div class="cgrid" id="cg"></div>'
-      +'<div class="rec">🔒 <b>캐릭터 교체</b><br><span class="sub">새 캐릭터를 모으면 여기서 편성을 바꿀 수 있어요. (캐릭터는 스토리·이벤트로 계속 추가돼요)</span></div>';
-    const g=b.querySelector('#cg');
-    roles.forEach(([k,t,desc])=>{const c=G.el('div','ccard','<div class="cp"></div><div class="ci"><small>'+t+'</small><b>'+G.esc(N[k].name)+'</b><span>'+desc+'</span><em>편성 중</em></div>',g);
-      try{const f=hdBust(c.querySelector('.cp'),k);if(f&&f.pose)f.pose(k==='LAWYER'?'smug':'main',{snap:true})}catch(e){c.querySelector('.cp').textContent='🙂'}})};
+  /* ================= 편성: 내 법정 3자리(검사·판사·변호사) + 역할별 후보 목록 ================= */
+  const ROLE={PROSECUTOR:{t:'검사',c:'#e0584f',ic:'🗡️',eff:'공격 스타일과 난이도가 바뀌어요',desc:'냉정한 팩트 폭격기 — 증거를 던져요'},JUDGE:{t:'판사',c:'#9a78e6',ic:'🔨',eff:'법정 성격이 바뀌어요 (어떤 변명에 약한지)',desc:'나른한 퇴근 요정 — 졸리면 관대해져요'},LAWYER:{t:'변호사',c:'#4aa8f0',ic:'🛡️',eff:'방어 스타일과 고유 스킬이 바뀌어요',desc:'능청스러운 포장 장인 — 내 편이에요'}};
+  function bust(el,k){try{const f=hdBust(el,k);if(f&&f.pose)f.pose(k==='LAWYER'?'smug':'main',{snap:true})}catch(e){el.textContent='🙂'}}
+  L.cast=function(sel){sel=sel||'JUDGE';const b=page('법정 편성',{tab:'cast'}),N=G.data.cast,order=['PROSECUTOR','JUDGE','LAWYER'],R=ROLE[sel];
+    b.innerHTML='<div class="cs-head"><b>내 법정</b><span>이 세 명이 재판을 맡아요</span></div>'
+      +'<div class="cs-slots" id="cs_slots"></div>'
+      +'<div class="cs-ok">✅ 편성 완료 <small>판사 '+G.esc(N.JUDGE.name)+' · 검사 '+G.esc(N.PROSECUTOR.name)+' · 변호사 '+G.esc(N.LAWYER.name)+'</small></div>'
+      +'<div class="cs-sec"><h3 style="color:'+R.c+'">'+R.ic+' '+R.t+' 후보</h3><small>'+R.eff+'</small></div>'
+      +'<div class="cs-cands" id="cs_c"></div>'
+      +'<div class="rec"><b>'+G.esc(N[sel].name)+'</b> · '+R.desc+'</div>'
+      +'<div class="cs-cta"><button class="btn main big" id="cs_go">⚖️ 이 편성으로 재판 개시</button></div>';
+    const slots=b.querySelector('#cs_slots');
+    order.forEach(k=>{const r=ROLE[k],c=G.el('button','cs-slot'+(k===sel?' sel':''),'<span class="rl" style="background:'+r.c+'">'+r.t+'</span><div class="cp"></div><b>'+G.esc(N[k].name)+'</b><i class="ck">✓ 편성됨</i>',slots);c.style.setProperty('--rc',r.c);
+      bust(c.querySelector('.cp'),k);c.onclick=()=>{if(k!==sel){A.sfx('tap');L.cast(k)}}});
+    const cs=b.querySelector('#cs_c');
+    const me=G.el('div','cs-cand on','<div class="cp"></div><b>'+G.esc(N[sel].name)+'</b><i class="ck">✓ 편성 중</i>',cs);me.style.setProperty('--rc',R.c);bust(me.querySelector('.cp'),sel);
+    me.onclick=()=>G.ui.toast(N[sel].name+' '+R.t+'님이 편성 중이에요');
+    for(let i=0;i<2;i++){const q=G.el('div','cs-cand lock','<div class="cp">❔</div><b>???</b><small>스토리·이벤트·뽑기로 획득</small>',cs);q.onclick=()=>{A.sfx('no');G.ui.toast('🔒 새 '+R.t+'는 캐릭터를 모으면 열려요')}}
+    b.querySelector('#cs_go').onclick=()=>{if(ST.data.fee<=0){G.ui.toast('💸 선임비가 바닥났어요! 상점에서 충전할 수 있어요.');A.sfx('no');return}A.sfx('ok');L.input()}};
 
   /* ================= 상점 ================= */
   L.shop=function(){const b=page('상점',{tab:'shop'});ST.regen();const full=ST.data.fee>=C.FEE_MAX,eta=ST.feeEta();
