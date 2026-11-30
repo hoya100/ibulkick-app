@@ -3,27 +3,27 @@
    - 카메라: 좌표를 직접 쓰지 않고 "찍고 싶은 상자(box: 중심·가로·세로)"를 정한다. 화면비에 맞춰 자동으로 배율·중심을 계산(자동 프레이밍).
    - 앵커: 캐릭터 머리·책상 위치는 배경 데이터(seats)와 스프라이트 규격에서 계산 → 캐릭터·배경이 바뀌어도 구도 유지. */
 G.engine.Stage=(function(){
-  const S={figs:{},slots:{},cam:{cx:640,cy:400,w:1300,h:700,angle:0},shake:{x:0,y:0},bgId:'classic',vw:1,vh:1,shotName:'WIDE'};
+  const S={figs:{},slots:{},cam:{cx:640,cy:400,w:1300,h:700,angle:0},shake:{x:0,y:0},bgId:'photo',vw:1,vh:1,shotName:'WIDE'};
   const ROLES=['LAWYER','PROSECUTOR','JUDGE'];
   const DUR={cut:0,fast:350,normal:700,slow:1400};
 
   /* ---- 앵커 계산 (핵심 장면 좌표계, OX/OY 더하기 전) ---- */
   S.anchor=function(key){
     const B=G.data.backgrounds[S.bgId],sp=G.data.sprite,seat=B.seats[key];
-    const bottom=B.deskTopY+18, headCy=bottom-(sp.logicalH-sp.headY)*sp.unit;
-    return {x:seat.x,bottom,head:{x:seat.x,y:headCy},desk:{x:seat.x,y:B.deskTopY}}};
+    const k=seat.k||1,bottom=seat.bottom||(B.deskTopY+18),headCy=bottom-(sp.logicalH-sp.headY)*sp.unit*k;
+    return {x:seat.x,bottom,k,head:{x:seat.x,y:headCy},desk:{x:seat.x,y:B.deskTopY}}};
   /* ---- 샷 라이브러리: 이름 → 상자. 값은 앵커에서 계산 ---- */
+  /* 샷은 "멀찍이" 잡는다: 스프라이트가 화면에서 1.7배 넘게 커지면 도트가 보이므로, 얼굴 샷도 상자 가로를 790×(캐릭터 배율) 이상으로 둔다. fit()에서도 최대 배율을 제한한다. */
   const SHOTS={
-    WIDE:()=>{const xs=ROLES.map(k=>S.anchor(k)),x0=Math.min(...xs.map(a=>a.x)),x1=Math.max(...xs.map(a=>a.x));return {cx:(x0+x1)/2,cy:xs[0].head.y+70,w:x1-x0+560,h:700}},
-    LAWYER:()=>face('LAWYER',330,300),PROSECUTOR:()=>face('PROSECUTOR',330,300),JUDGE:()=>face('JUDGE',330,300),
-    LAWYER_CLOSE:()=>face('LAWYER',230,200),PROSECUTOR_CLOSE:()=>face('PROSECUTOR',230,200),JUDGE_CLOSE:()=>face('JUDGE',230,200),
+    WIDE:()=>({cx:640,cy:360,w:1280,h:720}),
+    LAWYER:()=>face('LAWYER',790),PROSECUTOR:()=>face('PROSECUTOR',790),JUDGE:()=>face('JUDGE',790),
+    LAWYER_CLOSE:()=>face('LAWYER',640),PROSECUTOR_CLOSE:()=>face('PROSECUTOR',640),JUDGE_CLOSE:()=>face('JUDGE',640),
     DUO_PJ:()=>duo('PROSECUTOR','JUDGE'),DUO_JL:()=>duo('JUDGE','LAWYER'),DUO_PL:()=>duo('PROSECUTOR','LAWYER'),
-    /* 퇴장 추적용: 변호사 오른쪽 바깥 */
-    LAWYER_EXIT:()=>{const a=S.anchor('LAWYER');return {cx:a.x+150,cy:a.head.y+40,w:380,h:340}},
-    DESKS:()=>{const xs=ROLES.map(k=>S.anchor(k)),x0=Math.min(...xs.map(a=>a.x)),x1=Math.max(...xs.map(a=>a.x));return {cx:(x0+x1)/2,cy:xs[0].desk.y-60,w:x1-x0+620,h:520}}
+    LAWYER_EXIT:()=>{const a=S.anchor('LAWYER');return {cx:a.x+120,cy:a.head.y+70,w:640,h:360}},
+    DESKS:()=>({cx:640,cy:420,w:1100,h:620})
   };
-  function face(k,w,h){const a=S.anchor(k);return {cx:a.head.x,cy:a.head.y+34,w,h}}
-  function duo(k1,k2){const a=S.anchor(k1),b=S.anchor(k2);return {cx:(a.x+b.x)/2,cy:a.head.y+50,w:Math.abs(b.x-a.x)+420,h:420}}
+  function face(r,f){const a=S.anchor(r),w=f*a.k;return {cx:a.head.x,cy:a.head.y+70*a.k,w,h:w*.5625}}
+  function duo(k1,k2){const a=S.anchor(k1),b=S.anchor(k2),w=Math.abs(b.x-a.x)+520;return {cx:(a.x+b.x)/2,cy:Math.min(a.head.y,b.head.y)+110,w,h:w*.5625}}
   S.shots=SHOTS;
 
   /* ---- 상자 → 실제 변환(배율·이동) ---- */
@@ -31,7 +31,7 @@ G.engine.Stage=(function(){
     const Wd=G.engine.WORLD,vw=S.vw,vh=S.vh,P=S.pad();           // P: 대사창·HUD가 차지하는 위/아래 영역(px). 그 밖의 "보이는 영역"에 상자를 맞춘다
     const eh=vh-P.top-P.bottom;
     let s=Math.min(vw/box.w,eh/box.h);
-    s=Math.max(s,vw/Wd.EW,vh/Wd.EH);                   // 월드 밖이 보이지 않게
+    s=Math.min(s,S.maxS||2.0);s=Math.max(s,vw/Wd.EW,vh/Wd.EH);                   // 월드 밖이 보이지 않게
     /* 보이는 영역의 중심이 화면 중심에서 벗어난 만큼, 카메라 중심을 반대로 옮긴다 */
     const off=((P.top+eh/2)-vh/2)/s;
     const halfW=vw/s/2,halfH=vh/s/2;
@@ -70,7 +70,7 @@ G.engine.Stage=(function(){
     const world=document.createElement('div');world.id='world';world.style.width=Wd.EW+'px';world.style.height=Wd.EH+'px';stageEl.appendChild(world);S.world=world;
     S.bgCanvas=G.engine.bg.build(S.bgId);world.appendChild(S.bgCanvas);
     ROLES.forEach(k=>{const a=S.anchor(k),el=document.createElement('div');el.className='slot';el.dataset.role=k;
-      el.style.width=sp.slotW+'px';el.style.height=sp.slotH+'px';el.style.left=(Wd.OX+a.x-sp.slotW/2)+'px';el.style.top=(Wd.OY+a.bottom-sp.slotH)+'px';
+      const sw=sp.slotW*a.k,sh=sp.slotH*a.k;el.style.width=sw+'px';el.style.height=sh+'px';el.style.left=(Wd.OX+a.x-sw/2)+'px';el.style.top=(Wd.OY+a.bottom-sh)+'px';
       world.appendChild(el);el.dataset.l0=el.style.left;S.slots[k]=el;S.figs[k]=buildBust(el,k)});
     S.deskCanvas=G.engine.bg.buildDesks(S.bgId);world.appendChild(S.deskCanvas);
     G.engine.fx.init(world,B);

@@ -65,10 +65,17 @@ function drawDesk(ctx,x,y,w,h,T,plate){
 
 /* ===== 월드 조립: 핵심 장면(1280×720)을 가운데 두고 사방을 늘려서, 세로·초광폭 화면에서도 빈 곳이 없게 한다 ===== */
 G.engine.WORLD={EW:2000,EH:3000,OX:360,OY:1100,CW:1280,CH:720};
+/* 사진 배경: 가로 1280에 맞추고(비율 3:2 → 높이 853) 위로 40px 올려서 핵심 장면 720px 안에 넣는다. 사진은 한 번만 읽어 두고 재사용. */
+const PH={ox:0,oy:-40,w:1280,h:853};let photoImg=null;
+function photo(cb){if(photoImg&&photoImg.complete){cb(photoImg);return}if(!photoImg){photoImg=new Image();photoImg.src=G.data.courtPhoto.src}photoImg.addEventListener('load',()=>cb(photoImg))}
+G.engine.bg.preload=()=>new Promise(res=>{photo(()=>res());setTimeout(res,4000)});
+function drawPhoto(c){const draw=im=>{c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(im,PH.ox,PH.oy,PH.w,PH.h)};photo(draw)}
+/* 앞가림막(난간·법대 앞면): 사진 %좌표 다각형을 핵심 장면 좌표로 바꿔서 사진을 한 번 더 오려 얹는다 */
+const OCC=[[0,68.3],[31,68.3],[31,54.6],[69,54.6],[69,68.3],[100,68.3],[100,100],[0,100]];
 G.engine.bg.build=function(bgId){
   const B=G.data.backgrounds[bgId],T=B.theme,Wd=G.engine.WORLD;
   const core=document.createElement('canvas');core.width=Wd.CW;core.height=Wd.CH;const c=core.getContext('2d');
-  drawCourt(c,Wd.CW,Wd.CH,T);
+  if(B.photo)drawPhoto(c);else drawCourt(c,Wd.CW,Wd.CH,T);
   const world=document.createElement('canvas');world.width=Wd.EW;world.height=Wd.EH;world.className='layer';const w=world.getContext('2d');
   w.drawImage(core,Wd.OX,Wd.OY);
   /* 가장자리 한 줄을 늘려서 확장(벽·천장·바닥이 이어지는 느낌) */
@@ -84,6 +91,10 @@ G.engine.bg.build=function(bgId){
 /* 책상 + 명패: 핵심 장면 크기 캔버스 1장 + 아래쪽 확장은 CSS 그라데이션(메모리 절약) */
 G.engine.bg.buildDesks=function(bgId){
   const B=G.data.backgrounds[bgId],T=B.theme,Wd=G.engine.WORLD,N=G.data.names;
+  if(B.photo){const box=document.createElement('div');box.style.cssText='position:absolute;left:0;top:0;width:'+Wd.EW+'px;height:'+Wd.EH+'px;pointer-events:none';
+    const cv=document.createElement('canvas');cv.width=Wd.CW;cv.height=Wd.CH;cv.className='layer';cv.style.cssText='left:'+Wd.OX+'px;top:'+Wd.OY+'px';box.appendChild(cv);const d=cv.getContext('2d');
+    photo(im=>{d.save();d.beginPath();OCC.forEach((p,i)=>{const x=p[0]/100*PH.w+PH.ox,y=p[1]/100*PH.h+PH.oy;i?d.lineTo(x,y):d.moveTo(x,y)});d.closePath();d.clip();d.imageSmoothingEnabled=true;d.imageSmoothingQuality='high';d.drawImage(im,PH.ox,PH.oy,PH.w,PH.h);d.restore()});
+    return box}
   const box=document.createElement('div');box.style.cssText='position:absolute;left:0;top:0;width:'+Wd.EW+'px;height:'+Wd.EH+'px;pointer-events:none';
   const cv=document.createElement('canvas');cv.width=Wd.CW;cv.height=Wd.CH;cv.className='layer';cv.style.cssText='left:'+Wd.OX+'px;top:'+Wd.OY+'px';box.appendChild(cv);const d=cv.getContext('2d');
   const dy=B.deskTopY,dh=B.deskH;

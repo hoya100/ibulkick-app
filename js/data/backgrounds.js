@@ -1,5 +1,11 @@
 /* 배경 데이터: 테마(색)와 앵커(자리 위치). 배경이 바뀌어도 카메라는 앵커로 자동 프레이밍된다(12-4, 12-6). */
 G.data.backgrounds={
+  /* 예전 웹판의 붉은 법정 사진 배경. 좌표는 핵심 장면(1280×720) 기준: 사진을 가로 1280으로 맞추고 위로 40px 올려 배치.
+     seats: x=가로 중심, bottom=허리 아랫선(난간·법대에 가려지는 선), k=캐릭터 크기 배율(멀리 있는 판사가 더 작게) */
+  photo:{id:'photo',name:'붉은 법정(사진)',photo:true,
+    theme:{wallA:'#8a5a34',wallB:'#6b4223',panel:'#a06a3c',trim:'#3d2412',floor:'#2a1a10',light:'#ffe2a8',sky:'#d8ecff',bench:'#2c1c12',desk:'#7a4a26',deskTop:'#b97c44',deskEdge:'#e1a468',deskDark:'#4a2a14'},
+    seats:{PROSECUTOR:{x:294,bottom:566,k:.61},JUDGE:{x:640,bottom:441,k:.52},LAWYER:{x:986,bottom:566,k:.61}},
+    deskTopY:543,deskW:384,deskH:177},
   classic:{id:'classic',name:'기본 법정',
     theme:{wallA:'#8a5a34',wallB:'#6b4223',panel:'#a06a3c',trim:'#3d2412',floor:'#2a1a10',light:'#ffe2a8',sky:'#d8ecff',bench:'#2c1c12',desk:'#7a4a26',deskTop:'#b97c44',deskEdge:'#e1a468',deskDark:'#4a2a14'},
     /* 핵심 장면 크기 1280×720 기준 좌표. x=자리 중심, floorY=캐릭터 허리 아래가 책상에 가려지는 선(책상 윗면) */
