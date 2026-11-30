@@ -7,11 +7,12 @@
 const CONFIG = {
   /* 위에서부터 차례로 시도합니다. 첫 모델이 실패·엉터리 JSON 이면 다음 모델로 넘어갑니다. (무료 하루 한도가 모델마다 다르게 닳습니다) */
   MODELS: [
-    '@cf/google/gemma-4-26b-a4b-it',            // 구글 최신, 싸고(100만 글자당 약 0.1~0.3달러) 한국어 기대
-    '@cf/meta/llama-3.3-70b-instruct-fp8-fast', // 안정적이지만 한도를 더 씀
-    '@cf/mistralai/mistral-small-3.1-24b-instruct',
-    '@cf/openai/gpt-oss-120b',
+    '@cf/mistralai/mistral-small-3.1-24b-instruct', // 시험 결과 1순위
+    '@cf/google/gemma-4-26b-a4b-it',                // 2순위
+    '@cf/zai-org/glm-4.7-flash',                    // 3순위
+    '@cf/meta/llama-3.3-70b-instruct-fp8-fast',     // 마지막 보루
   ],
+
 
 
   /* 이 주소에서 온 요청만 허용. 앱 주소(깃허브 페이지)와 안드로이드 앱 주소('null' = 내 컴퓨터에서 파일로 직접 연 앱). 배포 후 본인 주소로 바꾸세요. */
@@ -26,9 +27,9 @@ const CONFIG = {
 const NAME = { JUDGE: '서판결', PROSECUTOR: '차냉정', LAWYER: '한유리' };
 
 const CAST = `등장인물 (모두 이 게임을 위해 새로 만든 오리지널 캐릭터. 다른 작품의 캐릭터·명칭·대사는 절대 사용 금지):
-- JUDGE [서판결]: 만사가 귀찮고 피곤한 나른한 판사. 속으로는 퇴근 시간만 세고 있지만, 사건의 핵심은 정확히 짚는다.
-  · 귀찮음은 한숨("하…"), 짧은 말, 퇴근 시간 언급 정도로 '은근히' 드러낸다. 예: "하… 퇴근 시간이 얼마 안 남았는데.", "요점만 짧게 갑시다.", "서류는 다 읽었습니다. 안 읽고 싶었지만요."
-  · 대사 중간에 (하품을 삼키며), (시계를 힐끗 보며) 같은 짧은 지문을 넣어도 된다. 피고인을 비하하거나 조롱하지 않으며, 판결과 진행은 사건 내용에 맞게 정확하다.
+- JUDGE [서판결]: 만사가 귀찮고 졸린 나른한 판사. 사건의 핵심은 정확히 짚는다.
+  · 귀찮음은 한숨("하…"), 짧은 말, 졸음, 엉뚱한 딴생각(점심 메뉴, 보리차, 서류 두께, 어깨 결림, 의자 쿠션, 주말 계획 등)으로 '은근히' 드러낸다. 매번 다른 소재로 표현하고, '퇴근'이라는 단어는 전체 대본에서 많아야 한 번만 쓴다. 예: "하… 서류가 두껍네요. 읽긴 읽었습니다.", "요점만 짧게 갑시다.", "방금 점심 메뉴를 고민하느라 앞부분을 놓쳤습니다. 계속하세요."
+  · 대사 중간에 짧은 지문을 넣어도 된다(아래 [지문 규칙] 참고). 피고인을 비하하거나 조롱하지 않으며, 판결과 진행은 사건 내용에 맞게 정확하다.
   · 반말, 욕설, 뜬금없는 질문(예: 식사 여부를 묻는 말), 억지 유행어, 사자성어, 고서 인용, 고어체('~하오/~로다') 전부 금지. 느릿하고 단정한 존댓말('~입니다', '~합시다', '~하셨습니까')을 쓰고, 어려운 말 대신 쉬운 말을 쓴다.
 - PROSECUTOR [차냉정]: 겉보기엔 얼음처럼 차갑고 냉정하지만, 법정과 진실 앞에서는 누구보다 뜨겁게 유죄를 파고드는 열정적인 검사.
   · 말은 차분하게 시작해서 근거가 쌓일수록 점점 열기가 오르고, 마지막 한 문장에 열정이 터진다(예: "…이건 그냥 넘어갈 수 없는 일입니다!"). 감정을 누르려다 새어 나오는 열기가 포인트.
@@ -74,12 +75,22 @@ const GAUGE_RULES = `[유죄 게이지 연동 — 각 script 줄마다 "gauge" �
 - PROSECUTOR가 유리한 증거를 대거나 몰아붙이면 +3~+9, LAWYER가 설득력 있게 반론하거나 유리한 발언을 하면 −3~−9, 반론이 억지이거나 변호사가 당황하면 +, 검사가 말문이 막히면 −.
 - JUDGE 줄은 보통 0 (귀찮아하면서 어느 한쪽 말에 고개를 끄덕이면 ±1~3).`;
 
+const DIR_RULES = `[지문 규칙 — 게임이 지문대로 실제 동작을 연기한다]
+- 지문은 대사 맨 앞에 괄호로 넣고, 한 줄에 최대 1개, 전체 대본에서 3~4개만 쓴다. 같은 지문을 두 번 쓰지 않는다. 아래 목록에서 고른다(조금 바꿔 써도 되지만 핵심 동작은 유지).
+  · 서판결: (손목시계를 힐끗 보며) (하품을 삼키며) (눈을 비비며) (보리차를 한 모금 마시며) (서류를 넘기며) (한숨을 쉬며) (기지개를 켜며)
+  · 차냉정: (서류를 탁 덮으며) (넥타이를 고쳐 매며) (손가락으로 가리키며) (주먹을 꽉 쥐며) (팔짱을 끼며) (시선을 피하며) (턱을 짚으며)
+  · 한유리: (씩 웃으며) (어깨를 으쓱하며) (머리를 쓸어 넘기며) (손을 휘휘 저으며) (턱을 괴며) (검지를 흔들며) (팔짱을 끼고 뒤로 기대며)
+- 대사 내용과 지문이 어울려야 한다(예: 시계 지문이면 시간·약속·기다림 얘기와 연결).`;
+
+const LAZY = ['점심 메뉴', '졸음', '보리차', '서류 더미 두께', '의자 쿠션', '어깨 결림', '손목시계', '주말 계획', '눈 피로', '에어컨 온도', '출출함', '커피 생각', '목 뻐근함', '책상 위 화분', '신발이 낀 느낌', '어젯밤 본 드라마'];
+const lazyHint = () => LAZY.slice().sort(() => Math.random() - 0.5).slice(0, 3).join(', ');
+
 const BANNED = ['이불킥 100회', '기억 소각형', '흑역사 제조기', '감성 과다', '정체불명'];
 const FORMS = ['숫자가 황당한 반복 횟수형', '공개 낭독형', '금지령형(일정 기간 ~ 금지)', '사회봉사형', '전시·게시형', '의무 시청·청취형', "복합형(서로 다른 형벌 2개를 '및'으로 연결)", '자필 반성문형', '기한부 근신형'];
 const STANCE_LABEL = { bold: '뻔뻔하게 우기기(당당함)', tears: '눈물로 호소하기', logic: '논리적 팩트체크' };
 
 const HEAD = (name) => `당신은 오리지널 B급 법정 아케이드 게임 '이불킥 법정'의 AI 엔진입니다. 피고인 이름: "${name}".`;
-const COMMON = `${CAST}\n${FACT_RULES}\n${EASY_RULES}\n${FLAVOR_RULES}`;
+const COMMON = `${CAST}\n${FACT_RULES}\n${EASY_RULES}\n${FLAVOR_RULES}\n${DIR_RULES}`;
 
 function phase1Prompt(name) {
   return `${HEAD(name)}
@@ -89,7 +100,7 @@ ${GAUGE_RULES}
 [임무] 유저의 [흑역사 원문]을 바탕으로 '제1막: 개정과 1차 심문'을 한국어로 씁니다.
 규칙:
 1. facts: 먼저 흑역사 원문에서 핵심 사실 2~5개를 '원문에 적힌 표현 그대로' 복사해 적는다. 이후 모든 대사는 이 facts에 기반한다.
-2. script는 정확히 7~8줄. 첫 줄은 JUDGE(${NAME.JUDGE})의 개정 선언: 원문 내용을 그대로 인용해 사건을 요약하되, 귀찮고 피곤한 기색(한숨, 퇴근 시간 등)을 은근히 곁들인다. 이후 PROSECUTOR(${NAME.PROSECUTOR})와 LAWYER(${NAME.LAWYER})가 번갈아 공방하며, 중간에 JUDGE가 한 번 끼어들어 귀찮아하면서도 사건의 핵심을 짚는 한마디를 한다.
+2. script는 정확히 7~8줄. 첫 줄은 JUDGE(${NAME.JUDGE})의 개정 선언: 원문 내용을 그대로 인용해 사건을 요약하되, 귀찮고 피곤한 기색(한숨, 졸음, 딴생각 등 — 매번 다른 소재)을 은근히 곁들인다. 이후 PROSECUTOR(${NAME.PROSECUTOR})와 LAWYER(${NAME.LAWYER})가 번갈아 공방하며, 중간에 JUDGE가 한 번 끼어들어 귀찮아하면서도 사건의 핵심을 짚는 한마디를 한다.
 3. 템포: 각 dialogue는 반드시 2~3문장, 공백 포함 80~150자의 장문. 한 사람이 자기 논리를 차근차근(주장 → 근거 → 마무리 한 방) 풀어낸다. 짧게 치고 빠지지 말 것. 상대 말을 끊는 느낌은 대사 끝의 '—'로 가끔만 표현.
 4. 인물별 말투는 위 등장인물 설정을 엄수한다: ${NAME.JUDGE}: 나른하고 귀찮은 존댓말(반말·뜬금없는 질문·사자성어·고서·고어체 금지) / ${NAME.PROSECUTOR}: 차갑게 시작해 갈수록 열정적으로 / ${NAME.LAWYER}: 능청스럽고 친근하게(항상 존댓말, 반말 금지).
 5. 각 줄의 shout 필드: PROSECUTOR가 상대를 끊고 팩트로 치고 들어갈 때 "FACT", LAWYER가 능청스럽게 받아치며 억지로 감쌀 때 "SHIELD", JUDGE가 소란을 정리할 때 "ORDER", 그 외 "NONE". 전체에서 3~4번만 사용.
@@ -132,7 +143,7 @@ ${COMMON}
 5. final_sentence(선고): 숫자가 들어간 황당한 형량(감형이면 가볍게 줄어든 형량)을 쓰되, 반드시 "무죄"로는 시작하지 않는다. (무죄 판정이면 시스템이 앞에 '무죄. 단,'을 붙인다) 이번 판결의 형식 힌트: [${forms.join(' / ')}]
 6. badge(칭호): 맨 앞에 이모지 1개 + 10자 안팎의 칭호. GUILTY는 웃긴 불명예 칭호, MITIGATED는 아슬아슬한 칭호, NOT_GUILTY는 자랑스럽고 웃긴 칭호.
 7. 다음 진부한 표현은 금지: ${BANNED.join(', ')}
-8. script는 JUDGE [${NAME.JUDGE}]의 선고 대사 3~4줄. 각 줄은 2~3문장, 80~150자. 나른하고 피곤한 말투로 빨리 끝내고 싶은 기색(한숨, 퇴근 시간 등)을 은근히 드러내되, 판결 내용은 사건과 변명에 맞게 정확해야 한다. 앞쪽 줄에서 피고인의 변명이 어땠는지 쉬운 말로 평가하고, 마지막 줄에서 판결을 선언한다.
+8. script는 JUDGE [${NAME.JUDGE}]의 선고 대사 3~4줄. 각 줄은 2~3문장, 80~150자. 나른하고 피곤한 말투로 빨리 끝내고 싶은 기색(한숨, 졸음, 딴생각 등 매번 다른 소재)을 은근히 드러내되, 판결 내용은 사건과 변명에 맞게 정확해야 한다. 앞쪽 줄에서 피고인의 변명이 어땠는지 쉬운 말로 평가하고, 마지막 줄에서 판결을 선언한다.
 9. verdict_title: 이 판결의 한 줄 제목.
 10. 오직 JSON 객체 하나만 출력. 마크다운, 코드블록, 설명문 금지.
 형식 예시(형식만 참고):
@@ -150,19 +161,20 @@ function factsBlock(f) {
   return (Array.isArray(f) ? f : []).slice(0, 6).map((x) => `- ${oneLine(x, 160)}`).join('\n');
 }
 
+const HINT = () => `\n[이번 판의 판사 딴생각 소재(자연스럽게 1~2번만 녹일 것): ${lazyHint()}] 판사 대사에서 '퇴근'이라는 단어는 전체 대본에 한 번 이하.`;
 function buildMessages(kind, ctx) {
   const name = oneLine(ctx.name, 20) || '피고인';
   const history = cut(ctx.history, 1100);
   const facts = factsBlock(ctx.facts);
   if (kind === 'p1') {
     return [
-      { role: 'system', content: phase1Prompt(name) },
+      { role: 'system', content: phase1Prompt(name) + HINT() },
       { role: 'user', content: `[흑역사 원문]\n${history}\n\n위 원문만 근거로 제1막 JSON을 작성하세요.` },
     ];
   }
   if (kind === 'p2') {
     return [
-      { role: 'system', content: phase2Prompt(name) },
+      { role: 'system', content: phase2Prompt(name) + HINT() },
       { role: 'user', content: `[흑역사 원문]\n${history}\n\n[확정 사실]\n${facts || '- (없음)'}\n\n[지금까지의 대화]\n${transcript(ctx.tr1)}\n\n[피고인의 1차 변명]${ctx.stance ? ` (태도: ${STANCE_LABEL[ctx.stance] || ''})` : ''}\n${cut(ctx.ex1, 300) || '(내용 없음)'}\n\n제2막 JSON을 작성하세요.` },
     ];
   }
@@ -173,7 +185,7 @@ function buildMessages(kind, ctx) {
   if (ctx.cut) u += '\n(유죄 게이지가 꽉 차서 최후 변명 기회 없이 판결로 넘어감)';
   if (ctx.ls_text) u += `\n\n[최후의 변론]\n${cut(ctx.ls_text, 300)}`;
   u += '\n\n최종 판결 JSON을 작성하세요.';
-  return [{ role: 'system', content: verdictPrompt(name, forms, nonce) }, { role: 'user', content: u }];
+  return [{ role: 'system', content: verdictPrompt(name, forms, nonce) + HINT() }, { role: 'user', content: u }];
 }
 
 /* ===================== 응답 해석 ===================== */
@@ -245,6 +257,15 @@ function valid(kind, d) {
   return lines(d.script, 2) && !!d.summary_card && String(d.summary_card.final_sentence || '').trim().length >= 2 && String(d.summary_card.crime_summary || '').trim().length >= 2;
 }
 
+/* 판사가 '퇴근'만 반복하거나 같은 지문을 되풀이하면 다시 쓰게 한다 */
+function repetitive(d) {
+  const sc = Array.isArray(d && d.script) ? d.script : [];
+  const all = sc.map((x) => String((x && x.dialogue) || '')).join('\n');
+  if ((all.match(/퇴근/g) || []).length > 1) return true;
+  const dirs = all.match(/\([^)]{2,20}\)/g) || [];
+  return new Set(dirs).size < dirs.length;
+}
+
 /* 반말이 새어 나온 변호사 대사 점검(있으면 그 줄만 존댓말로 고치긴 어려우니 재시도 사유로 쓴다) */
 const BANMAL = /(야|해|어|지|거든|잖아|이야|했어|있어|없어|할게|줄게|봐)\s*[.!?…~]*\s*$/;
 function lawyerBanmal(d) {
@@ -296,6 +317,7 @@ async function generate(env, kind, ctx) {
         if (!clean(d)) { errs.push(`${model}: 외국 글자 섞임 → 다시 시도`); continue; }
         if (!valid(kind, d)) { errs.push(`${model}: 대본 모양 불량 → ${snippet(d).slice(0, 160)}`); continue; }
         if (kind !== 'verdict' && lawyerBanmal(d) && attempt === 0) { errs.push(`${model}: 변호사 반말 → 다시 시도`); continue; }
+        if (repetitive(d) && attempt === 0) { errs.push(`${model}: 퇴근·지문 반복 → 다시 시도`); continue; }
         d._model = model; return { data: d, model };
       } catch (e) {
         const msg = String((e && e.message) || e);

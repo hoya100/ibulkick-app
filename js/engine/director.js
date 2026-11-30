@@ -64,8 +64,14 @@ G.engine.Director=(function(){
   /* 같은 동작이 연달아 반복되지 않도록, 후보 중에서 직전과 다른 것을 무작위로 고른다 */
   const LASTC={};
   const vary=(role,list)=>{const o=list.filter(x=>x!==LASTC[role]&&CD()[x]),c=(o.length?o:list)[Math.floor(Math.random()*(o.length||list.length))];LASTC[role]=c;return c};
+  /* 대사 속 괄호 지문 "(시계를 힐끗 보며)"를 읽어서 실제 동작으로 바꾼다. 말하는 사람에게 해당하는 동작만 인정. */
+  const DIRS={J:[[/시계|손목/,'j_watch'],[/하품/,'j_yawn'],[/눈을?\s*비비|눈이 따가/,'j_rub'],[/기지개|어깨를 (돌|주무)|목을 (돌|풀)/,'j_stretch'],[/보리차|커피|차를|물을|한 모금|마시/,'j_sip'],[/서류|넘기|펜|메모|사각|적으며/,'j_write'],[/한숨|하아|하…|이마|머리를 짚/,'j_sigh']],
+    P:[[/덮|탁/,'p_slap'],[/안경|넥타이|소매|단추|옷깃/,'p_adjust'],[/가리키|손가락|삿대/,'p_point'],[/주먹|부들|떨리/,'p_fist'],[/팔짱/,'p_cross'],[/시선을 피|고개를 돌|외면/,'p_away'],[/턱/,'p_chin']],
+    L:[[/으쓱/,'l_shrug'],[/머리|머릿결|넘기/,'l_flip'],[/손을 (흔|휘)|손사래|휘휘/,'l_wave'],[/턱을 괴/,'l_chin'],[/검지|손가락/,'l_point'],[/팔짱|뒤로 기대|젖히/,'l_lean'],[/씩|웃으며|미소|윙크|찡긋/,'l_lean2']]};
+  const dirCombo=(st,k)=>{const m=String(st.t||'').match(/[(（]([^)）]{1,24})[)）]/g);if(!m)return null;const list=DIRS[k]||[];for(const g of m)for(const [re,name] of list)if(re.test(g)&&CD()[name])return name;return null};
   D.chooseCombo=function(st,n,steps,mode,card){const r=D._choose(st,n,steps,mode,card),c=KEY[st.s]||'J';
     if(st.pose&&CD()[st.pose])return r;
+    {const dc=dirCombo(st,c);if(dc){LASTC[c]=dc;return dc}}
     if(mode==='debate'||!mode){
       if(r==='p_slam')return vary('P',['p_slam','p_point','p_fist','p_slap','p_slam']);
       if(r==='p_ask')return vary('P',['p_ask','p_ask','p_point','p_chin','p_adjust']);
