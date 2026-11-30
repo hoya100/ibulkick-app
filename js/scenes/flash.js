@@ -26,7 +26,7 @@ G.scene.flash=(function(){
       if(st.cam){d.look(st.cam);if(st.cam2)setTimeout(()=>{if(!dead)d.look(st.cam2)},st.cam2d||1600)}
       (st.fx||[]).forEach(fx);
       if(st.also)for(const k in st.also){const F_=s.figs[ROLE[k]];if(F_)F_.pose(st.also[k],{rate:7})}
-      if(sp){if(st.expr||st.e)d.setExpr(sp,st.expr||st.e);d.runCombo(sp,st.pose||({J:'j_main',P:'p_main',L:'l_smug'})[key])}
+      if(sp){const ex=st.expr||st.e;/* 듣는 사람 표정: 말하는 쪽이 억울·눈물이면 안쓰럽게, 그 밖엔 평온하게 */['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>{if(r!==sp)d.setExpr(r,(ex==='aggrieved'||ex==='tears')?'soft':'neutral')});if(ex)d.setExpr(sp,ex);d.runCombo(sp,st.pose||({J:'j_main',P:'p_main',L:'l_smug'})[key])}
       dl().setName(sp?G.data.cast[sp].name:'—',!sp);dl().clear();
       const t=st.t,hold=st.hold!=null?st.hold:Math.min(3600,1300+(t||'').length*26);
       await wait(st.wait!=null?st.wait:700);if(dead)return;

@@ -1460,10 +1460,9 @@ G.engine.Stage=(function(){
   S.refit=function(){apply()};
   function apply(){
     const f=fit(S.cam),W=S.world,ang=S.cam.angle||0;
-    const tx=S.vw/2-f.cx*f.s+S.shake.x,ty=S.vh/2-f.cy*f.s+S.shake.y;
-    W.style.transform='translate('+tx.toFixed(2)+'px,'+ty.toFixed(2)+'px) scale('+f.s.toFixed(4)+')'+(ang?' rotate('+ang+'deg)':'');
-    W.style.transformOrigin=ang?(f.cx+'px '+f.cy+'px'):'0 0';
-    if(ang){W.style.transform='translate('+(S.vw/2-f.cx*f.s+S.shake.x).toFixed(2)+'px,'+(S.vh/2-f.cy*f.s+S.shake.y).toFixed(2)+'px) scale('+f.s.toFixed(4)+') rotate('+ang+'deg)';W.style.transformOrigin='0 0'}
+    /* 카메라 중심을 기준으로 회전: 화면 중앙으로 이동 → 회전 → 배율 → 월드 좌표를 카메라 중심으로 */
+    W.style.transformOrigin='0 0';
+    W.style.transform='translate('+(S.vw/2+S.shake.x).toFixed(2)+'px,'+(S.vh/2+S.shake.y).toFixed(2)+'px) rotate('+ang.toFixed(3)+'deg) scale('+f.s.toFixed(4)+') translate('+(-f.cx).toFixed(2)+'px,'+(-f.cy).toFixed(2)+'px)';
     S.scale=f.s}
   S.resize=function(){S.vw=S.stageEl.clientWidth;S.vh=S.stageEl.clientHeight;apply()};
 
@@ -1576,7 +1575,7 @@ G.engine.Director=(function(){
     JPUSH:{shot:'JUDGE_CLOSE',dur:6000,ease:'out'},PPUSH:{shot:'PROSECUTOR_CLOSE',dur:6000,ease:'out'},LPUSH:{shot:'LAWYER_CLOSE',dur:6000,ease:'out'},
     PSLAM:{shot:'PROSECUTOR_CLOSE',dur:220,ease:'out'},LCROSS:{shot:'LAWYER',dur:1400},JSLEEP:{shot:'JUDGE_CLOSE',dur:1100,ease:'out',angle:2},
     JGAV:{shot:'JUDGE_CLOSE',dur:500},JGHIT:{shot:'JUDGE_CLOSE',dur:180,ease:'out'},
-    LDIAG:{shot:'LAWYER',dur:'slow',angle:-5},LDIAG2:{shot:'LAWYER_CLOSE',dur:7000,ease:'out',angle:-7},LDESP:{shot:'LAWYER_CLOSE',dur:6000,ease:'out',angle:-9},LLEAVE:{shot:'LAWYER_EXIT',dur:4500}};
+    LDIAG:{shot:'LAWYER',dur:'slow',angle:-2},LDIAG2:{shot:'LAWYER',dur:7000,ease:'out',angle:-3},LDESP:{shot:'LAWYER_CLOSE',dur:6000,ease:'out',angle:-3.5},LLEAVE:{shot:'LAWYER_EXIT',dur:4500}};
   D.LOOK=LOOK;
   D.look=function(name,over){const L=Object.assign({},LOOK[name]||LOOK.J,over||{});S.shot(L.shot,{dur:L.dur,ease:L.ease,angle:L.angle||0});return typeof L.dur==='number'?L.dur:({cut:0,fast:350,normal:700,slow:1400})[L.dur||'normal']};
   D.push=who=>D.look(who==='P'?'PPUSH':who==='L'?'LPUSH':'JPUSH');
@@ -2056,7 +2055,7 @@ G.scene.flash=(function(){
       if(st.cam){d.look(st.cam);if(st.cam2)setTimeout(()=>{if(!dead)d.look(st.cam2)},st.cam2d||1600)}
       (st.fx||[]).forEach(fx);
       if(st.also)for(const k in st.also){const F_=s.figs[ROLE[k]];if(F_)F_.pose(st.also[k],{rate:7})}
-      if(sp){if(st.expr||st.e)d.setExpr(sp,st.expr||st.e);d.runCombo(sp,st.pose||({J:'j_main',P:'p_main',L:'l_smug'})[key])}
+      if(sp){const ex=st.expr||st.e;/* 듣는 사람 표정: 말하는 쪽이 억울·눈물이면 안쓰럽게, 그 밖엔 평온하게 */['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>{if(r!==sp)d.setExpr(r,(ex==='aggrieved'||ex==='tears')?'soft':'neutral')});if(ex)d.setExpr(sp,ex);d.runCombo(sp,st.pose||({J:'j_main',P:'p_main',L:'l_smug'})[key])}
       dl().setName(sp?G.data.cast[sp].name:'—',!sp);dl().clear();
       const t=st.t,hold=st.hold!=null?st.hold:Math.min(3600,1300+(t||'').length*26);
       await wait(st.wait!=null?st.wait:700);if(dead)return;
