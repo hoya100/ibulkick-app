@@ -1,0 +1,25 @@
+/* 연계 연출 데이터 (Streamlit 판 COMBO/TEMPO 이식). 대사에 맞춰 자세(pose)·표정(expr)·카메라(look)·진동·효과음을 박자(beat)로 이어 붙인다.
+   d = 시작 후 ms, pose = HD_POSES 자세, rate = 속도, look = 카메라 이름(director.js LOOK), flinch = 흔들림 세기. 한 줄 추가하면 새 연계 동작이 생긴다. */
+G.data.combos={
+ l_smug:[{d:0,pose:'smug',rate:6}],
+ l_cross:[{d:0,pose:'smug',rate:6},{d:380,pose:'cross',rate:7,expr:'smug',look:'LCROSS',sfx:'sparkle'}],
+ l_plead:[{d:0,pose:'plead',rate:12,expr:'aggrieved'}],
+ l_despair:[{d:0,pose:'despair',rate:3,expr:'tears'}],
+ l_stand:[{d:0,pose:'stand',rate:5}],
+ j_write:[{d:0,pose:'write',rate:5},{d:700,jit:.3}],
+ p_still:[{d:0,pose:'ask',rate:3}],
+ l_panic:[{d:0,pose:'panic',rate:16,expr:'panic',flinch:.12,sfx:'gasp',icon:'drop'},{d:500,jit:.9},{d:1300,jit:0}],
+ p_main:[{d:0,pose:'main',rate:6}],
+ p_ask:[{d:0,pose:'ask',rate:9}],
+ p_slam:[{d:0,pose:'windup',rate:15,sfx:'whoosh'},{d:170,pose:'slam',rate:44,look:'PSLAM',fast:1,flinch:.55,thud:1,expr:'angry'},{d:860,rapid:1}],
+ p_panic:[{d:0,pose:'panic',rate:14,expr:'panic',sfx:'gasp'},{d:250,jit:.5},{d:750,jit:0}],
+ j_main:[{d:0,pose:'main',rate:5}],
+ j_sigh:[{d:0,pose:'sigh',rate:6,sfx:'sigh'}],
+ j_sleep:[{d:0,pose:'sigh',rate:6,sfx:'sigh'},{d:850,pose:'sleep',rate:10,expr:'asleep',look:'JSLEEP',thud:1,flinch:.3}],
+ j_gavel:[{d:0,pose:'gavUp',rate:9,look:'JGAV',sfx:'rumble'},{d:520,pose:'gavHit',rate:55,look:'JGHIT',flinch:.6,thud:1,expr:'angry'},{d:1150,pose:'main',rate:5,look:'J'}]
+};
+/* 말하는 속도: 검사=빠르고 날카롭게 / 변호사=여유 / 판사=느리고 무겁게. m=글자 간격 배수, p=쉼표·마침표 뒤 멈춤 배수, gap=말 시작 전 뜸(ms) */
+G.data.tempo={
+ base:{P:{m:.85,p:.6,gap:90},L:{m:1,p:1,gap:200},J:{m:1.3,p:1.5,gap:380}},
+ combo:{l_despair:{m:1.8,gap:0},j_write:{m:1.35,p:1.5,gap:0},p_slam:{m:.5,p:.25,gap:50},p_ask:{m:.95,p:1.1,gap:140},p_panic:{m:1.15,p:1.4,gap:220},l_cross:{m:1.12,p:1.2,gap:260},l_panic:{m:1.2,p:1.5,gap:240},j_sleep:{m:1.7,p:1.8,gap:520},j_sigh:{m:1.5,p:1.7,gap:460},j_gavel:{m:.95,p:1,gap:160}}
+};

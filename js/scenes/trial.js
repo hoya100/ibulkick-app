@@ -1,0 +1,156 @@
+/* 재판 진행: 대기 연출 → 1막 → 변명 → 2막(최후의 변론 이벤트) → 판결. HUD는 게이지·타이머·메뉴 세 가지만 (12-1 정보 우선순위). */
+G.scene.trial=(function(){
+  const C=G.cfg,ST=G.state,A=G.audio,T={};
+  const D=()=>G.engine.Director,S=()=>G.engine.Stage,dl=()=>G.engine.dialog;
+  const ACT2_OPEN=[{s:'JUDGE',t:'2막을 시작합니다!',k:'act2',cam:'WIDE'}];
+  const LS_OPEN=[{s:'JUDGE',t:'…좋습니다. 최후의 변론을 허가합니다. 기회는 딱 한 번뿐이니, 가진 진심을 전부 쏟아 보세요. 저는 점심 생각을 잠시 접어 두겠습니다.',k:'ls',cam:'J'}];
+  let alive=false,hud=null,gg=null,tm=null,giveUp=null;
+
+  /* ---------- HUD: 게이지 · 타이머 · 메뉴 ---------- */
+  function buildHud(){const row=G.el('div','','');row.style.cssText='display:flex;gap:8px;align-items:center;width:100%';
+    const g=G.el('div','gauge','<div class="lab"><span>⚖️ 유죄 게이지 <b class="v">0</b>%<b class="d"></b></span></div><div class="bar"><i class="fill"></i><s class="mark" style="left:'+C.LAST_STAND_AT+'%"></s></div>',row);
+    const hb=G.el('div','hb','<i>💓</i><b>1:30</b>',row);const mb=G.el('button','icon-btn','⚙️',row);mb.onclick=openMenu;
+    let cur=0,tgt=0,iv=null;const fill=g.querySelector('.fill'),num=g.querySelector('.v'),dd=g.querySelector('.d');
+    gg={el:g,
+      set(v,instant){v=G.clamp(Math.round(v),0,100);tgt=v;fill.style.transition=instant?'none':'';fill.style.width=v+'%';g.classList.toggle('danger',v>=C.LAST_STAND_AT);
+        if(instant){cur=v;num.textContent=v;return}clearInterval(iv);iv=setInterval(()=>{if(cur===tgt){clearInterval(iv);return}cur+=cur<tgt?1:-1;num.textContent=cur},24)},
+      step(v){v=G.clamp(Math.round(v),0,100);const d=v-tgt;if(!d){return}dd.textContent=(d>0?' ▲ +':' ▼ ')+d;dd.className='d '+(d>0?'up':'dn')+' on';setTimeout(()=>dd.classList.remove('on'),1600);gg.set(v)}};
+    tm={el:hb,t:0,iv:null,cb:null,off:false,
+      start(sec,cb){tm.stop();tm.t=sec;tm.cb=cb;tm.off=false;hb.style.display='inline-flex';hb.classList.remove('off','low');draw();tm.iv=setInterval(()=>{if(tm.off||G.paused)return;tm.t--;draw();if(tm.t<=0){const f=tm.cb;tm.stop();tm.hide();if(f)f()}},1000)},
+      stop(){clearInterval(tm.iv);tm.iv=null},hide(){hb.style.display='none'},freeze(on){tm.off=!!on;hb.classList.toggle('off',!!on)}};
+    function draw(){const n=tm.t,b=hb.querySelector('b');b.textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');hb.classList.toggle('low',n<=15);hb.querySelector('i').style.setProperty('--hbs',(n<=15?.5:n<=45?.75:1)+'s')}
+    hud=row;return row}
+  function openMenu(){G.paused=true;D().setPaused(true);const s=ST.data.settings;
+    const m=G.ui.modal('<h2>⚙️ 일시정지</h2><div class="row"><span>🔊 효과음</span><button class="btn sm" id="m_snd">'+(s.sound?'켜짐':'꺼짐')+'</button></div><div class="acts"><button class="btn main" id="m_go">▶ 계속하기</button></div><div class="acts"><button class="btn danger" id="m_quit">🏳️ 재판 포기 (로비로)</button></div>');
+    m.querySelector('#m_snd').onclick=e=>{s.sound=!s.sound;A.muted=!s.sound;e.target.textContent=s.sound?'켜짐':'꺼짐';ST.save()};
+    m.querySelector('#m_go').onclick=()=>{G.ui.closeModal();G.paused=false;D().setPaused(false)};
+    const q=m.querySelector('#m_quit');q.onclick=()=>{if(!q.dataset.sure){q.dataset.sure=1;q.textContent='정말 포기할까요? 한 번 더 누르면 로비로';return}G.ui.closeModal();G.paused=false;D().setPaused(false);if(giveUp)giveUp()}}
+
+  /* ---------- 공통 보조 ---------- */
+  function resetStage(){const s=S();s.stageEl.classList.remove('rv','slowmo');['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>{s.slots[r].style.opacity=1;s.slots[r].style.transition='';s.slots[r].style.left=s.slots[r].dataset.l0;D().setExpr(r,'neutral');s.figs[r].setJit(0)});
+    s.pose('LAWYER','smug',{snap:true});s.pose('PROSECUTOR','main',{snap:true});s.pose('JUDGE','main',{snap:true});G.$('cover').style.opacity=0;G.$('vig').style.opacity=0}
+  function setCaption(t){D().caption(t)}
+  const sheetWrap=()=>{const w=G.el('div','');return w};
+  /* 변명 입력 시트. 태도 버튼을 누르면 제출. 시간이 다 되면 쓴 내용 그대로(없으면 더듬기) 자동 제출 */
+  function excuseSheet(o){return new Promise(res=>{const w=sheetWrap();
+    if(o.hint)G.el('div','hint-bar',o.hint,w);
+    const sh=G.el('div','sheet','<h3>'+o.title+'</h3><textarea rows="3" maxlength="'+o.max+'" placeholder="'+o.ph+'"></textarea><div class="cnt">0/'+o.max+'</div>',w);
+    const ta=sh.querySelector('textarea'),cnt=sh.querySelector('.cnt');let done=false;
+    const finish=(text,stance,timeout)=>{if(done)return;done=true;tm.stop();tm.hide();res({text,stance,timeout})};
+    let btns=[];
+    if(o.stances){const box=G.el('div','stances','',sh);Object.keys(C.STANCES).forEach(k=>{const lab=C.STANCES[k],sp=lab.indexOf(' ');const b=G.el('button','btn','<span style="font-size:18px">'+lab.slice(0,sp)+'</span><br>'+lab.slice(sp+1),box);b.disabled=true;b.onclick=()=>finish(ta.value.trim().slice(0,o.max),k,false);btns.push(b)})}
+    else{const b=G.el('button','btn main big','📜 변론 제출',sh);b.style.width='100%';b.disabled=true;b.onclick=()=>finish(ta.value.trim().slice(0,o.max),null,false);btns.push(b)}
+    ta.oninput=()=>{cnt.textContent=ta.value.length+'/'+o.max;btns.forEach(b=>b.disabled=!ta.value.trim())};
+    G.ui.dock(w);
+    if(o.timer)tm.start(C.TIMER_SEC,()=>{const v=ta.value.trim();if(v)finish(v.slice(0,o.max),null,false);else finish(C.STUTTER,null,true)});else tm.hide();
+    setTimeout(()=>{try{ta.focus({preventScroll:true})}catch(e){}},450)})}
+
+  /* ---------- 대기 연출: 판사가 서류를 살피며 고민하는 동안 AI(또는 예비 대본) 응답을 기다린다 ---------- */
+  const WAIT_PRE={p1:'재판관이 접수된 소장을 펼쳐 놓고\n쟁점을 하나씩 짚어 보고 있습니다.',p2:'재판관이 방금 들은 1차 변명을 곱씹으며\n다음 심문을 준비하고 있습니다.',verdict:'재판관이 모든 변론과 증거를 검토하며\n최종 판결을 깊이 고민하고 있습니다.'};
+  async function waitScene(kind,work,src){const s=S(),d=D();d.clearCombo();dl().hide();G.ui.hud(null);setCaption('');resetStagePoses();
+    if((kind==='p2'||kind==='verdict')&&src&&src!=='JUDGE'){d.look(src==='P'?'PPUSH':'LPUSH',{dur:'cut'});d.look('JPUSH',{dur:1700,ease:'inOut'})}
+    else{s.shot('WIDE',{dur:'cut'});setTimeout(()=>d.look('JPUSH',{dur:18000,ease:'out'}),1200)}
+    const txt=WAIT_PRE[kind];G.$('cover').style.transition='opacity .6s';
+    const t0=performance.now();setCaption(txt);const poses=['write','main','sigh','write'];let pi=0;const iv=setInterval(()=>{if(!alive)return;s.pose('JUDGE',poses[pi++%poses.length],{rate:5});if(pi%2)s.figs.JUDGE.setJit(.2);else s.figs.JUDGE.setJit(0)},1900);
+    s.pose('JUDGE','write',{rate:5});D().setExpr('JUDGE','neutral');
+    let out;try{out=await work}finally{clearInterval(iv)}
+    const rest=2600-(performance.now()-t0);if(rest>0)await G.sleep(rest);setCaption('');s.figs.JUDGE.setJit(0);return out}
+  function resetStagePoses(){const s=S();s.pose('LAWYER','smug',{snap:true});s.pose('PROSECUTOR','main',{snap:true});s.pose('JUDGE','main',{snap:true});['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>D().setExpr(r,'neutral'))}
+
+  /* ---------- 오프닝 인트로: 문 열림 → 입장 → 착석 → 전체 샷 ---------- */
+  function intro(){return new Promise(res=>{const s=S(),d=D(),cover=G.$('cover');let over=false;const tm_=[];const T_=(ms,f)=>tm_.push(setTimeout(()=>{if(!over)f()},ms));
+    const skip=G.el('button','btn sm ghost','SKIP ▶',G.$('stage'));skip.style.cssText='position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:75';
+    const fin=()=>{if(over)return;over=true;tm_.forEach(clearTimeout);skip.remove();setCaption('');cover.style.transition='none';cover.style.opacity=0;s.shot('WIDE',{dur:'cut'});res()};
+    skip.onclick=fin;G.ui.hud(null);dl().hide();
+    const W=s.shots.WIDE();s.shot({cx:W.cx,cy:W.cy+170,w:W.w*1.5,h:W.h*1.5},{dur:'cut'});cover.style.transition='none';cover.style.opacity=1;void cover.offsetWidth;
+    setCaption('재판정 문 앞에 선다…');
+    T_(900,()=>{cover.style.transition='opacity 1.4s';cover.style.opacity=0;setCaption('끼이익— 법정 문이 열린다');A.beep(110,.5,.05);A.beep(160,.4,.04)});
+    T_(1900,()=>{setCaption('(발소리)');s.shot('WIDE',{dur:3400,ease:'inOut'});for(let k=0;k<6;k++)setTimeout(()=>{if(!over)A.sfx('step',k)},k*550)});
+    T_(5500,()=>setCaption('피고인석에 앉는다.'));T_(6700,()=>setCaption('법정 안의 모든 시선이 나를 향한다…'));T_(8200,fin)})}
+
+  /* ---------- 흐름 ---------- */
+  T.start=async function(name,history){const R=ST.data&&ST.run;ST.resetRun();const run=ST.run;run.case_name=name;run.history=history;alive=true;
+    G.paused=false;ST.data.user_name=name;ST.save();const my=++G._trialId;
+    G.ui.clearScreen();resetStage();giveUp=()=>{alive=false;D().abort();tm&&tm.stop();T.exit()};
+    buildHud();
+    try{
+      /* p1 */
+      const r1=await waitScene('p1',G.ai.call('p1',{name:run.case_name,history:run.history}),null);if(!alive)return;
+      const p1=G.script.normalizePhase1(r1.raw,run.history);run.p1=p1;run.facts=p1.facts;if(r1.fallback&&C.AI_URL)G.ui.toast('📜 AI 법정이 붐벼서 이번 재판은 ‘준비된 대본’으로 진행됐어요. (선임비는 차감되지 않았습니다)');else ST.spendFee();
+      const end1=G.script.gaugeWalk(p1.steps,C.GUILT_START,20,80);run.guilt=end1;run.g0=C.GUILT_START;run.ls_used=false;run.cut=false;
+      /* 1막 */
+      G.ui.hud(hud);gg.set(C.GUILT_START,true);tm.hide();await intro();if(!alive)return;G.ui.hud(hud);gg.set(C.GUILT_START,true);
+      await playActs(p1.steps,{hint:'🚨 태도를 고르고 변명을 제출하세요 ▼'},my);if(!alive)return;
+      const e1=await excuseSheet({title:'1차 변명 · 쓰고 → 태도를 눌러 제출',ph:'1차 변명을 입력하세요 (최대 200자)',max:200,stances:true,timer:true});if(!alive)return;
+      run.ex1=e1.text;run.stance1=e1.stance;run.timeout1=e1.timeout;
+      /* p2 */
+      const r2=await waitScene('p2',G.ai.call('p2',{name:run.case_name,history:run.history,ex1:run.ex1,stance:run.stance1}),KEY(p1.steps));if(!alive)return;
+      const p2=G.script.normalizePhase2(r2.raw);let q=p2.quality;q=q==null?G.script.fallbackQuality(run.ex1):q;if(run.ex1.trim().length<10&&!run.timeout1)q=Math.min(q,20);
+      const g0=run.guilt,delta=G.script.gaugeDelta(q,run.stance1,run.timeout1),rs=G.script.reactionSteps(run.stance1,q,run.timeout1);
+      if(rs.length){const half=Math.round(delta/2);rs[0].g=half;if(rs.length>1)rs[1].g=delta-half}
+      p2.steps=rs.concat(p2.steps);const g1=G.script.gaugeWalk(p2.steps,g0,5,100);const hit=p2.steps.findIndex(x=>x.gv>=C.LAST_STAND_AT);
+      p2.ls_idx=hit>=0?hit:null;p2.ls_g=hit>=0?p2.steps[hit].gv:g1;run.g0=g0;run.guilt=g1;run.p2=p2;
+      /* 2막 */
+      G.ui.hud(hud);gg.set(g0,true);
+      const steps2=ACT2_OPEN.concat(p2.steps),lsIdx=p2.ls_idx!=null?p2.ls_idx+ACT2_OPEN.length:-1;
+      const res2=await playActs(steps2,{hint:'🔥 앞뒤가 맞게 다시 해명하세요 ▼',lsIdx,stance:true},my);if(!alive)return;
+      let ex2;
+      if(res2==='ls'){ex2=await lastStand(p2);if(!alive)return}
+      else if(res2==='cut'){run.cut=true;run.guilt=p2.ls_g;ex2={text:'(변론할 기회를 얻지 못하고 판결이 내려짐)',stance:null,timeout:false}}
+      else ex2=await excuseSheet({title:'최후 변명 · 쓰고 → 태도를 눌러 제출',ph:'최후 변명을 입력하세요 (최대 200자)',max:200,stances:true,timer:true});
+      if(!alive)return;
+      run.ex2=ex2.text;run.stance2=ex2.stance;run.timeout2=ex2.timeout;
+      /* 판결 */
+      const r3=await waitScene('verdict',G.ai.call('verdict',{name:run.case_name,history:run.history,ex1:run.ex1,ex2:run.ex2,guilt:run.guilt,stance1:run.stance1,stance2:run.stance2,timeout2:run.timeout2,ls:!!run.ls_text,cut:run.cut}),KEY(steps2));if(!alive)return;
+      const ctx={timeout2:!!run.timeout2,last_stand:!!run.ls_text,cut:!!run.cut,guilt:run.guilt};
+      run.verdict=G.script.normalizeVerdict(r3.raw,run.ex1,run.ex2,ctx);run.verdict.gauge=[run.guilt,run.verdict.final_guilt];
+      const res=ST.finishTrial();
+      await verdictScene(run.verdict,res);
+    }catch(e){console.error(e);if(alive){G.ui.toast('😴 재판 중 문제가 생겼어요. 로비로 돌아갑니다. (선임비는 차감되지 않았습니다)');T.exit()}}
+  };
+  const KEY=steps=>{const l=steps[steps.length-1];return l?({JUDGE:'JUDGE',PROSECUTOR:'P',LAWYER:'L'})[l.s]||'JUDGE':'JUDGE'};
+  G._trialId=0;
+
+  async function playActs(steps,o,my){
+    const r=await D().play(steps,{mode:'debate',stopAtEnd:true,onGauge:v=>gg.step(v),hook:async(i,st)=>{if(i===o.lsIdx){const x=await lsEvent();return x}}});
+    if(r==='aborted')return 'aborted';
+    if(r==='stopped')return lsResult;
+    /* 마지막 줄 끝: 카메라를 질문한 사람 쪽으로 천천히 밀고 힌트 */
+    const last=steps[steps.length-1];D().push(KEYS[last.s]||'J');G.ui.hud(hud);return 'end'}
+  const KEYS={JUDGE:'J',PROSECUTOR:'P',LAWYER:'L'};
+
+  /* ---------- 최후의 변론 이벤트: 게이지 90% 이상 → 판사가 법봉을 슬로모션으로 내려친다. 그 전에 버튼을 누르면 변론 기회 ---------- */
+  let lsResult=null;
+  function lsEvent(){return new Promise(res=>{const s=S(),d=D(),run=ST.run,avail=!run.ls_used,evT=[];d.clearCombo();const later=(f,ms)=>evT.push(setTimeout(f,ms));let picked=false,btn=null;
+    d.look('JGAV');s.stageEl.classList.add('slowmo');const v=G.$('vig');v.style.transition='opacity 1.2s';v.style.opacity=.55;
+    dl().setName(G.data.cast.JUDGE.name);d.setExpr('JUDGE','angry');d.talk('JUDGE',true);
+    dl().type(avail?'…더 들을 필요가 없겠군요. 이만 판결을 내리겠습니다.':'이미 충분히 들었습니다. 판결을 내리겠습니다.',{m:1.2,p:1.1}).then(()=>d.talk('JUDGE',false));
+    A.sfx('rumble');const gh=Object.assign({},HD_POSES.JUDGE.gavHit);delete gh.burst;s.figs.JUDGE.pose('gavUp',{rate:2.4});
+    const T0=2300,FALL=4800;later(()=>s.figs.JUDGE.pose(gh,{rate:.6}),T0);
+    if(avail){later(()=>{btn=G.el('button','ls-btn','🔥 최후의 변론!',G.$('stage'));btn.onclick=e=>{e.stopPropagation();pick()};A.beep(880,.12,.07);setTimeout(()=>A.beep(1175,.16,.07),120)},T0-500);
+      for(let k=0;k<9;k++)later(()=>{if(!picked)A.beep(110,.1,.08)},T0+k*520)}
+    later(()=>{if(picked)return;if(btn)btn.remove();s.figs.JUDGE.pose('gavHit',{rate:60});d.hit();v.style.opacity=0;s.stageEl.classList.remove('slowmo');later(()=>{lsResult='cut';res('stop')},1600)},T0+FALL);
+    async function pick(){if(picked)return;picked=true;evT.forEach(clearTimeout);if(btn)btn.remove();s.stageEl.classList.remove('slowmo');v.style.opacity=0;dl().skip();
+      s.figs.JUDGE.pose('gavUp',{rate:6});A.beep(1320,.12,.07);await G.sleep(500);
+      d.look('L');d.setExpr('LAWYER','panic');dl().setName(G.data.cast.LAWYER.name);dl().clear();await d.shout('S');
+      d.talk('LAWYER',true);await dl().type('재판장님, 잠깐만요!! 최후의 변론 기회를 주십시오! 이 사건, 아직 끝나지 않았습니다!',{m:.9,p:1});d.talk('LAWYER',false);await G.sleep(1500);
+      lsResult='ls';res('stop')}})}
+  async function lastStand(p2){const run=ST.run;run.ls_used=true;gg.set(p2.ls_g,true);run.guilt=p2.ls_g;run.g0=p2.ls_g;
+    await D().play(LS_OPEN,{mode:'debate',stopAtEnd:true});if(!alive)return;D().push('J');
+    const r=await excuseSheet({title:'🔥 최후의 변론',ph:'🔥 진심 어린 호소나 기적의 논리를 적으세요 (최대 400자)',max:400,stances:false,timer:false,hint:'기회는 단 한 번! 시간 제한 없이 마음껏 쓰세요'});
+    run.ls_text=r.text;return {text:r.text,stance:null,timeout:false}}
+
+  /* ---------- 판결: 탕·탕·탕 → 판결문 카드 ---------- */
+  async function verdictScene(v,res){const s=S(),d=D();G.ui.hud(null);
+    const card=cardData(v);
+    setTimeout(()=>{if(alive){G.ui.hud(hud);tm.hide();gg.set(v.gauge[0],true);setTimeout(()=>{if(alive)gg.set(v.gauge[1])},2500)}},0);
+    const r=await d.play(v.steps,{mode:'verdict',card:{ruling:card.ruling},stopAtEnd:true,keepVig:false});if(!alive||r==='aborted')return;
+    d.look('J');await G.sleep(900);
+    for(const t of [0,750,1500]){await G.sleep(t===0?0:750);s.figs.JUDGE.pose('gavUp',{rate:30});await G.sleep(170);s.figs.JUDGE.pose('gavHit',{rate:55});d.hit()}
+    await G.sleep(1400);dl().hide();
+    G.scene.verdict.show(card,res,{live:true});}
+  const cardData=v=>({title:v.title,name:ST.run.case_name,crime:v.crime,sentence:v.sentence,badge:v.badge,ruling:C.RULING_LABEL[v.ruling]});
+  T.cardData=cardData;
+  T.exit=function(){alive=false;D().abort();tm&&tm.stop();G.paused=false;G.ui.closeModal();G.ui.hud(null);dl().hide();G.$('shout').className='';setCaption('');G.$('vig').style.opacity=0;S().stageEl.classList.remove('rv','slowmo');ST.resetRun();G.scene.lobby.show()};
+  T.abortSilently=()=>{alive=false;D().abort()};
+  return T})();

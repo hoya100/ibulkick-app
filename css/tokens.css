@@ -1,0 +1,23 @@
+/* ===== 디자인 토큰: 모든 화면의 기준(12-1). 값은 여기 한 곳에서만 바꾼다 ===== */
+:root{
+  /* 색 */
+  --c-bg:#0b0a10; --c-surface:#1a1624; --c-surface-2:#241f33; --c-line:#4a3f66;
+  --c-text:#fff7ea; --c-text-dim:#c9bfae; --c-accent:#ffd36a; --c-accent-ink:#2a1608;
+  --c-danger:#ff6b6b; --c-ok:#6be3a0;
+  /* 글자 */
+  --f-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  --f-s:12px; --f-m:14px; --f-l:18px; --f-xl:24px;
+  /* 여백·모서리·테두리 */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
+  --r-m:12px; --r-l:18px; --bw:3px;
+  --shadow:0 6px 18px rgba(0,0,0,.45);
+  /* 터치 */
+  --tap:44px;
+  /* 안전영역(노치·제스처바) */
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+  /* 움직임 표준 */
+  --t-fast:.18s; --t-mid:.35s; --t-slow:.7s; --ease:cubic-bezier(.22,.7,.2,1);
+  /* 레이어 순서(겹침 금지 규칙): 번호가 곧 층. 새 요소는 반드시 아래 층 중 하나에 넣는다 */
+  --z-world:10; --z-fx:20; --z-hud:30; --z-dialog:40; --z-sheet:50; --z-modal:60; --z-toast:70; --z-dev:90;
+}

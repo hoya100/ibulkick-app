@@ -1,0 +1,14 @@
+"""web_src → dist/index.html (한 파일로 합치기). 사용: python build.py   (JS 파일 순서는 아래 ORDER 가 곧 실행 순서)"""
+import os
+R=os.path.dirname(os.path.abspath(__file__))
+def rd(p): return open(os.path.join(R,p),encoding='utf-8').read()
+css=rd('css/tokens.css')+'\n'+rd('css/base.css')+'\n'+rd('css/ui.css')
+ORDER=['js/core.js','js/data/cast.js','js/data/backgrounds.js','js/data/config.js','js/data/story.js','js/data/combos.js',
+ 'js/engine/sprites.js','js/engine/background.js','js/engine/fx.js','js/engine/stage.js','js/engine/idle.js','js/engine/audio.js','js/engine/dialog.js','js/engine/director.js',
+ 'js/game/script.js','js/game/state.js','js/ui.js',
+ 'js/scenes/trial.js','js/scenes/verdict.js','js/scenes/flash.js','js/scenes/story.js','js/scenes/lobby.js','js/scenes/title.js','js/app.js']
+js='\n'.join(rd(p) for p in ORDER).replace('</script','<\\/script')+'\nG.app.init();\n'
+html=rd('index.src.html').replace('/*__CSS__*/',css).replace('/*__JS__*/',js)
+os.makedirs(os.path.join(R,'dist'),exist_ok=True)
+open(os.path.join(R,'dist','index.html'),'w',encoding='utf-8').write(html)
+print('dist/index.html',len(html),'bytes')

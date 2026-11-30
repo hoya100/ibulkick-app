@@ -1,0 +1,106 @@
+/* 연출 감독: 대사 한 줄(step)마다 카메라·표정·자세·말투·외침·효과음을 맞춰 실행한다. (Streamlit 판 VN 엔진 이식 + 새 무대 연결)
+   사용: await Director.play(steps,{mode:'debate'|'verdict', hook:async(i,step)=>'stop'|undefined, stopAtEnd:true})
+   step 필드: s=화자(JUDGE/PROSECUTOR/LAWYER), t=대사, c=외침(F/S/O), e=표정, pose=연계 이름, rv=관계 장면, g=게이지 변화, gv=그 직후 게이지, k='act2' 막 전환 */
+G.engine.Director=(function(){
+  const D={},A=G.audio,CD=()=>G.data.combos,TD=()=>G.data.tempo;
+  const ROLE={J:'JUDGE',P:'PROSECUTOR',L:'LAWYER'},KEY={JUDGE:'J',PROSECUTOR:'P',LAWYER:'L'};
+  const BASEP={JUDGE:'main',PROSECUTOR:'main',LAWYER:'smug'};
+  let S=null,token=0,tapRes=null,paused=false,CH=[],RAP=null,curRole='JUDGE',ctxMode='debate';
+  D.init=function(stage){S=stage;
+    G.$('world').addEventListener('click',()=>D.tap());document.addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&!/TEXTAREA|INPUT/.test((e.target||{}).tagName||'')){e.preventDefault();D.tap()}})};
+  D.setPaused=v=>{paused=!!v};
+  D.abort=function(){token++;clearCH();G.engine.dialog.stop();if(tapRes){const r=tapRes;tapRes=null;r()}};
+  D.tap=function(){if(paused)return;const dl=G.engine.dialog;if(dl.isTyping()){dl.skip();return}if(tapRes){const r=tapRes;tapRes=null;r()}};
+  const waitTap=()=>new Promise(r=>{tapRes=r;G.engine.dialog.arrow(true)});
+
+  /* ---- 카메라 이름표: 옛 연출 이름을 새 샷 라이브러리로 연결 ---- */
+  const LOOK={WIDE:{shot:'WIDE',dur:'slow'},J:{shot:'JUDGE',dur:'normal'},P:{shot:'PROSECUTOR',dur:'fast'},L:{shot:'LAWYER',dur:'normal'},
+    JPUSH:{shot:'JUDGE_CLOSE',dur:6000,ease:'out'},PPUSH:{shot:'PROSECUTOR_CLOSE',dur:6000,ease:'out'},LPUSH:{shot:'LAWYER_CLOSE',dur:6000,ease:'out'},
+    PSLAM:{shot:'PROSECUTOR_CLOSE',dur:220,ease:'out'},LCROSS:{shot:'LAWYER',dur:1400},JSLEEP:{shot:'JUDGE_CLOSE',dur:1100,ease:'out',angle:2},
+    JGAV:{shot:'JUDGE_CLOSE',dur:500},JGHIT:{shot:'JUDGE_CLOSE',dur:180,ease:'out'},
+    LDIAG:{shot:'LAWYER',dur:'slow',angle:-5},LDIAG2:{shot:'LAWYER_CLOSE',dur:7000,ease:'out',angle:-7},LDESP:{shot:'LAWYER_CLOSE',dur:6000,ease:'out',angle:-9},LLEAVE:{shot:'LAWYER_EXIT',dur:4500}};
+  D.LOOK=LOOK;
+  D.look=function(name,over){const L=Object.assign({},LOOK[name]||LOOK.J,over||{});S.shot(L.shot,{dur:L.dur,ease:L.ease,angle:L.angle||0});return typeof L.dur==='number'?L.dur:({cut:0,fast:350,normal:700,slow:1400})[L.dur||'normal']};
+  D.push=who=>D.look(who==='P'?'PPUSH':who==='L'?'LPUSH':'JPUSH');
+
+  /* ---- 표정·감정 아이콘·타격감 ---- */
+  const EXPR=()=>G.data.expr;
+  const exprFor=st=>{if(st.e&&EXPR()[st.e])return st.e;return ({F:'smirk',S:'aggrieved',O:'angry'})[st.c]||'neutral'};
+  const listenExpr=(role,cur,st)=>{if(!st.rv||role===cur)return 'neutral';return (role!=='JUDGE'&&cur!=='JUDGE')?'soft':'neutral'};
+  D.setExpr=function(role,e){const F=S.figs[role];if(F&&F.setExpr){F.setExpr(e);F.redraw()}};
+  function applyExpr(cur,st){for(const r in S.figs)D.setExpr(r,r===cur?exprFor(st):listenExpr(r,cur,st))}
+  const ICON={anger:{c:{r:'#e23a3a',d:'#7a1010'},m:['.........','.r..r....','..r.r.r..','r..rr.r..','..r..r.r.','.r.r.r.r.','r.r..r...','.r.......','.........']},
+   exclaim:{c:{r:'#ffd23f',d:'#a06a00'},m:['....rr...','...rrrr..','...rrrr..','...rrrr..','....rr...','....rr...','.........','....dd...','...dddd..']},
+   drop:{c:{r:'#7ec8ff',d:'#2f7fc0',w:'#ffffff'},m:['....r....','....r....','...rrr...','...rwr...','..rrwrr..','..rrrrr..','..rrrrd..','...rdd...','.........']},
+   sparkle:{c:{r:'#fff2a0',d:'#e0a82e'},m:['....r....','....r....','...rrr...','rrrrdrrrr','...rrr...','....r....','....r....','.........','.........']}};
+  function iconCanvas(name){const d=ICON[name];if(!d)return null;const c=document.createElement('canvas');c.width=11;c.height=11;c.className='emo';const x=c.getContext('2d');
+   [[0,1],[2,1],[1,0],[1,2]].forEach(o=>{x.fillStyle='#2a1020';d.m.forEach((row,y)=>{for(let i=0;i<9;i++)if(row[i]!=='.')x.fillRect(i+o[0],y+o[1],1,1)})});
+   d.m.forEach((row,y)=>{for(let i=0;i<9;i++){const ch=row[i];if(ch!=='.'){x.fillStyle=d.c[ch];x.fillRect(i+1,y+1,1,1)}}});return c}
+  D.emote=function(role,name){const el=S.slots[role];if(!el)return;const o=el.querySelector('.emo');if(o)o.remove();if(!name)return;const c=iconCanvas(name);if(!c)return;el.appendChild(c);void c.offsetWidth;c.classList.add('on')};
+  D.flinch=function(power){let p=power==null?1:power;if(!G.state.data.settings.shake)p*=.25;S.shakeIt(Math.max(2,p*26),420);
+    const v=G.$('vig');if(v&&v.animate&&p>.1)v.animate([{opacity:0},{opacity:.95},{opacity:.35},{opacity:.8},{opacity:.2},{opacity:.55},{opacity:0}],{duration:760,easing:'linear'})};
+  D.impact=k=>D.flinch(k==='F'?.5:k==='S'?.2:.32);
+  D.hit=function(){A.thud();D.flinch(.7);const f=G.$('flashw');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
+    const h=G.el('div','hitx','탕!',G.$('stage'));h.style.left=(14+Math.random()*40)+'%';h.style.top=(12+Math.random()*26)+'%';setTimeout(()=>h.remove(),850)};
+  D.actTitle=function(big,sub){const a=G.$('actt');a.querySelector('b').textContent=big;a.querySelector('span').textContent=sub;a.classList.remove('on');void a.offsetWidth;a.classList.add('on')};
+  D.shout=function(code){return new Promise(res=>{const e=G.$('shout'),T={F:G.data.cast.PROSECUTOR.shout.text,S:G.data.cast.LAWYER.shout.text,O:G.data.cast.JUDGE.shout.text};
+    e.textContent=T[code]||'';e.className=code+' on';[520,780,1040].forEach((f,j)=>setTimeout(()=>A.beep(f,.16,.07),j*90));D.impact(code);setTimeout(()=>{e.className='';res()},950)})};
+  D.talk=function(role,on){for(const r in S.figs)S.figs[r].setTalking(on&&r===role)};
+  D.caption=function(text,ms){const c=G.$('caption');c.textContent=text||'';c.classList.toggle('on',!!text);if(text&&ms)setTimeout(()=>{if(c.textContent===text)c.classList.remove('on')},ms)};
+
+  /* ---- 연계 동작 ---- */
+  const HDXj=()=>(typeof HDX!=='undefined'?HDX:100);
+  function clearCH(){CH.forEach(clearTimeout);CH=[];if(RAP){clearInterval(RAP);RAP=null}}
+  D.clearCombo=clearCH;
+  function beat(role,b){const F=S.figs[role];if(!F)return;
+    if(b.pose)F.pose(b.pose,{rate:b.rate,snap:false});
+    if(b.expr)D.setExpr(role,b.expr);
+    if(b.look)D.look(b.look);
+    if(b.flinch)D.flinch(b.flinch);if(b.thud)A.thud();if(b.sfx)A.sfx(b.sfx);if(b.jit!=null)F.setJit(b.jit);if(b.icon)D.emote(role,b.icon);
+    if(b.rapid){let a=false;if(RAP)clearInterval(RAP);RAP=setInterval(()=>{if(!G.engine.dialog.isTyping()){clearInterval(RAP);RAP=null;return}a=!a;F.pose(a?{rx:HDXj()+40,ry:136}:{rx:HDXj()+36,ry:166},{rate:46});D.flinch(.05);A.sfx('cut')},260)}}
+  D.runCombo=function(role,name){clearCH();(CD()[name]||[]).forEach(b=>{if(!b.d)beat(role,b);else CH.push(setTimeout(()=>beat(role,b),b.d))})};
+  D.basePose=function(except){for(const r in BASEP){if(r===except)continue;const F=S.figs[r];if(F&&!(r==='JUDGE'&&F.poseName==='sleep'))F.pose(BASEP[r],{rate:5})}};
+  const heat=(steps,n)=>{let h=0;for(let k=Math.max(0,n-4);k<n;k++){const q=steps[k];if(q&&(q.c==='F'||q.c==='S'||q.c==='O'||/!/.test(q.t||'')))h++}return h};
+  D.chooseCombo=function(st,n,steps,mode,card){
+    if(st.pose&&CD()[st.pose])return st.pose;
+    const c=KEY[st.s]||'J',t=(st.t||'').trim(),h=heat(steps,n);
+    const ask=/\?\s*$|\?[)"'”’\s]*$/.test(t)||/말해|대답|설명해|해명|변명|인정하|입니까|합니까|인가요|있습니까|맞습니까|겁니까/.test(t);
+    const hes=/헉|윽|큭|으윽|그,?\s?그건|설마|말도 안|그럴 리|이럴 수|뜨끔|뭐…|어…|아…/.test(t);
+    if(c==='P'){if(st.c==='F')return 'p_slam';if(hes&&!ask)return 'p_panic';if(ask&&!/!\s*!/.test(t))return 'p_ask';if((h>=2&&/!/.test(t))||/!.*!|[!?]{2}/.test(t))return 'p_slam';if(ask)return 'p_ask';return 'p_main'}
+    if(c==='L'){if(mode==='verdict'&&card)return card.ruling==='유죄'?'l_panic':(card.ruling==='무죄'?'l_cross':'l_smug');
+      if(/헉|당황|식은땀|그,?\s?그건|어…|아…|곤란|들켰|불리|큰일/.test(t))return 'l_panic';
+      if(st.c==='S'||/허를|유리|당연|뻔|보시죠|정리하|논리|ㅋ|훗|흐음|입증|반박|사실은|아무리|명백/.test(t))return 'l_cross';return 'l_smug'}
+    if(st.c==='O'||/정숙|조용히|선고|판결합니다|개정|휴정/.test(t))return 'j_gavel';
+    const tired=/피곤|하품|퇴근|졸|하아|하…|귀찮|지치/.test(t);if(tired&&h>=2)return 'j_sleep';if(tired)return 'j_sigh';return 'j_main'};
+  D.tempoFor=function(role,pk,st){const k=KEY[role]||'J',b=Object.assign({},TD().base[k]||TD().base.L,TD().combo[pk]||{}),t=st.t||'';
+    if(!TD().combo[pk]){const ex=(t.match(/!/g)||[]).length,el=(t.match(/…|\.\.\./g)||[]).length;if(ex>=2)b.m*=.88;if(el>=2)b.m*=1.15}
+    if(typeof st.tempo==='number')b.m*=st.tempo;if(st.rv)b.m*=1.3;return b};
+
+  /* ---- 한 줄 실행 ---- */
+  async function showStep(st,n,steps,o){const my=token,role=st.s&&st.s!=='N'?st.s:null,dl=G.engine.dialog;
+    dl.setName(role?G.data.cast[role].name:'—',!role);dl.clear();
+    let lk=0,pk=null;
+    if(role){curRole=role;
+      if(st.cam!==false)lk=D.look(st.cam||KEY[role]);
+      applyExpr(role,st);S.stageEl.classList.toggle('rv',!!st.rv);const v=G.$('vig');if(v&&!(o&&o.keepVig)){v.style.transition='opacity .9s';v.style.opacity=st.rv?.4:0}
+      clearCH();D.basePose(role);pk=D.chooseCombo(st,n,steps,o.mode,o.card);
+      if(st.k==='act2'){D.hit();D.actTitle('제 2 막','변명 공방 & 최후 심문')}}
+    const tp=D.tempoFor(role||'JUDGE',pk,st),prev=n>0?(steps[n-1].t||''):'',slow=/…\s*$/.test(prev)?1.5:1,gap=Math.round(tp.gap*slow);
+    const changedCam=lk>0&&role!==o._last;o._last=role;
+    await G.sleep(changedCam?Math.min(lk,900)+Math.round(gap*.6):gap);if(my!==token)return 'aborted';
+    if(role){D.runCombo(role,pk);if(st.c&&G.data.cast[role].shout){await D.shout(st.c);if(my!==token)return 'aborted'}}
+    if(st.gv!=null&&o.onGauge)o.onGauge(st.gv,st);
+    if(role){D.talk(role,true);D.emote(role,(EXPR()[exprFor(st)]||{}).icon)}
+    await dl.type(st.t,tp);D.talk(role,false);if(my!==token)return 'aborted';return 'ok'}
+  D.showStep=showStep;
+
+  /* ---- 대사 목록 재생 ---- */
+  D.play=async function(steps,o){o=o||{};o.mode=o.mode||'debate';ctxMode=o.mode;const my=++token;G.engine.dialog.show();
+    for(let i=0;i<steps.length;i++){const st=steps[i];if(o.onStep)o.onStep(i,st);
+      const r=await showStep(st,i,steps,o);if(my!==token||r==='aborted')return 'aborted';
+      if(o.hook){const h=await o.hook(i,st);if(my!==token)return 'aborted';if(h==='stop')return 'stopped'}
+      if(i===steps.length-1&&o.stopAtEnd)return 'end';
+      await waitTap();if(my!==token)return 'aborted'}
+    return 'end'};
+  D.cur=()=>curRole;
+  return D})();

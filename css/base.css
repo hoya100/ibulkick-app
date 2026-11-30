@@ -1,0 +1,17 @@
+html,body{margin:0;height:100%;background:var(--c-bg);color:var(--c-text);font-family:var(--f-family);overflow:hidden;
+  -webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+#stage{position:fixed;inset:0;overflow:hidden;background:#000}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;z-index:var(--z-world)}
+#world canvas.layer{position:absolute;left:0;top:0;display:block}
+#world .slot{position:absolute;transform-origin:50% 100%}
+#world .slot canvas.hdc{width:100%;height:auto;display:block;image-rendering:auto}
+/* 화면 영역 규칙: 상단 HUD / 중앙 연출 / 하단 대사·입력 (겹치지 않게 영역 고정) */
+#ui{position:absolute;inset:0;pointer-events:none;z-index:var(--z-hud)}
+#hud{position:absolute;left:calc(var(--sp-3) + var(--safe-l));right:calc(var(--sp-3) + var(--safe-r));top:calc(var(--sp-3) + var(--safe-t));display:flex;gap:var(--sp-2);align-items:center;pointer-events:none}
+#dock{position:absolute;left:calc(var(--sp-3) + var(--safe-l));right:calc(var(--sp-3) + var(--safe-r));bottom:calc(var(--sp-3) + var(--safe-b));pointer-events:auto}
+/* 개발 패널(샷 시험). 출시 때는 ?dev 없이는 숨김 */
+#dev{position:absolute;left:var(--sp-2);bottom:var(--sp-2);z-index:var(--z-dev);display:none;flex-wrap:wrap;gap:6px;max-width:min(560px,96vw);pointer-events:auto}
+body.dev #dev{display:flex}
+#dev button{min-height:34px;padding:4px 10px;border-radius:var(--r-m);border:var(--bw) solid var(--c-line);background:rgba(26,22,36,.88);color:var(--c-text);font:600 var(--f-s) var(--f-family);cursor:pointer}
+#dev button.on{border-color:var(--c-accent);color:var(--c-accent)}
+#info{position:absolute;right:var(--sp-2);top:var(--sp-2);font-size:var(--f-s);color:var(--c-text-dim);z-index:var(--z-dev);pointer-events:none;text-shadow:0 1px 2px #000}
