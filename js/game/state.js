@@ -1,17 +1,17 @@
 /* 게임 상태와 저장: 선임비(시간 충전)·평판·랭크·연승·칭호·기록·설정. 폰 안에 저장(G.store)되며 새로고침해도 남는다. (utils.py 이식) */
 G.state=(function(){
   const C=G.cfg,KEY='ibk_save_v1',X={};
-  const fresh=()=>({v:1,user_name:'익명의 피고인',fee:C.FEE_MAX,fee_ts:null,daily:'',story_seen:false,story_asked:false,
+  const fresh=()=>({v:1,user_name:'익명의 피고인',fee:C.FEE_MAX,fee_ts:null,daily:'',att:{n:0,last:''},coin:0,story_seen:false,story_asked:false,
     profile:{rep:C.REP_START,trials:0,wins:0,streak:0,records:[],badges:[]},
     settings:{sound:true,speed:'보통',shake:true}});
-  let S=Object.assign(fresh(),G.store.get(KEY,{}));S.profile=Object.assign(fresh().profile,S.profile||{});S.settings=Object.assign(fresh().settings,S.settings||{});
+  let S=Object.assign(fresh(),G.store.get(KEY,{}));S.profile=Object.assign(fresh().profile,S.profile||{});S.att=Object.assign({n:0,last:''},S.att||{});S.coin=S.coin||0;S.settings=Object.assign(fresh().settings,S.settings||{});
   X.data=S;X.run={};            /* run: 한 판 동안만 쓰는 값(변명·대본·게이지…) */
   X.save=()=>G.store.set(KEY,S);
   X.resetRun=()=>{X.run={}};
   X.resetAll=()=>{const keep=S.story_seen;S=Object.assign(fresh(),{story_seen:keep});X.data=S;X.save()};
 
   /* ---- 선임비: 10분마다 +1 (앱을 꺼 둔 시간도 계산) ---- */
-  X.regen=function(){if(S.fee>=C.FEE_MAX){S.fee=C.FEE_MAX;S.fee_ts=null;return}
+  X.regen=function(){if(S.fee>=C.FEE_MAX){S.fee_ts=null;return}
     if(S.fee_ts==null){S.fee_ts=Date.now();X.save();return}
     const gained=Math.floor((Date.now()-S.fee_ts)/1000/C.REGEN_SEC);
     if(gained>0){S.fee=Math.min(C.FEE_MAX,S.fee+gained);S.fee_ts=S.fee>=C.FEE_MAX?null:S.fee_ts+gained*C.REGEN_SEC*1000;X.save()}};
@@ -22,6 +22,13 @@ G.state=(function(){
   X.dailyClaimed=()=>S.daily===today();
   X.claimDaily=()=>{if(X.dailyClaimed()||S.fee>=C.FEE_MAX)return false;S.daily=today();X.addFee(1);X.save();return true};
 
+  /* ---- 출석(7일 주기): 하루에 한 번 받을 수 있고, 건너뛴 날이 있어도 이어서 받는다. 7일째까지 받으면 다음 날부터 새 주기 ---- */
+  C.ATT_REWARDS=[{fee:1},{coin:50},{fee:1},{coin:100},{fee:2},{coin:150},{fee:2,coin:300}];
+  X.attDone=()=>S.att.n>=7?7:S.att.n;                        /* 이번 주기에 받은 날 수 */
+  X.attToday=()=>S.att.last===today();                       /* 오늘 이미 받았나 */
+  X.attCanClaim=()=>!X.attToday();
+  X.claimAtt=function(){if(!X.attCanClaim())return null;if(S.att.n>=7)S.att.n=0;const r=C.ATT_REWARDS[S.att.n];
+    if(r.fee){S.fee+=r.fee}if(r.coin){S.coin=(S.coin||0)+r.coin}S.att.n++;S.att.last=today();X.save();return r};
   /* ---- 판결 확정 → 평판·연승·랭크·칭호·기록 ---- */
   X.finishTrial=function(){const p=S.profile,R=X.run,v=R.verdict,repB=p.rep,rb=C.rankInfo(repB).idx;let bonus=0;
     if(v.ruling==='NOT_GUILTY'){p.streak=(p.streak||0)+1;p.wins++;bonus=Math.min(Math.max(p.streak-1,0)*C.STREAK_BONUS,30)}else p.streak=0;
