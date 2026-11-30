@@ -394,6 +394,67 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 .pg.th-navy .rec,.pg.th-navy .stats>div{background:linear-gradient(#232f6a,#171f4a);border-color:#5a6ad0}
 .pg.th-slate .rec{background:linear-gradient(#323848,#262b38);border-color:#6a7390}
 .pg.th-teal .seg .btn.on,.pg.th-slate .seg .btn.on{background:var(--c-accent);color:var(--c-accent-ink)}
+
+/* ===== 법정 오리엔테이션 설명판 ===== */
+.story .rdim{background:linear-gradient(#0a0820d8,#140d2ae6)}
+.rb{position:absolute;left:4%;right:4%;top:6%;bottom:max(26%,150px);display:flex;flex-direction:column;border:3px solid #e8c35a;border-radius:14px;background:linear-gradient(#fbf4de,#efe2bb);box-shadow:0 10px 0 #0006,inset 0 0 0 4px #fffaf0;color:#2a1d0a;overflow:hidden;animation:rbin .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes rbin{from{transform:translateY(-30px) scale(.96);opacity:0}}
+.rb-t{padding:8px 14px;background:linear-gradient(#2c3a8a,#1d285f);color:#ffe9a8;font:900 clamp(15px,4.4vw,22px) var(--f-family);letter-spacing:1px;border-bottom:3px solid #e8c35a;text-shadow:0 2px 0 #0008}
+.rb-b{flex:1;min-height:0;padding:clamp(8px,2vw,14px);display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1.6vw,12px)}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(6px,1.4vw,12px)}
+.rgrid.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-aspect-ratio:1/1){.rgrid{grid-template-columns:repeat(2,1fr)}.rgrid.g2{grid-template-columns:repeat(2,1fr)}}
+.rc{position:relative;text-align:center;padding:clamp(6px,1.6vw,10px) 6px;border:2px dashed #c9b27a;border-radius:10px;background:#fff9e8;opacity:.32;transform:scale(.96);transition:.35s}
+.rc.on,[data-i].on{opacity:1;transform:none}
+.rc.cur{border:3px solid #d1383a;background:#fff;box-shadow:0 0 0 3px #ffd36e,0 6px 0 #0003;transform:scale(1.04)}
+.rc .rn{position:absolute;left:-6px;top:-8px;width:22px;height:22px;border-radius:50%;background:#d1383a;color:#fff;font:900 13px/22px var(--f-family);box-shadow:0 2px 0 #0004}
+.rc .ri{font-size:clamp(22px,6vw,34px);line-height:1.1}
+.rc h4{margin:2px 0 1px;font:900 clamp(13px,3.4vw,17px) var(--f-family)}
+.rc p{margin:0;font:700 clamp(10px,2.6vw,13px)/1.3 var(--f-family);color:#6b5530}
+.rc.hot h4{color:#c0392b}
+.gz{display:flex;flex-direction:column;gap:6px}
+.gz-l{display:flex;font:900 clamp(11px,2.8vw,14px) var(--f-family)}.gz-l span{text-align:center;color:#2c6b3a}.gz-l span+span{color:#a8791d;text-align:right}
+.gz-bar{position:relative;height:clamp(22px,5vw,30px);border:3px solid #2a1d0a;border-radius:8px;background:#ddd;display:flex;margin:10px 0 4px}
+.gz-bar i{display:block;height:100%}.g1{width:30%;background:linear-gradient(#7be6a4,#37b36e)}.g2{width:66%;background:linear-gradient(#ffe08a,#e8a93a)}.g3{width:4%;background:linear-gradient(#ff7a6a,#c92f2f)}
+.nd{position:absolute;top:-14px;transform:translateX(-50%);transition:left 1.1s cubic-bezier(.3,1.4,.4,1);text-align:center}
+.nd u{display:block;width:0;height:0;margin:0 auto;border:9px solid transparent;border-top:14px solid #1d285f;border-bottom:0}
+.nd em{position:absolute;top:44px;left:50%;transform:translateX(-50%);font:900 clamp(14px,3.6vw,20px) var(--f-family);font-style:normal;background:#1d285f;color:#fff;padding:1px 8px;border-radius:8px;white-space:nowrap}
+.nd.ok em{background:#2c8a52}.nd.bad em{background:#c92f2f}
+.gz-e{display:flex;justify-content:space-between;font:800 clamp(11px,2.8vw,14px) var(--f-family);margin-top:18px}.gz-e .red{color:#c92f2f}
+.gz-c{margin:0;text-align:center;font:800 clamp(12px,3.2vw,16px) var(--f-family);color:#4a3a1a}.gz-c b{color:#c0392b}
+.rc.tm .ring{width:clamp(44px,11vw,64px);aspect-ratio:1;margin:0 auto 2px;border-radius:50%;background:conic-gradient(#d1383a 0 75%,#e6d9b0 0);display:grid;place-items:center}
+.rc.tm .ring b{width:78%;aspect-ratio:1;border-radius:50%;background:#fff9e8;display:grid;place-items:center;font:900 clamp(12px,3.2vw,17px) var(--f-family)}
+.lastbtn{align-self:center;padding:10px 22px;border-radius:30px;border:3px solid #2a1d0a;background:linear-gradient(#ff8a6a,#d1383a);color:#fff;font:900 clamp(15px,4vw,22px) var(--f-family);text-shadow:0 2px 0 #0006;box-shadow:0 6px 0 #7a1c1c;text-align:center;opacity:.35;transition:.3s}
+.lastbtn small{display:block;font:700 11px var(--f-family);opacity:.9}.lastbtn.on{opacity:1;animation:lbp .7s infinite alternate}
+@keyframes lbp{to{transform:scale(1.08);box-shadow:0 6px 0 #7a1c1c,0 0 22px #ff6a5a}}
+.rres{display:flex;gap:clamp(6px,1.6vw,12px)}
+.rres div{flex:1;text-align:center;padding:8px 4px;border-radius:10px;border:2px solid #c9b27a;background:#fff9e8;opacity:.3;transition:.35s}
+.rres b{display:block;font:900 clamp(13px,3.4vw,17px) var(--f-family)}.rres em{font:900 clamp(15px,4vw,22px) var(--f-family);font-style:normal}
+.rres .w em{color:#2c8a52}.rres .m em{color:#b07a14}.rres .l em{color:#c92f2f}
+.rres .on{opacity:1}.rres .cur{transform:scale(1.06);box-shadow:0 0 0 3px #ffd36e}
+.lad{position:relative;display:flex;justify-content:space-between;padding-top:14px;opacity:.3;transition:.4s}.lad.on{opacity:1}
+.lad-b{position:absolute;left:8%;right:8%;top:22px;height:6px;border-radius:3px;background:#d8cba4}.lad-b i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#ff9a5a,#6be3a0);transition:width 1.2s}
+.lad-n{position:relative;flex:1;text-align:center;font:800 clamp(10px,2.5vw,12px)/1.25 var(--f-family)}
+.lad-n span{display:grid;place-items:center;width:clamp(26px,6vw,36px);aspect-ratio:1;margin:0 auto 2px;border-radius:50%;background:#e6d9b0;border:3px solid #fff9e8;font-size:clamp(14px,3.4vw,20px);position:relative;z-index:1;filter:grayscale(1)}
+.lad-n.hit span{filter:none;background:#fff}.lad-n.me span{box-shadow:0 0 0 3px #d1383a}.lad-n u{display:block;text-decoration:none;color:#8a7440;font-size:10px}
+.lad-n:last-child span{background:#ffe9a8}
+.tks{display:flex;justify-content:center;gap:clamp(8px,3vw,20px)}
+.tk{font-size:clamp(34px,10vw,56px);opacity:.25;transform:rotate(-6deg);transition:.4s}.tk.on{opacity:1}.tk:nth-child(2){transform:rotate(3deg)}.tk.used{filter:grayscale(1);opacity:.25!important;transform:scale(.8)}
+/* 설명판 확대 (가로 화면에서 비어 보이지 않게) */
+.rb-t{font-size:clamp(16px,min(4.4vw,4.2vh),30px);padding:clamp(8px,1.6vh,14px) 18px}
+.rb-b{gap:clamp(10px,2.4vh,22px);padding:clamp(10px,2.4vh,22px)}
+.rc{padding:clamp(8px,2.2vh,18px) 8px}
+.rc .ri{font-size:clamp(26px,min(7vw,8.5vh),60px)}
+.rc h4{font-size:clamp(14px,min(3.6vw,3.8vh),26px)}
+.rc p{font-size:clamp(11px,min(2.8vw,2.7vh),18px)}
+.rc .rn{width:clamp(22px,3.4vh,30px);height:clamp(22px,3.4vh,30px);line-height:clamp(22px,3.4vh,30px);font-size:clamp(13px,2vh,17px)}
+.gz-l,.gz-e{font-size:clamp(12px,min(3vw,2.8vh),18px)}.gz-c{font-size:clamp(13px,min(3.4vw,3.2vh),22px)}
+.gz-bar{height:clamp(26px,5.5vh,44px)}.nd em{font-size:clamp(15px,min(3.8vw,3.8vh),26px);top:clamp(46px,7vh,64px)}
+.lastbtn{font-size:clamp(17px,min(4.4vw,4.6vh),30px);padding:clamp(10px,2vh,18px) clamp(22px,4vw,44px)}
+.rres b{font-size:clamp(14px,min(3.6vw,3.6vh),24px)}.rres em{font-size:clamp(17px,min(4.4vw,4.6vh),32px)}.rres div{padding:clamp(10px,2.4vh,20px) 4px}
+.lad-n{font-size:clamp(10px,min(2.6vw,2.6vh),16px)}.lad-n span{width:clamp(30px,6.4vh,52px);font-size:clamp(16px,3.6vh,28px)}.lad-b{top:clamp(26px,5vh,40px)}.lad{padding-top:clamp(16px,3vh,28px)}
+.tk{font-size:clamp(40px,min(11vw,13vh),88px)}
+.rc.tm .ring{width:clamp(48px,min(12vw,11vh),88px)}.rc.tm .ring b{font-size:clamp(13px,2.6vh,22px)}
 </style></head><body>
 <div id="stage">
  <div id="cine"></div>
@@ -713,16 +774,56 @@ G.data.storySteps=function(){const C=G.data.cast,NJ=C.JUDGE.name,NP=C.PROSECUTOR
  {v:'law',k:'t',w:DP,x:'“…변호사님, 의뢰인 앞에서 쇼는 그만하시죠. 저는 오늘도 증거만 봅니다.”'},
  {v:'law',k:'t',w:DL,x:'“어머, 냉정이는 여전하네. 이번엔 안 져요. 3년 전에 못 이긴 한 판, 오늘 이 분과 함께 갚을 거예요.”'},
  {v:'law',k:'t',w:DJ,x:'“…누가 이기든 상관없으니 퇴근만 시켜 주십시오.” 그러면서도 판사는 서류에 한 줄 한 줄, 직접 손으로 쓰고 있었다.'},
- {v:'law',k:'t',x:'…3년 전에 못 이긴 한 판? 궁금하지만, 지금은 내 흑역사가 먼저다.'},
- {v:'law',k:'t',w:DL,x:'“규칙은 간단해요. 흑역사를 소장에 적어 내면, 검사님이 물고 늘어지고, 저는 그걸 최대한 예쁘게 포장해 드려요.”'},
- {v:'pros',k:'t',w:DP,x:'“피고인의 해명은 두 번 받습니다. 앞뒤가 맞지 않으면 그대로 기록에 남을 겁니다.”'},
- {v:'judge',k:'t',w:DJ,x:'“유죄 게이지가 30% 이하면 무죄, 100%가 되면 그 자리에서 유죄. 그 사이는… 감형입니다. 빨리 끝냅시다.”'},
- {v:'law',k:'t',w:DL,x:'“게이지가 90%를 넘으면 [최후의 변론] 버튼이 떠요. 판사님이 법봉을 내리치기 전에 누르면 한 번 더 기회! 재판당 딱 한 번이니까 아껴 써요~”'},
- {v:'law',k:'t',w:DL,x:'“참, 재판 한 번에 입장권 한 장이 들어요. 무죄면 평판 +30, 감형이면 +10, 유죄면 −20. 랭크는 평판으로 결정되고요.”'},
- {v:'gauge',k:'t',x:'나는 안다. 내가 저지른 흑역사 때문에 내 평판과 이불킥 랭크는 이미 바닥을 기고 있다는 것을.'},
+{v:'law',k:'t',x:'…3년 전에 못 이긴 한 판? 궁금하지만, 지금은 내 흑역사가 먼저다.'},
+ {v:'law',k:'t',w:DL,x:'“자, 그럼 신입 의뢰인님께 3분짜리 오리엔테이션 들어갑니다~ 칠판 나와요!”'},
+ {v:'law',k:'t',w:DP,x:'“…법정에서 오리엔테이션이라니. 판사님, 말리세요.”'},
+ {v:'law',k:'t',w:DJ,x:'“저는 퇴근만 하면 됩니다. 짧게 하세요.”'},
+ {v:'r_flow',k:'t',w:DL,fx:'hl:0',x:'“재판은 딱 여섯 단계예요. 어렵지 않아요, 이불킥보다 훨씬 쉬워요.”'},
+ {v:'r_flow',k:'t',w:DL,fx:'hl:1',x:'“①소장 제출! 의뢰인님이 밤새 이불을 걷어찬 그 흑역사를 글로 적어 내는 거예요. 길어도 짧아도 괜찮아요. 솔직할수록 재판이 재밌어져요.”'},
+ {v:'r_flow',k:'t',w:DP,fx:'hl:2',x:'“②1막 공방. 제가 공소를 읽고 공격합니다. 변호인 측의 허점은 하나도 놓치지 않겠습니다.”'},
+ {v:'r_flow',k:'t',w:DL,fx:'hl:3',x:'“③그럼 의뢰인님이 변명으로 받아치는 거예요. 직접 써서 한 방! 냉정이 공격이 날아올 때마다 해명하는 거죠.”'},
+ {v:'r_flow',k:'t',w:DP,fx:'hl:4',x:'“④2막. 공방이 한 번 더 이어집니다. 이번엔 더 세게 갑니다.”'},
+ {v:'r_flow',k:'t',w:DL,fx:'hl:5',x:'“⑤위험할 땐 비장의 카드, 최후의 변론! 이건 조금 있다가 자세히 알려 드릴게요.”'},
+ {v:'r_flow',k:'t',w:DJ,fx:'hl:6',x:'“⑥판결. 제가 법봉을 내리칩니다. 무죄, 감형, 유죄. …빨리 끝냅시다.”'},
+ {v:'r_flow',k:'t',fx:'hl:6',x:'생각보다 단순하다. 쓰고, 받아치고, 판결받는다. 그게 전부다.'},
+ {v:'r_gauge',k:'t',w:DL,fx:'needle:50',x:'“그리고 이게 오늘의 주인공, 유죄 게이지! 재판 내내 이 막대가 오르락내리락해요. 시작은 한가운데 50%예요.”'},
+ {v:'r_gauge',k:'t',w:DP,fx:'needle:76',x:'“제 공격이 먹히면 게이지는 올라갑니다. 이렇게.”'},
+ {v:'r_gauge',k:'t',w:DL,fx:'needle:44',x:'“반대로 의뢰인님의 변명이 통하면 쑥쑥 내려가요! 이렇게!”'},
+ {v:'r_gauge',k:'t',w:DL,fx:'needle:24',x:'“30% 아래까지 내려가면, 짜잔~ 무죄예요! 흑역사가 법적으로 없던 일이 되는 거죠.”'},
+ {v:'r_gauge',k:'t',w:DJ,fx:'needle:100',x:'“…100%가 되면 그 즉시 유죄입니다. 재판 끝. 설명 끝.”'},
+ {v:'r_gauge',k:'t',w:DL,fx:'needle:62',x:'“그 사이에서 끝나면 감형이에요. 완전 무죄는 아니어도, 그럭저럭 살아남은 거죠.”'},
+ {v:'r_gauge',k:'t',fx:'needle:50',x:'결국 이 막대 하나에 오늘 밤의 운명이 달려 있다. 내 변명이 곧 무기다.'},
+ {v:'r_att',k:'t',w:DL,fx:'hl:0',x:'“변명할 땐 ‘태도’도 골라야 해요. 어떤 마음가짐으로 말할지 정하는 거죠.”'},
+ {v:'r_att',k:'t',w:DL,fx:'hl:1',x:'“😏 당당함은 도박이에요. 변명이 좋으면 게이지가 크게 깎이지만, 허술하면 크게 올라요. 승부수!”'},
+ {v:'r_att',k:'t',w:DL,fx:'hl:2',x:'“😭 눈물은 안정적이에요. 큰 한 방은 없지만 조금씩 꾸준히 깎여요.”'},
+ {v:'r_att',k:'t',w:DL,fx:'hl:3',x:'“🔍 논리는 변명의 앞뒤가 맞을수록 효과가 커져요. 꼼꼼한 분께 추천!”'},
+ {v:'r_att',k:'t',w:DP,fx:'hl:4',x:'“주의하세요. 답변 제한시간은 1분 30초. 시간이 다 되면 게이지가 껑충 올라갑니다.”'},
+ {v:'r_att',k:'t',w:DJ,fx:'hl:4',x:'“…졸려도 시간은 지켜 주세요.”'},
+ {v:'r_last',k:'t',w:DL,x:'“자, 아까 미룬 최후의 변론! 게이지가 90%를 넘으면 이 버튼이 번쩍 떠요.”',fx:'needle:93 pulse'},
+ {v:'r_last',k:'t',w:DL,x:'“판사님이 법봉을 내리치기 전에 누르면, 한 번 더 말할 기회가 생겨요. 재판 한 번에 딱 한 번만요!”'},
+ {v:'r_last',k:'t',w:DP,x:'“…쓸 타이밍을 잘 보셔야 할 겁니다. 너무 일찍 쓰면 아깝고, 너무 늦으면 소용없으니.”'},
+ {v:'r_last',k:'t',x:'아껴 뒀다가, 정말 위험한 순간에. 마지막 카드는 그런 거다.'},
+ {v:'r_rank',k:'t',w:DJ,fx:'hl:1',x:'“판결이 나면 평판이 바뀝니다. 무죄면 +30.”'},
+ {v:'r_rank',k:'t',w:DJ,fx:'hl:2',x:'“감형은 +10.”'},
+ {v:'r_rank',k:'t',w:DJ,fx:'hl:3',x:'“유죄는 −20. 이상입니다.”'},
+ {v:'r_rank',k:'t',w:DL,fx:'hl:3',x:'“변명을 잘하면 점수에 따라 보너스가 붙고, 무죄를 연달아 받으면 연속 보너스까지 있어요!”'},
+ {v:'r_rank',k:'t',w:DL,fx:'hl:4',x:'“평판이 쌓이면 랭크가 올라요. 인간 흑역사 박물관에서 시작해서 이불킥 장인, 새벽 감성러, 정상인… 그리고 맨 끝이 👑 이불킥 청정수!”'},
+ {v:'r_rank',k:'t',w:DL,fx:'hl:5',x:'“의뢰인님의 지금 평판은 100. 새벽 감성러예요. 청정수까지는… 멀지만, 불가능은 아니죠?”'},
+ {v:'r_fee',k:'t',w:DL,fx:'hl:3',x:'“아, 재판을 열려면 선임비가 필요해요. 이 티켓이 최대 세 장!”'},
+ {v:'r_fee',k:'t',w:DL,fx:'hl:4',x:'“10분마다 한 장씩 저절로 충전되니까, 서두르지 않아도 돼요.”'},
+ {v:'r_fee',k:'t',w:DL,fx:'hl:5 spend',x:'“재판 한 번 열 때마다 한 장씩 써요. 그게 선임비!”'},
+ {v:'r_fee',k:'t',w:DJ,x:'“…쉬엄쉬엄 하세요. 저도 쉬고 싶습니다.”'},
+ {v:'r_cast',k:'t',w:DL,fx:'hl:0',x:'“마지막! 지금 이 법정에 앉은 세 사람, 판사·검사·변호사는 의뢰인님이 직접 고를 수 있어요.”'},
+ {v:'r_cast',k:'t',w:DJ,fx:'hl:1',x:'“판사는 법정의 성격을 정합니다. 어떤 변명에 약한지, 얼마나 관대한지가 저마다 달라요.”'},
+ {v:'r_cast',k:'t',w:DP,fx:'hl:2',x:'“검사는 공격 스타일과 난이도입니다. …저를 편성하시면 후회 없으실 겁니다.”'},
+ {v:'r_cast',k:'t',w:DL,fx:'hl:3',x:'“흥, 냉정이는 저 상대하느라 바쁠걸? 변호사는 의뢰인님을 지키는 방어 스타일이에요!”'},
+ {v:'r_cast',k:'t',w:DL,fx:'hl:4',x:'“모은 캐릭터가 늘수록 조합도 늘어나요. 저희는 그 첫걸음이에요.”'},
+ {v:'law',k:'t',w:DL,x:'“설명은 여기까지! 더 궁금한 건 하다 보면 알게 돼요. 이불킥은 몸으로 배우는 거니까요.”'},
+ {v:'goal',k:'t',x:'법정 안의 공기가 묘하게 가볍다. 흑역사를 판결로 끝낼 수 있다니, 이상하게 마음이 놓인다.'},
  {v:'goal',k:'g',x:'그래서 오늘의 목표는 단 하나! 어떻게든 무죄를 받아내서, 평판과 이불킥 랭크를 지켜내는 것이다!'},
- {v:'goal',k:'t',x:'평판이 오르면 랭크가 오르고, 랭크가 오르면… 이불킥도 줄어든다. 이건 내 흑역사를 갚는 재판이다.'},
+ {v:'goal',k:'t',x:'무죄를 받으면 흑역사는 면죄부를 얻고, 유죄가 나와도 웃기는 형량으로 끝난다. 어느 쪽이든, 이불 속에서 혼자 끙끙대는 것보단 낫다.'},
  {v:'crown',k:'g',x:'무죄를 연달아 받아내면… 최고 랭크 👑 [이불킥 청정수]가 될 수도 있다고 한다.'},
+ {v:'crown',k:'t',w:DL,x:'“그 자리에 오른 사람은 아직 없어요. 의뢰인님이 첫 번째가 될 수도 있겠네요?”'},
  {v:'enter',k:'t',x:'…좋아. 심호흡을 하고 한 발 내디뎠다. 이제, 법정 안으로 들어가 보자.'}
  ]};
 
@@ -2154,6 +2255,20 @@ G.scene.story=(function(){
      +STAIR_HTML
      +'<div id="doorlight" class="bd" style="opacity:0;background:radial-gradient(circle at 50% 45%,#fff8d6,#ffd36e 55%,#c68b2a);transition:opacity 1.6s"></div>'
   };
+
+  /* ===== 법정 오리엔테이션 설명판 ===== */
+  const RB=(t,b)=>'<div class="bd rdim"></div><div class="rb"><div class="rb-t">'+t+'</div><div class="rb-b">'+b+'</div></div>';
+  const RC=(i,ic,h,sub,cls)=>'<div class="rc '+(cls||'')+'" data-i="'+i+'"><b class="rn">'+i+'</b><div class="ri">'+ic+'</div><h4>'+h+'</h4><p>'+sub+'</p></div>';
+  const RULE={
+   r_flow:RB('📋 재판은 이렇게 흘러요','<div class="rgrid">'+RC(1,'📝','소장 제출','흑역사를 적어 낸다')+RC(2,'⚔️','1막 공방','검사의 공격')+RC(3,'💬','나의 변명','받아치기')+RC(4,'⚔️','2막 공방','더 거세진 공격')+RC(5,'🔥','최후의 변론','위기 탈출 카드')+RC(6,'🔨','판결','무죄 · 감형 · 유죄')+'</div>'),
+   r_gauge:RB('🌡️ 유죄 게이지','<div class="gz"><div class="gz-l"><span style="width:30%">무죄 ≤30%</span><span style="width:70%">감형</span></div><div class="gz-bar"><i class="g1"></i><i class="g2"></i><i class="g3"></i><div class="nd" style="left:50%"><u></u><em>50%</em></div></div><div class="gz-e"><span>0</span><span class="red">100% 즉시 유죄</span></div><p class="gz-c">재판은 <b>50%</b>에서 시작해요</p></div>'),
+   r_att:RB('🎭 태도 선택 · ⏱ 제한시간','<div class="rgrid g2">'+RC(1,'😏','당당함','잘 쓰면 크게 ↓ · 허술하면 크게 ↑','hot')+RC(2,'😭','눈물','조금씩 안정적으로 ↓')+RC(3,'🔍','논리','앞뒤가 맞을수록 효과 ↑')+'<div class="rc tm" data-i="4"><div class="ring"><b>1:30</b></div><h4>답변 제한시간</h4><p>다 지나면 게이지가 껑충!</p></div></div>'),
+   r_last:RB('🔥 최후의 변론','<div class="gz"><div class="gz-bar"><i class="g1"></i><i class="g2"></i><i class="g3"></i><div class="nd" style="left:93%"><u></u><em>93%</em></div></div><div class="lastbtn" id="lb">🔥 최후의 변론<small>남은 횟수 1/1</small></div><p class="gz-c">게이지 <b>90%</b> 넘으면 등장 · 법봉이 내려오기 전에!</p></div>'),
+   r_rank:RB('🏅 판결과 평판 · 랭크','<div class="rres"><div data-i="1" class="w"><b>⚖️ 무죄</b><em>평판 +30</em></div><div data-i="2" class="m"><b>🤝 감형</b><em>평판 +10</em></div><div data-i="3" class="l"><b>🔨 유죄</b><em>평판 −20</em></div></div><div class="lad" data-i="4"><div class="lad-b"><i style="width:0"></i></div>'+G.cfg.RANKS.map((r,i)=>'<div class="lad-n" data-r="'+i+'"><span>'+r[1]+'</span><small>'+r[2]+'</small><u>'+r[0]+'</u></div>').join('')+'</div><p class="gz-c" data-i="5">내 평판 <b id="repn">100</b> · 쌓이면 랭크가 올라요</p>'),
+   r_fee:RB('🎫 선임비','<div class="tks">'+[1,2,3].map(i=>'<div class="tk" data-i="'+i+'">🎫</div>').join('')+'</div><div class="rgrid g2"><div class="rc" data-i="4"><div class="ri">⏳</div><h4>10분마다 +1장</h4><p>최대 3장까지 저절로 충전</p></div><div class="rc" data-i="5"><div class="ri">⚖️</div><h4>재판 1회 = 1장</h4><p>개시할 때 한 장 사용</p></div></div>'),
+   r_cast:RB('🪑 법정 편성','<div class="rgrid">'+RC(1,'⚖️','판사','법정의 성격 · 약점')+RC(2,'🗂️','검사','공격 스타일 · 난이도')+RC(3,'💼','변호사','방어 스타일 · 스킬')+'</div><p class="gz-c" data-i="4">세 자리를 직접 고르고, 모은 캐릭터가 늘수록 조합도 늘어요</p>')
+  };
+  Object.assign(ART,RULE);
   let host=null,popEl=null;
   function pop(t){popEl.textContent=t;popEl.classList.remove('on');void popEl.offsetWidth;popEl.classList.add('on')}
   X.play=function(){return new Promise(async resolve=>{const s=S(),d=D(),steps=G.data.storySteps();let dead=false,sn=0,curV='';let cin=null;
@@ -2171,14 +2286,20 @@ G.scene.story=(function(){
     host.addEventListener('click',onTap);dl().node().addEventListener('click',onTap);
     function setScene(v){curV=v;if(ART[v]){art.style.display='block';art.innerHTML=ART[v];const n=art.querySelector('#nm_l');if(n)n.textContent=G.data.cast.LAWYER.name;host.style.background='#000'}
       else{art.style.display='none';art.innerHTML=''}
-      const onStage=['hall','judge','pros','law','gauge','goal','crown','enter'].includes(v);host.style.background=onStage?'transparent':'#000';host.style.pointerEvents='auto';
+      const isR=/^r_/.test(v);const onStage=isR||['hall','judge','pros','law','gauge','goal','crown','enter'].includes(v);host.style.background=onStage?'transparent':'#000';host.style.pointerEvents='auto';
       if(onStage){s.stageEl.classList.remove('rv');['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>{s.slots[r].style.transition='opacity .8s'});
-        if(v==='hall'){['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>s.slots[r].style.opacity=0);s.shot('WIDE',{dur:'cut'})}
+        if(v==='hall'||isR){['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>s.slots[r].style.opacity=0);s.shot('WIDE',{dur:'cut'})}
         if(v==='judge'){s.slots.JUDGE.style.opacity=1;d.look('J');s.pose('JUDGE','main')}
         if(v==='pros'){s.slots.PROSECUTOR.style.opacity=1;d.look('P');s.shot('DUO_PJ',{dur:'normal'})}
         if(v==='law'){s.slots.LAWYER.style.opacity=1;s.shot('WIDE',{dur:'slow'});s.pose('LAWYER','smug');d.setExpr('LAWYER','smirk')}}
       else hideStage()}
-    function fxdo(x){const bl=art.querySelector('#blanket'),th=art.querySelector('#think'),bc=art.querySelector('#bcard');
+    function fxdo(x){
+      if(/^hl:/.test(x)){const n=+x.slice(3);art.querySelectorAll('[data-i]').forEach(el=>{const i=+el.dataset.i;el.classList.toggle('on',i<=n);el.classList.toggle('cur',i===n)});A.beep(660+n*60,.07,.05);
+        const lb=art.querySelector('.lad-b i');if(lb&&n>=4){lb.style.width='50%';art.querySelectorAll('.lad-n').forEach(el=>{if(+el.dataset.r<=2)el.classList.add('hit')});const m=art.querySelector('.lad-n[data-r="2"]');if(m)m.classList.add('me')}return}
+      if(/^needle:/.test(x)){const n=+x.slice(7),nd=art.querySelector('.nd');if(nd){nd.style.left=n+'%';nd.querySelector('em').textContent=n+'%';nd.className='nd '+(n<=30?'ok':n>=100?'bad':'mid')}A.beep(300+n*4,.12,.05);if(n>=100){s.shakeIt(6,300);A.sfx('step',0)}return}
+      if(x==='pulse'){const b=art.querySelector('#lb');if(b)b.classList.add('on');A.beep(880,.12,.06);return}
+      if(x==='spend'){const t=art.querySelectorAll('.tk');if(t.length)t[t.length-1].classList.add('used');A.sfx('paper');return}
+const bl=art.querySelector('#blanket'),th=art.querySelector('#think'),bc=art.querySelector('#bcard');
       if(x==='think'&&th){th.classList.add('on');th.style.opacity=1;A.beep(520,.1,.05);setTimeout(()=>A.beep(390,.14,.05),120)}
       else if(x==='kick'&&bl){bl.animate([{transform:'translateY(0)'},{transform:'translateY(-14px) rotate(-2deg)'},{transform:'translateY(4px) rotate(2deg)'},{transform:'translateY(-10px)'},{transform:'none'}],{duration:420,iterations:4});[0,420,840,1260].forEach((t,j)=>setTimeout(()=>{A.sfx('step',j);pop(j%2?'퍽퍽!':'퍽!')},t))}
       else if(x==='drop')A.sfx('paper');else if(x==='paper')A.sfx('paper');else if(x==='flip'&&bc){bc.style.transform='rotate(-3deg) rotateY(180deg)';A.sfx('paper')}}
@@ -2196,7 +2317,7 @@ G.scene.story=(function(){
         s.shakeIt(5,260);pop(sn%2?'뚜벅…':'뚜벅!');A.sfx('step',sn);wait=Math.max(wait,700)}
       else if(e.k==='d'){const l=art.querySelector('#doorlight');if(l)l.style.opacity=1;A.beep(90,1.4,.05,'sawtooth');wait=1900;setTimeout(()=>{if(dead)return;const l2=art.querySelector('#doorlight');if(l2)l2.style.opacity=0},1700)}
       else if(e.k==='g'){const f=G.$('flashw');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');pop(e.v==='goal'?'🎯 목표!':'👑 최고 랭크!');A.fanfare();wait=Math.max(wait,800)}
-      if(e.fx)fxdo(e.fx);
+      if(e.fx)String(e.fx).split(' ').forEach(fxdo);
       await G.sleep(wait);if(dead)break;
       await dl().type(String(e.x).replace(/^(뚜벅|저벅)[…\.!]*\s*/,''),{m:1,p:1});if(dead)break;
       if(i===steps.length-1){await G.sleep(500);break}
