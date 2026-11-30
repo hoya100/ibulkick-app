@@ -2312,21 +2312,17 @@ G.scene.wait=(function(){
     p2:[['compare',5200],['ponder',4400],['read',4200],['flip',900],['write',4600],['yawn',2400],['magnify',4200],['rub',2200]],
     verdict:[['ponder',5200],['compare',4600],['write',4600],['rub',2200],['ponder',5400],['yawn',2400],['read',4200],['flip',900]]};
   /* 서가·벽·조명(옛 웹판 CSS) */
-  const CSS='#wait{position:absolute;inset:0;z-index:45;overflow:hidden;background:#2a1a10;animation:wfade .9s}#wait.out{opacity:0;transition:opacity .5s}@keyframes wfade{from{opacity:0}to{opacity:1}}'
-   +'.w-wall{position:absolute;left:0;right:0;top:0;bottom:16%;background:repeating-linear-gradient(90deg,#8a5a34 0 56px,#7a4c2a 56px 60px)}.w-wall:after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 30%,#0006)}'
-   +'.w-wain{position:absolute;left:0;right:0;bottom:16%;height:20%;background:#5a3a22;border-top:6px solid #d9b85a}'
-   +'.w-shelf{position:absolute;top:10%;bottom:34%;width:17%;border:5px solid #0d0f26;background:repeating-linear-gradient(#0000 0 52px,#2a1a10 52px 60px),repeating-linear-gradient(90deg,#b3261a 0 9px,#2f5a8a 9px 17px,#d9b85a 17px 22px,#2f7a3d 22px 31px,#7b2cbf 31px 38px,#e0a82e 38px 43px)}.w-shelf.l{left:3%}.w-shelf.r{right:3%}'
-   +'.w-seal{position:absolute;left:50%;top:4%;transform:translateX(-50%);width:84px;height:84px;border-radius:50%;background:radial-gradient(#fff,#cfd6e6);border:5px solid #c9a24d;box-shadow:0 0 0 4px #7a5a1e;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;color:#1f5ea8}'
-   +'.w-lamp{position:absolute;left:0;right:0;top:0;height:70%;background:radial-gradient(ellipse at 50% 0%,#ffe9a866,#0000 62%)}'
-   +'.w-dust i{position:absolute;width:3px;height:3px;background:#ffe9a8;opacity:0;animation:wdust var(--d,12s) linear infinite;animation-delay:var(--l,0s)}@keyframes wdust{0%{transform:translate(0,0);opacity:0}15%{opacity:.7}85%{opacity:.6}100%{transform:translate(30px,-130px);opacity:0}}'
-   +'#w-cw{position:absolute;left:50%;bottom:0;transform:translateX(-50%);transform-origin:50% 100%;animation:wsway 10s ease-in-out infinite}@keyframes wsway{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.012)}}'
+  const CSS='#wait{position:absolute;inset:0;z-index:45;overflow:hidden;background:#150a06;animation:wfade .9s}#wait.out{opacity:0;transition:opacity .5s}@keyframes wfade{from{opacity:0}to{opacity:1}}'
+   +'#w-cam{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;will-change:transform}#w-cam>img{position:absolute;left:0;top:0;width:1280px;height:720px;display:block}'
+   +'#w-cw{position:absolute;transform-origin:50% 100%;animation:wsway 10s ease-in-out infinite}@keyframes wsway{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}'
    +'#w-cw canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}#w-cw svg{display:block;position:relative}'
-   +'#w-bubble{position:absolute;left:58%;bottom:100%;margin-bottom:14px;background:#fff;color:#0d0f26;font:700 clamp(13px,2.4vh,17px)/1.45 var(--f-family);padding:8px 14px;opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;width:max-content;max-width:min(340px,72vw);white-space:normal;word-break:keep-all;overflow-wrap:break-word;border-radius:10px;box-shadow:0 0 0 3px #0d0f26,4px 8px 0 0 #0006}#w-bubble.on{opacity:1;transform:none}'
-   +'#w-bench{position:absolute;left:0;right:0;bottom:0;height:13%;background:#5a3a22;border-top:6px solid #8a5a34;box-shadow:inset 0 6px 0 #d9b85a55}'
-   +'#w-vig{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0001 2px 3px);box-shadow:inset 0 0 120px #000a}'
-   +'#w-tip{position:absolute;left:50%;bottom:calc(var(--safe-b,0px) + 16px);transform:translateX(-50%);max-width:92%;width:max-content;background:#10162e;color:#ffe9a8;border:3px solid #c9b26b;padding:8px 14px;font:700 clamp(12px,2.6vh,15px)/1.5 var(--f-family);text-align:center;white-space:pre-line;word-break:keep-all;z-index:5;border-radius:10px}'
-   +'#w-dots{display:inline-block;width:1.6em;text-align:left}';
-  let st=null;
+   +'#w-bubble{position:absolute;left:0;top:0;background:#fff;color:#0d0f26;font:700 clamp(13px,2.4vh,17px)/1.45 var(--f-family);padding:8px 14px;opacity:0;transition:opacity .4s;width:max-content;max-width:min(300px,64vw);white-space:normal;word-break:keep-all;overflow-wrap:break-word;border-radius:10px;box-shadow:0 0 0 3px #0d0f26;z-index:4;pointer-events:none}#w-bubble.on{opacity:1}'
+   +'#w-vig{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0000 55%,#0009);box-shadow:inset 0 0 140px #000b}'
+   +'#w-cap{position:absolute;left:0;right:0;bottom:calc(var(--safe-b,0px) + 7%);text-align:center;padding:0 6%;color:#fff;opacity:.72;font:700 clamp(15px,3vh,22px)/1.6 var(--f-family);text-shadow:0 1px 6px #000,0 0 14px #000;word-break:keep-all;white-space:pre-line;z-index:5;pointer-events:none}#w-cap small{display:block;margin-top:4px;font-size:.78em;font-weight:500;opacity:.85}'
+   +'#w-dots{display:inline-block;width:1.6em;text-align:left}'
+   +'#w-pre{position:absolute;inset:0;background:#000;z-index:8;display:flex;align-items:center;justify-content:center;padding:0 8%;text-align:center;color:#f1e8d0;font:700 clamp(16px,3.2vh,24px)/1.8 var(--f-family);white-space:pre-line;word-break:keep-all;transition:opacity 1s}#w-pre.go{opacity:0;pointer-events:none}';
+  let st=null,courtURL=null;
+  function courtImg(){if(courtURL)return courtURL;const c=document.createElement('canvas');c.width=2560;c.height=1440;const x=c.getContext('2d');x.scale(2,2);G.engine.drawHDCourt(x);courtURL=c.toDataURL('image/jpeg',.9);return courtURL}
   function ensureCss(){if(document.getElementById('w-css'))return;const s=document.createElement('style');s.id='w-css';s.textContent=CSS;document.head.appendChild(s)}
   /* 의자 등받이(가죽 + 금 단추 + 접힌 무늬) — 픽셀로 칠한 배경 */
   function chairLayer(){const px=new HdPx(HDW,160),br=[90,58,34],br2=[112,72,42],gold=[222,188,92],deep=hdMix(br,[10,6,4],.55),gs=hdMix(gold,[70,44,10],.5),gh=hdMix(gold,HD_WHITE,.55);
@@ -2336,12 +2332,13 @@ G.scene.wait=(function(){
     for(let r=0;r<4;r++)for(let c=0;c<5;c++){const x=-32+c*16,y=34+r*26,dl=hdMix(br2,deep,.4);if(c<4&&r<3){hdLine(px,HDX+x,y,HDX+x+8,y+13,dl,cu);hdLine(px,HDX+x+16,y,HDX+x+8,y+13,dl,cu);hdLine(px,HDX+x+8,y+13,HDX+x,y+26,dl,cu);hdLine(px,HDX+x+8,y+13,HDX+x+16,y+26,dl,cu)}}
     for(let r=0;r<4;r++)for(let c=0;c<5;c++){const x=HDX-32+c*16,y=34+r*26;px.put(x,y,gold);px.put(x+1,y,gold);px.put(x,y+1,gs);px.put(x+1,y+1,gs);px.put(x-1,y-1,gh)}
     hdOutline(px,[22,12,6],0.75);return px.canvas()}
-  W.run=async function(kind,work,tip){
+  W.run=async function(kind,work,pre,src){
     ensureCss();W.stop();
     const root=document.getElementById('stage'),sc=G.el('div','','',root);sc.id='wait';
-    sc.innerHTML='<div class="w-wall"></div><div class="w-wain"></div><div class="w-shelf l"></div><div class="w-shelf r"></div><div class="w-seal">法</div><div class="w-lamp"></div><div class="w-dust" id="w-dust"></div>'
-      +'<div id="w-bench"></div><div id="w-cw"><canvas id="w-fig" width="200" height="160"></canvas><svg id="w-svg" viewBox="0 0 200 160" shape-rendering="crispEdges"></svg><div id="w-bubble"></div></div><div id="w-vig"></div>'
-      +(tip?'<div id="w-tip">'+G.esc(tip)+'<span id="w-dots"></span></div>':'');
+    const first=kind==='p1';
+    sc.innerHTML='<div id="w-cam"><img src="'+courtImg()+'" alt=""><div id="w-cw"><canvas id="w-fig" width="200" height="160"></canvas><svg id="w-svg" viewBox="0 0 200 160" shape-rendering="crispEdges"></svg></div></div><div id="w-bubble"></div><div id="w-vig"></div>'
+      +'<div id="w-cap">잠시만요, 재판 내용을 검토하며 고민 중입니다<span id="w-dots"></span>'+(!first&&pre?'<small>'+G.esc(pre)+'</small>':'')+'</div>'
+      +(first&&pre?'<div id="w-pre"></div>':'');
     const svg=sc.querySelector('#w-svg'),cv=sc.querySelector('#w-fig'),hdCtx=cv.getContext('2d');hdCtx.imageSmoothingEnabled=false;
     const E=(tag,at,p)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);(p||svg).appendChild(e);return e};
     const A=(p,x,y,w,h,f,o)=>E('rect',Object.assign({x:x,y:y,width:w,height:h,fill:f},o||{}),p);
@@ -2400,22 +2397,36 @@ G.scene.wait=(function(){
       steam.forEach((e,i)=>{const f=((t*0.7+i*0.33)%1);e.setAttribute('y',-20-f*12);e.setAttribute('opacity',(0.7*(1-f)).toFixed(2))})}
     const Wl=(D.cast.JUDGE.lines&&D.cast.JUDGE.lines.wait)||{},plan=PLAN[kind]||PLAN.p1,rndp=a=>a[Math.floor(Math.random()*a.length)];
     let idx=0,step=null,stepEnd=0,bubbleOff=0,prev=null;const bub=sc.querySelector('#w-bubble');
-    function say(s,ms){if(!s){bub.className='';return}bub.textContent=s;bub.className='on';if(window.spPlaceBubble)spPlaceBubble(bub);bubbleOff=t+(ms||2600)/1000}
+    function say(s,ms){if(!s){bub.className='';return}bub.textContent=s;bub.className='on';bubbleOff=t+(ms||2600)/1000}
     function nextStep(){if(prev==='flip')newPage();const e=plan[idx%plan.length];idx++;step=e[0];prev=e[0];tgt=P[e[0]];stepEnd=t+e[1]/1000;
       const lines=(e[0]==='ponder')?(Wl.ponder&&Wl.ponder[kind]):Wl[e[0]];if(lines&&lines.length&&Math.random()<0.8)say(rndp(lines),Math.min(e[1]-300,3200))}
-    /* 크기 맞춤 + 먼지 입자 */
-    const cw=sc.querySelector('#w-cw');
-    function fit(){const H=sc.clientHeight,Wd=sc.clientWidth;let w=Math.min(H*0.74*1.25,Wd*1.05);cw.style.width=w+'px';svg.style.width=w+'px';svg.style.height=(w/1.25)+'px';cw.style.height=(w/1.25)+'px'}
-    fit();const onR=()=>fit();window.addEventListener('resize',onR);
-    {const d=sc.querySelector('#w-dust');for(let i=0;i<18;i++){const e=document.createElement('i');e.style.left=(Math.random()*96)+'%';e.style.top=(30+Math.random()*60)+'%';e.style.setProperty('--d',(9+Math.random()*8)+'s');e.style.setProperty('--l',(-Math.random()*12)+'s');d.appendChild(e)}}
+    /* 카메라: 옛 웹판처럼 전경에서 재판관 쪽으로 천천히 다가간다 */
+    const cam=sc.querySelector('#w-cam'),cw=sc.querySelector('#w-cw'),JW=230,JH=JW*0.8,JX=640,JB=528;
+    cw.style.cssText='left:'+(JX-JW/2)+'px;top:'+(JB-JH)+'px;width:'+JW+'px;height:'+JH+'px';svg.style.width=JW+'px';svg.style.height=JH+'px';
+    let Wc=1,Hc=1,s0=1;function fit(){Wc=sc.clientWidth;Hc=sc.clientHeight;s0=Math.max(Wc/1280,Hc/720)}fit();const onR=()=>fit();window.addEventListener('resize',onR);
+    const ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3),lerp=(a,b,k)=>a+(b-a)*k;
+    function jz(){return Math.max(1.3,Math.min(2.4,(Wc/s0)/420))}
+    const SEATX={PROSECUTOR:294,P:294,LAWYER:986,L:986};
+    const srcX=SEATX[src];let T0={fx:640,fy:360,z:1},T1={fx:JX,fy:JB-JH*0.52,z:0},dur=18,delay=(first&&pre)?3.5:0;
+    if(!first&&srcX){T0={fx:srcX,fy:520,z:Math.max(1.3,jz()*0.8)};dur=1.7;delay=0}else if(!first){T0=null}
+    const preEl=sc.querySelector('#w-pre');let preDone=!preEl;
+    if(preEl){const full=pre,len=[...full].length;let n=0;const iv=setInterval(()=>{n++;preEl.textContent=[...full].slice(0,n).join('');if(n>=len){clearInterval(iv);setTimeout(()=>{preEl.classList.add('go');preDone=true},1100)}},58);const od=st&&st.stop;setTimeout(()=>{},0);sc._iv=iv}
+    function camRender(){const zE=jz();T1.z=zE;let c;
+      if(!T0){const k=Math.min(1,t/26);c={fx:JX,fy:T1.fy,z:zE*(1+0.14*ease(k))}}
+      else{const tt=Math.max(0,t-delay);if(first){const k=ease(tt/dur);c={fx:lerp(T0.fx,T1.fx,k),fy:lerp(T0.fy,T1.fy,k),z:lerp(T0.z,zE,k)*(1+0.12*ease((tt-dur)/26))}}
+        else{const k=ease(tt/dur);c={fx:lerp(T0.fx,T1.fx,k),fy:lerp(T0.fy,T1.fy,k),z:lerp(T0.z,zE,k)*(1+0.14*ease((tt-dur)/26))}}}
+      const sc2=s0*c.z;cam.style.transform='translate('+(Wc/2-c.fx*sc2).toFixed(2)+'px,'+(Hc/2-c.fy*sc2).toFixed(2)+'px) scale('+sc2.toFixed(4)+')';
+      /* 말풍선: 재판관 머리 옆(화면 좌표) */
+      const bx=Wc/2+(JX+56-c.fx)*sc2,by=Hc/2+(JB-JH*0.9-c.fy)*sc2,bw=bub.offsetWidth,bh=bub.offsetHeight;
+      bub.style.left=Math.max(8,Math.min(Wc-bw-8,bx))+'px';bub.style.top=Math.max(8,by-bh)+'px'}
     let last=0,raf=0,dead=false;
     const dotsEl=sc.querySelector('#w-dots');let dn=0;const dIv=setInterval(()=>{if(dotsEl)dotsEl.textContent='.'.repeat(dn++%4)},420);
-    function loop(ts){if(dead)return;const dt=Math.min(ts-last,64)/1000;if(last){t+=dt;if(!step||t>=stepEnd)nextStep();if(bubbleOff&&t>bubbleOff){say(null);bubbleOff=0}render(dt)}last=ts;raf=requestAnimationFrame(loop)}
+    function loop(ts){if(dead)return;const dt=Math.min(ts-last,64)/1000;if(last){t+=dt;if(!step||t>=stepEnd)nextStep();if(bubbleOff&&t>bubbleOff){say(null);bubbleOff=0}render(dt)}camRender();last=ts;raf=requestAnimationFrame(loop)}
     raf=requestAnimationFrame(loop);
-    st={sc:sc,stop(){dead=true;cancelAnimationFrame(raf);clearInterval(dIv);window.removeEventListener('resize',onR);sc.remove()}};
+    st={sc:sc,stop(){dead=true;cancelAnimationFrame(raf);clearInterval(dIv);clearInterval(sc._iv);window.removeEventListener('resize',onR);sc.remove()}};
     const t0=performance.now();let out;
     try{out=await work}finally{
-      const rest=3200-(performance.now()-t0);if(rest>0)await new Promise(r=>setTimeout(r,rest));
+      const rest=(first&&preEl?4600:3200)-(performance.now()-t0);if(rest>0)await new Promise(r=>setTimeout(r,rest));
       sc.classList.add('out');await new Promise(r=>setTimeout(r,450));if(st&&st.sc===sc){st.stop();st=null}}
     return out};
   W.stop=function(){if(st){st.stop();st=null}};
@@ -2471,7 +2482,7 @@ G.scene.trial=(function(){
   /* ---------- 대기 연출: 판사가 서류를 살피며 고민하는 동안 AI(또는 예비 대본) 응답을 기다린다 ---------- */
   const WAIT_PRE={p1:'재판관이 접수된 소장을 펼쳐 놓고\n쟁점을 하나씩 짚어 보고 있습니다.',p2:'재판관이 방금 들은 1차 변명을 곱씹으며\n다음 심문을 준비하고 있습니다.',verdict:'재판관이 모든 변론과 증거를 검토하며\n최종 판결을 깊이 고민하고 있습니다.'};
   async function waitScene(kind,work,src){const d=D();d.clearCombo();dl().hide();G.ui.hud(null);setCaption('');resetStagePoses();
-    let out;try{out=await G.scene.wait.run(kind,work,WAIT_PRE[kind])}finally{G.scene.wait.stop()}
+    let out;try{out=await G.scene.wait.run(kind,work,WAIT_PRE[kind],src)}finally{G.scene.wait.stop()}
     return out}
   function resetStagePoses(){const s=S();s.pose('LAWYER','smug',{snap:true});s.pose('PROSECUTOR','main',{snap:true});s.pose('JUDGE','main',{snap:true});['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>D().setExpr(r,'neutral'))}
 
