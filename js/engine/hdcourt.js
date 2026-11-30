@@ -119,7 +119,9 @@ G.engine.drawHDCourt=function(c){
 };
 /* ===== 앞 레이어: 재판관석 + 검사석·변호사석 ===== */
 G.engine.drawHDFront=function(d,B){
-  const T=B.theme;
+  G.engine.drawHDBench(d);
+  drawHDDesks(d,B)};
+G.engine.drawHDBench=function(d){
   /* 재판관석(높고 길다): 윗면 y=441 에서 허리가 가려진다 */
   const bx=410,bw=460,by=441,bh=112;
   d.fillStyle='rgba(0,0,0,.4)';d.beginPath();d.ellipse(bx+bw/2,by+bh+4,bw*.56,12,0,0,7);d.fill();
@@ -131,8 +133,10 @@ G.engine.drawHDFront=function(d,B){
   /* 판사 책상 위 소품: 법봉, 서류 */
   d.save();d.translate(bx+36,by-5);R(d,0,0,56,9,'#e8dcc0');R(d,2,-4,50,5,'#fff6dc');d.strokeStyle='rgba(0,0,0,.4)';d.lineWidth=1;d.strokeRect(0,0,56,9);d.restore();
   d.save();d.translate(bx+bw-110,by-5);d.fillStyle='#2a1608';d.fillRect(0,2,40,6);d.fillStyle='#5a3418';d.beginPath();d.ellipse(60,4,12,7,0,0,7);d.fill();d.fillStyle='#e0b04e';d.fillRect(40,3,4,3);d.restore();
+};
+function drawHDDesks(d,B){
   /* 검사석·변호사석: 앞에 놓인 낮은 책상 */
-  const dy=B.deskTopY,dh=B.deskH,N=G.data.names;
+  const T=B.theme;const dy=B.deskTopY,dh=B.deskH,N=G.data.names;
   for(const k of ['PROSECUTOR','LAWYER']){
     const x=B.seats[k].x-B.deskW/2,w=B.deskW;
     d.fillStyle=LG(d,0,dy-16,0,dy+4,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.4)']]);d.fillRect(x,dy-16,w,20);

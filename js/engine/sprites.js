@@ -484,14 +484,30 @@ const HD_POSES={
   windup:{desk:0,turn:5,lean:-5,tilt:2,ty:0,la:1,lx:HDX-40,ly:164,ra:1,rx:HDX+40,ry:86},
   slam:{desk:0,turn:10,lean:10,tilt:3,ty:8,la:1,lx:HDX-40,ly:164,ra:1,rx:HDX+36,ry:166,burst:1},
   ask:{desk:0,turn:0,lean:5,tilt:0,ty:4,la:1,lx:HDX-40,ly:164,ra:1,rx:HDX+40,ry:164},
-  panic:{desk:0,turn:4,lean:-3,tilt:3,ty:4,la:1,lx:HDX-40,ly:164,ra:1,rx:HDX+40,ry:164}},
+  panic:{desk:0,turn:4,lean:-3,tilt:3,ty:4,la:1,lx:HDX-40,ly:164,ra:1,rx:HDX+40,ry:164},
+  /* 다양한 동작: 팔짱 · 턱 짚기 · 삿대질 · 주먹 · 서류 탕 · 넥타이 매만짐 · 고개 돌림 */
+  cross:{desk:0,turn:3,lean:-2,tilt:-3,ty:3,la:1,lx:HDX+27,ly:142,ra:1,rx:HDX-27,ry:146},
+  chin:{desk:0,turn:2,lean:3,tilt:4,ty:3,la:1,lx:HDX-40,ly:158,ra:1,rx:HDX+10,ry:88},
+  point:{desk:0,turn:7,lean:2,tilt:-2,ty:3,la:1,lx:HDX-44,ly:112,pl:1,pa:-28,ra:1,rx:HDX+32,ry:150},
+  fist:{desk:0,turn:6,lean:7,tilt:2,ty:5,la:1,lx:HDX-30,ly:142,ra:1,rx:HDX+30,ry:142,jit:.5},
+  slap:{desk:0,turn:4,lean:9,tilt:2,ty:7,la:1,lx:HDX-14,ly:156,ra:1,rx:HDX+14,ry:156,burst:1},
+  adjust:{desk:0,turn:2,lean:1,tilt:3,ty:3,la:1,lx:HDX-40,ly:158,ra:1,rx:HDX+6,ry:112},
+  away:{desk:0,turn:-8,lean:-1,tilt:6,ty:3,la:1,lx:HDX+27,ly:142,ra:1,rx:HDX-27,ry:146}},
  LAWYER:{
   smug:{turn:-6,lean:1,tilt:3,la:1,lx:HDX+25,ly:142,ra:1,rx:HDX-24,ry:146},
   cross:{turn:-9,lean:-3,tilt:-5,la:1,lx:HDX+26,ly:138,ra:1,rx:HDX-25,ry:144},
   panic:{turn:-4,lean:4,tilt:5,ty:2,la:1,lx:HDX-30,ly:176,ra:1,rx:HDX+17,ry:44},
   plead:{turn:-5,lean:-2,tilt:-3,ty:0,la:1,lx:HDX+32,ly:118,ra:1,rx:HDX-30,ry:122},
   despair:{turn:-3,lean:7,tilt:15,ty:7,la:1,lx:HDX-30,ly:178,ra:1,rx:HDX+30,ry:178},
-  stand:{turn:-6,lean:0,tilt:2,ty:1,la:1,lx:HDX-30,ly:176,ra:1,rx:HDX+30,ry:176}}};
+  stand:{turn:-6,lean:0,tilt:2,ty:1,la:1,lx:HDX-30,ly:176,ra:1,rx:HDX+30,ry:176},
+  /* 거만·능글 계열: 팔짱 끼고 상체를 뒤로 젖힘 · 턱 괴기 · 머리 쓸어넘김 · 어깨 으쓱 · 검지 흔들기 · 손 휘휘 */
+  lean:{turn:-8,lean:-8,tilt:-8,ty:-2,la:1,lx:HDX+28,ly:140,ra:1,rx:HDX-28,ry:144},
+  lean2:{turn:-10,lean:-10,tilt:-5,ty:-3,la:1,lx:HDX+30,ly:138,ra:1,rx:HDX-30,ry:142},
+  chin:{turn:-6,lean:2,tilt:9,ty:2,la:1,lx:HDX+20,ly:150,ra:1,rx:HDX-16,ry:88},
+  flip:{turn:-7,lean:-2,tilt:-7,ty:0,la:1,lx:HDX-36,ly:66,ra:1,rx:HDX-26,ry:146},
+  shrug:{turn:-5,lean:-1,tilt:7,ty:-1,la:1,lx:HDX-52,ly:120,ra:1,rx:HDX+52,ry:120},
+  point:{turn:-6,lean:-3,tilt:-4,ty:0,la:1,lx:HDX-44,ly:112,pl:1,pa:-70,ra:1,rx:HDX-28,ry:146},
+  wave:{turn:-6,lean:-4,tilt:-6,ty:0,la:1,lx:HDX+28,ly:142,ra:1,rx:HDX-46,ry:98,jit:.35}}};
 HD_POSES.LAWYER.main=HD_POSES.LAWYER.smug;
 const HD_BASE_POSE={tilt:0,lean:0,ty:0,turn:0,desk:0,docs:0,gv:0,gon:0,pl:0,pa:0,doze:0,jit:0};
 function hdBust(el,key){const F=hdBuildFigure(key),cvs=document.createElement('canvas');cvs.width=348;cvs.height=400;cvs.className='hdc';el.appendChild(cvs);const ctx=cvs.getContext('2d');

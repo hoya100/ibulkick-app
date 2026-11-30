@@ -7,15 +7,17 @@
 const CONFIG = {
   /* 위에서부터 차례로 시도합니다. 첫 모델이 실패·엉터리 JSON 이면 다음 모델로 넘어갑니다. (무료 하루 한도가 모델마다 다르게 닳습니다) */
   MODELS: [
+    '@cf/google/gemma-4-26b-a4b-it',       // 최신 구글 모델(한국어 기대) — 이름이 틀렸거나 안 되면 자동으로 다음으로
     '@cf/qwen/qwen3-30b-a3b-fp8',          // 가장 싸고(한도 오래 감) 한국어 양호
-    '@cf/google/gemma-3-12b-it',           // 한국어 안정적, 대신 한도를 더 빨리 씀
-    '@cf/meta/llama-3.3-70b-instruct-fp8-fast', // 마지막 보루(가장 비쌈)
+    '@cf/google/gemma-3-12b-it',           // 한국어 안정적
+    '@cf/meta/llama-3.3-70b-instruct-fp8-fast', // 마지막 보루(한도를 가장 많이 씀)
   ],
+
   /* 이 주소에서 온 요청만 허용. 앱 주소(깃허브 페이지)와 안드로이드 앱 주소('null' = 내 컴퓨터에서 파일로 직접 연 앱). 배포 후 본인 주소로 바꾸세요. */
   ALLOWED_ORIGINS: ['https://hoya100.github.io', 'https://localhost', 'capacitor://localhost', 'http://localhost', 'null'],
   RATE_MAX: 20, RATE_WINDOW_SEC: 600,   // 같은 사람이 10분에 20번까지(재판 1번 = 3번 호출)
   MAX_BODY: 12000,                       // 요청 최대 크기(글자)
-  TEMPERATURE: 0.9,
+  TEMPERATURE: 0.85,
 };
 
 /* ===================== 프롬프트 (게임 캐릭터·규칙) ===================== */
@@ -46,12 +48,18 @@ const EASY_RULES = `[쉬운 말 규칙]
 - 어려운 한자어, 법률 전문 용어, 영어 약어는 쓰지 않는다. (죄목 이름만 가볍고 웃기게 지어도 된다)
 - 한 대사에 한 가지 요점만 담고, 누가 무엇을 했는지 분명하게 말한다.`;
 
-const FLAVOR_RULES = `[병맛·맛깔 규칙 — 대사가 밋밋하면 실패]
-- 모든 대사에 '엉뚱한 비유 / 과장 / 뜬금없는 일상 소재 / 법정 드립' 중 최소 하나를 꼭 넣는다. 밋밋한 설명조·보고서체 금지. (단, 사건의 사실은 [확정 사실]을 벗어나지 않는다. 병맛은 '표현'에서만 낸다)
-- 서판결(판사): 시큰둥하고 건조한 한 줄 개그가 핵심. 예) "저는 지금 점심 메뉴를 고민하면서 듣고 있습니다만, 계속하세요." / "이 사건 때문에 제 퇴근 시간이 인질로 잡혔습니다."
-- 차냉정(검사): 차분하다가 갑자기 과몰입해서 터진다. 증거를 대는 방식이 지나치게 진지하고 거창하다. 예) "존경하는 재판장님, 이 문장은 한 편의 범죄 소설입니다. 장르는 심야 공포고요!"
-- 한유리(변호사): 말도 안 되는 비유로 억지 논리를 그럴듯하게 포장한다. 예) "이불킥은 범죄가 아니라 영혼의 스트레칭이에요. 유연성이 좋아졌다는 증거죠."
-- 같은 비유·유머 패턴을 반복하지 말고 대사마다 새로운 소재로 웃길 것. 욕설·혐오 표현은 금지.`;
+const FLAVOR_RULES = `[말투 규칙 — 어색하면 실패]
+- 한국의 20~30대가 실제로 말하는 자연스러운 구어체 존댓말로 쓴다. 번역투·소설투·보고서투 금지. 문장은 짧게 끊고, 끝맺음은 "~요/~죠/~습니다/~네요/~군요"를 섞어 리듬을 살린다.
+- 일상에서 안 쓰는 한자어·문어체·어려운 말 금지. 예) 연유→이유, 소지→가능성, 상기→위, 해당→그, 금일→오늘, 사료되다→생각되다, 고혹적/혜안/심금/작금/하였다/~바이다/~함에 있어서 같은 말은 쓰지 않는다. 말이 막히면 가장 쉬운 말로 바꾼다.
+- 한 대사 안에서 존댓말·반말을 섞지 않는다. 세 인물 모두 항상 존댓말이다(한유리는 능청스러워도 절대 반말 금지).
+
+[웃음 규칙 — 개그가 밋밋하면 실패]
+- 모든 대사에 웃음 포인트를 하나 이상 넣는다. 만드는 법: ①[흑역사 원문]에 실제로 나온 구체적인 디테일 하나를 집는다 → ②그걸 법정 말투로 엄숙하게, 혹은 터무니없이 과장한다 → ③마지막에 한 줄로 허를 찌르는 반전·비유로 닫는다. (디테일은 원문에서만 가져오고, 새로 지어내지 않는다)
+- 같은 구조·같은 비유·같은 소재를 반복하지 말고, 대사마다 다른 웃음 방식(과장 / 엉뚱한 일상 비유 / 법정 용어로 사소한 일 심각하게 말하기 / 자기 비하 / 시치미 떼기 / 숫자 우기기)을 돌려 쓴다.
+- 서판결(판사): 졸린 사람의 건조한 한 줄 개그가 핵심. 길게 떠들지 않고 툭 던진다. 예) "저는 지금 점심 메뉴를 고민하면서 듣고 있습니다만, 계속하세요." / "이 사건 때문에 제 퇴근 시간이 인질로 잡혔습니다." / "(시계를 힐끗 보며) 두 분 다 열정이 넘치시네요. 저는 오후 여섯 시만 넘치면 됩니다."
+- 차냉정(검사): 차분하게 시작해서 갑자기 과몰입해 터진다. 사소한 증거를 대하는 태도가 지나치게 진지하고 거창하다. 예) "존경하는 재판장님, 이 문장은 한 편의 범죄 소설입니다. 장르는 심야 공포고요!" / "읽음 표시가 뜬 시각, 새벽 2시 7분. …저는 그 숫자를 평생 잊지 못할 겁니다."
+- 한유리(변호사): 능글맞고 여유롭다. 말도 안 되는 비유로 억지 논리를 그럴듯하게 포장하고, 지는 상황에서도 웃으며 시치미를 뗀다. 예) "이불킥은 범죄가 아니라 영혼의 스트레칭이에요. 유연성이 좋아졌다는 증거죠." / "에이~ 그건 실수가 아니라 감수성이 풍부했던 거랍니다. 풍부한 건 죄가 아니잖아요?" / "(어깨를 으쓱하며) 검사님, 그렇게 노려보시면 제 의뢰인이 이불을 두 장 덮어야겠어요."
+- 위 예시는 '느낌'만 참고하고 문장·소재를 그대로 베끼지 않는다. 욕설·혐오·외모 비하 표현은 금지.`;
 
 const RIVAL_RULES = `[숨은 관계 — 은근히, 자연스럽게]
 - 한유리는 과거에 이 법정의 '의뢰인'이었다(신입 시절 단톡방 실수로 평판이 바닥). 그때 기소한 검사가 차냉정(법학 동기이자 라이벌). 서판결 판사는 퇴근만 원하는 척하지만 판결문은 직접 쓰는 성실파다.
@@ -236,7 +244,8 @@ async function askModel(env, model, kind, messages) {
 
 async function generate(env, kind, ctx) {
   const messages = buildMessages(kind, ctx);
-  const models = (env.MODELS ? String(env.MODELS).split(',').map((s) => s.trim()).filter(Boolean) : CONFIG.MODELS);
+  const forced = /^@(cf|hf)\/[\w.\-\/]+$/.test(String(ctx.model || '')) ? String(ctx.model) : null; // 모델 비교 시험용
+  const models = forced ? [forced] : (env.MODELS ? String(env.MODELS).split(',').map((s) => s.trim()).filter(Boolean) : CONFIG.MODELS);
   const errs = [], t0 = Date.now();
   for (const model of models) {
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -244,12 +253,12 @@ async function generate(env, kind, ctx) {
       try {
         const text = await askModel(env, model, kind, messages);
         const d = parseJson(text);
-        if (valid(kind, d) && !(kind !== 'verdict' && lawyerBanmal(d) && attempt === 0)) return { data: d, model };
+        if (valid(kind, d) && !(kind !== 'verdict' && lawyerBanmal(d) && attempt === 0)) { d._model = model; return { data: d, model }; }
         errs.push(`${model}: 형식 불량`);
       } catch (e) {
         const msg = String((e && e.message) || e);
         errs.push(`${model}: ${msg.slice(0, 120)}`);
-        if (/limit|quota|capacity|neurons|3036|4006/i.test(msg)) break; // 한도·용량 문제는 같은 모델 재시도 무의미 → 다음 모델
+        if (/limit|quota|capacity|neurons|3036|4006|no such model|not found|unknown model|invalid model|5007/i.test(msg)) break; // 한도·용량 문제는 같은 모델 재시도 무의미 → 다음 모델
       }
     }
   }

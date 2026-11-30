@@ -9,7 +9,7 @@ G.scene.wait=(function(){
     verdict:[['ponder',5200],['compare',4600],['write',4600],['rub',2200],['ponder',5400],['yawn',2400],['read',4200],['flip',900]]};
   /* 서가·벽·조명(옛 웹판 CSS) */
   const CSS='#wait{position:absolute;inset:0;z-index:45;overflow:hidden;background:#150a06;animation:wfade .9s}#wait.out{opacity:0;transition:opacity .5s}@keyframes wfade{from{opacity:0}to{opacity:1}}'
-   +'#w-cam{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;will-change:transform}#w-cam>img{position:absolute;left:0;top:0;width:1280px;height:720px;display:block}'
+   +'#w-cam{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;will-change:transform}#w-cam>img{position:absolute;left:0;top:0;width:1280px;height:720px;display:block}#w-cw2{position:absolute;pointer-events:none;animation:wsway 10s ease-in-out infinite;transform-origin:50% 100%}#w-cw2 svg{display:block}'
    +'#w-cw{position:absolute;transform-origin:50% 100%;animation:wsway 10s ease-in-out infinite}@keyframes wsway{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}'
    +'#w-cw canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}#w-cw svg{display:block;position:relative}'
    +'#w-bubble{position:absolute;left:0;top:0;background:#fff;color:#0d0f26;font:700 clamp(13px,2.4vh,17px)/1.45 var(--f-family);padding:8px 14px;opacity:0;transition:opacity .4s;width:max-content;max-width:min(300px,64vw);white-space:normal;word-break:keep-all;overflow-wrap:break-word;border-radius:10px;box-shadow:0 0 0 3px #0d0f26;z-index:4;pointer-events:none}#w-bubble.on{opacity:1}'
@@ -17,7 +17,8 @@ G.scene.wait=(function(){
    +'#w-cap{position:absolute;left:0;right:0;bottom:calc(var(--safe-b,0px) + 7%);text-align:center;padding:0 6%;color:#fff;opacity:.72;font:700 clamp(15px,3vh,22px)/1.6 var(--f-family);text-shadow:0 1px 6px #000,0 0 14px #000;word-break:keep-all;white-space:pre-line;z-index:5;pointer-events:none}#w-cap small{display:block;margin-top:4px;font-size:.78em;font-weight:500;opacity:.85}'
    +'#w-dots{display:inline-block;width:1.6em;text-align:left}'
    +'#w-pre{position:absolute;inset:0;background:#000;z-index:8;display:flex;align-items:center;justify-content:center;padding:0 8%;text-align:center;color:#f1e8d0;font:700 clamp(16px,3.2vh,24px)/1.8 var(--f-family);white-space:pre-line;word-break:keep-all;transition:opacity 1s}#w-pre.go{opacity:0;pointer-events:none}';
-  let st=null,courtURL=null;
+  let st=null,courtURL=null,benchURL=null;
+  function benchImg(){if(benchURL)return benchURL;const c=document.createElement('canvas');c.width=2560;c.height=1440;const x=c.getContext('2d');x.scale(2,2);G.engine.drawHDBench(x);benchURL=c.toDataURL('image/png');return benchURL}
   function courtImg(){if(courtURL)return courtURL;const c=document.createElement('canvas');c.width=2560;c.height=1440;const x=c.getContext('2d');x.scale(2,2);G.engine.drawHDCourt(x);courtURL=c.toDataURL('image/jpeg',.9);return courtURL}
   function ensureCss(){if(document.getElementById('w-css'))return;const s=document.createElement('style');s.id='w-css';s.textContent=CSS;document.head.appendChild(s)}
   /* 의자 등받이(가죽 + 금 단추 + 접힌 무늬) — 픽셀로 칠한 배경 */
@@ -32,15 +33,15 @@ G.scene.wait=(function(){
     ensureCss();W.stop();
     const root=document.getElementById('stage'),sc=G.el('div','','',root);sc.id='wait';
     const first=kind==='p1';
-    sc.innerHTML='<div id="w-cam"><img src="'+courtImg()+'" alt=""><div id="w-cw"><canvas id="w-fig" width="200" height="160"></canvas><svg id="w-svg" viewBox="0 0 200 160" shape-rendering="crispEdges"></svg></div></div><div id="w-bubble"></div><div id="w-vig"></div>'
+    sc.innerHTML='<div id="w-cam"><img src="'+courtImg()+'" alt=""><div id="w-cw"><canvas id="w-fig" width="200" height="160"></canvas></div><img class="w-bench" src="'+benchImg()+'" alt=""><div id="w-cw2"><svg id="w-svg" viewBox="0 0 200 160" shape-rendering="crispEdges"></svg></div></div><div id="w-bubble"></div><div id="w-vig"></div>'
       +'<div id="w-cap">잠시만요, 재판 내용을 검토하며 고민 중입니다<span id="w-dots"></span>'+(!first&&pre?'<small>'+G.esc(pre)+'</small>':'')+'</div>'
       +(first&&pre?'<div id="w-pre"></div>':'');
     const svg=sc.querySelector('#w-svg'),cv=sc.querySelector('#w-fig'),hdCtx=cv.getContext('2d');hdCtx.imageSmoothingEnabled=false;
     const E=(tag,at,p)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);(p||svg).appendChild(e);return e};
     const A=(p,x,y,w,h,f,o)=>E('rect',Object.assign({x:x,y:y,width:w,height:h,fill:f},o||{}),p);
     const R=(p,dx,y,w,h,f,o)=>A(p,CX+dx,y,w,h,f,o);
-    const hdF=hdBuildFigure('JUDGE'),st0=hdF.style,chairC=chairLayer();
-    const gPL=E('g'),gPR=E('g'),gDesk=E('g'),gTool=E('g');
+    const hdF=hdBuildFigure('JUDGE'),st0=hdF.style;
+    const gPL=E('g'),gPR=E('g'),gTool=E('g');
     const SL=[CX-st0.shoulder_dx,st0.shoulder_y],SR=[CX+st0.shoulder_dx,st0.shoulder_y],L1=26,L2=27.5;
     function paper(gr){A(gr,-15,-42,30,42,'#efe6cc',OUT);A(gr,6,-40,7,40,'#d9cca8',{opacity:.55});const ls=[];for(let i=0;i<5;i++)ls.push(A(gr,-11,-35+i*7.4,20,3,'#7d86a8'));E('polygon',{points:'15,-42 15,-34 7,-42',fill:'#c9bd98'},gr);return ls}
     const linesL=paper(gPL),linesR=paper(gPR);
@@ -48,12 +49,6 @@ G.scene.wait=(function(){
     const lens=E('g',{},gTool);E('circle',{cx:0,cy:-16,r:11,fill:'#bfe9ff','fill-opacity':.4,stroke:GOLD,'stroke-width':3},lens);A(lens,-2,-5,4,14,GOLD,THIN);A(lens,-6,-22,4,3,'#fff',{opacity:.8});
     const pen=E('g',{},gTool);A(pen,-1.5,-16,3,18,'#222');A(pen,-1.5,-18,3,3,GOLD);E('polygon',{points:'-1.5,2 1.5,2 0,6',fill:'#222'},pen);
     /* 책상: 서류 더미 · 법봉 · 찻잔 · 명패 */
-    A(gDesk,0,134,200,26,'#5a3a22');A(gDesk,0,130,200,6,'#8a5a34');A(gDesk,0,134,200,2,GOLD);A(gDesk,0,154,200,6,'#3f2916');
-    R(gDesk,-26,143,52,10,GOLD,OUT);E('text',{x:CX,y:151,'font-size':6.2,'text-anchor':'middle',fill:INK,'font-weight':'bold'},gDesk).textContent=D.cast.JUDGE.display;
-    R(gDesk,-88,125,36,5,'#efe6cc',OUT);R(gDesk,-86,120,34,5,'#e2d8bb',OUT);R(gDesk,-84,115,32,5,'#efe6cc',OUT);
-    R(gDesk,-52,123,18,7,'#c58a4a',OUT);R(gDesk,-60,126,10,3,'#8a5a34',OUT);
-    const mugG=E('g',{transform:'translate('+(CX+70)+' 130)'},gDesk);A(mugG,-7,-14,14,14,'#efe6cc',OUT);A(mugG,7,-11,4,8,'#efe6cc',OUT);A(mugG,-5,-12,10,3,'#8a5a2a');
-    const steam=[0,1,2].map(i=>A(mugG,-4+i*4,-20,2,4,'#fff',{opacity:.7}));
     /* 역기구학: 어깨→팔꿈치→손 */
     function ik(S,T){const dx=T[0]-S[0],dy=T[1]-S[1],d=Math.hypot(dx,dy),maxd=L1+L2-0.6,mind=Math.abs(L1-L2)+2,reach=Math.max(mind,Math.min(maxd,d));
       const base=Math.atan2(dy,dx),cb=(L1*L1+reach*reach-L2*L2)/(2*L1*reach),b=Math.acos(Math.max(-1,Math.min(1,cb)));
@@ -84,21 +79,21 @@ G.scene.wait=(function(){
       if(p.sweep)rx=CX+34-((t*1.5)%1)*40;
       cur.gx=ap(cur.gx,gxT,10,dt);cur.gy=ap(cur.gy,gyT,10,dt);
       const a=ik(SL,[lx,ly]),b=ik(SR,[rx,ry]),bob=Math.sin(t*1.6)*0.6,lidv=Math.max(cur.lid,((t%3.9)<0.12)?1:0);
-      hdF.setBrow(cur.brow);hdF.setGaze(cur.gx,cur.gy);hdF.setLid(lidv);hdF.showMouth(p.mouth);hdCtx.clearRect(0,0,200,160);hdCtx.drawImage(chairC,0,0);
+      hdF.setBrow(cur.brow);hdF.setGaze(cur.gx,cur.gy);hdF.setLid(lidv);hdF.showMouth(p.mouth);hdCtx.clearRect(0,0,200,160);
       hdF.render(hdCtx,{tilt:cur.tilt+tiltAdd,lean:Math.round(bob+cur.lean),ty:(Math.sin(t*1.6)>0.4?1:0),cw:200,ch:160,arms:{L:{S:SL,E:[a.ex,a.ey],H:[a.hx,a.hy]},R:{S:SR,E:[b.ex,b.ey],H:[b.hx,b.hy]}}});
       gPL.setAttribute('display',p.pl?'inline':'none');gPR.setAttribute('display',p.pr?'inline':'none');
       gPL.setAttribute('transform','translate('+a.hx.toFixed(2)+' '+a.hy.toFixed(2)+') rotate(-8)');gPR.setAttribute('transform','translate('+b.hx.toFixed(2)+' '+b.hy.toFixed(2)+') rotate(8)');
       gTool.setAttribute('display',p.tool?'inline':'none');gTool.setAttribute('transform','translate('+b.hx.toFixed(2)+' '+(b.hy+2).toFixed(2)+')');
       lens.setAttribute('display',p.tool==='lens'?'inline':'none');pen.setAttribute('display',p.tool==='pen'?'inline':'none');
-      steam.forEach((e,i)=>{const f=((t*0.7+i*0.33)%1);e.setAttribute('y',-20-f*12);e.setAttribute('opacity',(0.7*(1-f)).toFixed(2))})}
+    }
     const Wl=(D.cast.JUDGE.lines&&D.cast.JUDGE.lines.wait)||{},plan=PLAN[kind]||PLAN.p1,rndp=a=>a[Math.floor(Math.random()*a.length)];
     let idx=0,step=null,stepEnd=0,bubbleOff=0,prev=null;const bub=sc.querySelector('#w-bubble');
     function say(s,ms){if(!s){bub.className='';return}bub.textContent=s;bub.className='on';bubbleOff=t+(ms||2600)/1000}
     function nextStep(){if(prev==='flip')newPage();const e=plan[idx%plan.length];idx++;step=e[0];prev=e[0];tgt=P[e[0]];stepEnd=t+e[1]/1000;
       const lines=(e[0]==='ponder')?(Wl.ponder&&Wl.ponder[kind]):Wl[e[0]];if(lines&&lines.length&&Math.random()<0.8)say(rndp(lines),Math.min(e[1]-300,3200))}
     /* 카메라: 옛 웹판처럼 전경에서 재판관 쪽으로 천천히 다가간다 */
-    const cam=sc.querySelector('#w-cam'),cw=sc.querySelector('#w-cw'),JW=230,JH=JW*0.8,JX=640,JB=528;
-    cw.style.cssText='left:'+(JX-JW/2)+'px;top:'+(JB-JH)+'px;width:'+JW+'px;height:'+JH+'px';svg.style.width=JW+'px';svg.style.height=JH+'px';
+    const cam=sc.querySelector('#w-cam'),cw=sc.querySelector('#w-cw'),JW=210,JH=JW*0.8,JX=640,JB=441+30*(JW/200);
+    const cw2=sc.querySelector('#w-cw2'),box='left:'+(JX-JW/2)+'px;top:'+(JB-JH)+'px;width:'+JW+'px;height:'+JH+'px';cw.style.cssText=box;cw2.style.cssText=box;svg.style.width=JW+'px';svg.style.height=JH+'px';
     let Wc=1,Hc=1,s0=1;function fit(){Wc=sc.clientWidth;Hc=sc.clientHeight;s0=Math.max(Wc/1280,Hc/720)}fit();const onR=()=>fit();window.addEventListener('resize',onR);
     const ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3),lerp=(a,b,k)=>a+(b-a)*k;
     function jz(){return Math.max(1.3,Math.min(2.4,(Wc/s0)/420))}
