@@ -424,3 +424,25 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 .story .rdim{display:none}
 @media(min-aspect-ratio:1/1){.rb{right:auto;width:54%;left:2.5%;top:5%;bottom:max(25%,150px);background:linear-gradient(#fbf4dee8,#efe2bbe8)}}
 @media(max-aspect-ratio:1/1){.rb{top:3%;bottom:50%}}
+
+/* ===== 글꼴·대사창·효과음 글자 개선 ===== */
+:root{--f-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;--f-serif:"AppleMyungjo","Noto Serif KR","Noto Serif CJK KR","Batang","Nanum Myeongjo",serif}
+.dlg .rest{visibility:hidden}
+.dlg:before{background:linear-gradient(#f6dc8e,#9a6b22)}
+.dlg:after{background:linear-gradient(rgba(54,24,18,.97),rgba(28,10,10,.98))}
+.dlg .tag{background:linear-gradient(#f2d36e,#b98a28);color:#2a1206;font:900 15px var(--f-serif);letter-spacing:1.5px;text-shadow:0 1px 0 #fff6c8aa}
+.dlg.narr .tag{background:linear-gradient(#7a5a3c,#46301e);color:#f6dfae;text-shadow:none}
+.dlg .txt{font:600 clamp(15px,3.9vw,20px)/1.75 var(--f-family);color:#fff4e2;letter-spacing:.012em;text-shadow:0 1px 0 #000a;word-break:keep-all;overflow-wrap:anywhere}
+.story .sfx{position:absolute;left:50%;top:36%;transform:translateX(-50%);font:900 clamp(30px,9vw,56px) var(--f-serif);font-style:italic;letter-spacing:2px;white-space:nowrap;background:linear-gradient(#fffbe0,#ffcf4a 55%,#e8902a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(3px 3px 0 #2a0f08) drop-shadow(-1px -1px 0 #2a0f08) drop-shadow(1px -1px 0 #2a0f08);opacity:0;pointer-events:none}
+.story .sfx.on{animation:pop .9s forwards}
+.dustw{position:absolute;left:0;right:0;bottom:16%;height:20%;pointer-events:none}
+.dustw i{position:absolute;bottom:0;width:7vmin;height:7vmin;border-radius:50%;background:radial-gradient(#fff8e8cc,#e8d8b800 70%);animation:dust .9s ease-out forwards;opacity:0}
+@keyframes dust{0%{transform:translate(0,0) scale(.3);opacity:0}25%{opacity:.8}100%{transform:translate(var(--dx,12px),-60px) scale(1.7);opacity:0}}
+.dustw i:nth-child(odd){--dx:-18px}
+/* 설명판 글씨 */
+.rb,.rb *{word-break:keep-all}
+.rb-t{font-family:var(--f-serif);letter-spacing:1.5px}
+.rc h4{font-family:var(--f-serif);letter-spacing:.5px}
+.rc p{text-wrap:balance}
+.gz-c{text-wrap:balance;line-height:1.5}
+@media(max-aspect-ratio:1/1){.rb{top:calc(var(--safe-t,0px) + 54px)}}
