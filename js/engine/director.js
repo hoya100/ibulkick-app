@@ -55,7 +55,7 @@ G.engine.Director=(function(){
   function beat(role,b){const F=S.figs[role];if(!F)return;
     if(b.pose)F.pose(b.pose,{rate:b.rate,snap:false});
     if(b.expr)D.setExpr(role,b.expr);
-    if(b.look)D.look(b.look);
+    if(b.look&&!D.noLook)D.look(b.look);
     if(b.flinch)D.flinch(b.flinch);if(b.thud)A.thud();if(b.sfx)A.sfx(b.sfx);if(b.jit!=null)F.setJit(b.jit);if(b.icon)D.emote(role,b.icon);
     if(b.rapid){let a=false;if(RAP)clearInterval(RAP);RAP=setInterval(()=>{if(!G.engine.dialog.isTyping()){clearInterval(RAP);RAP=null;return}a=!a;F.pose(a?{rx:HDXj()+40,ry:136}:{rx:HDXj()+36,ry:166},{rate:46});D.flinch(.05);A.sfx('cut')},260)}}
   D.runCombo=function(role,name){clearCH();(CD()[name]||[]).forEach(b=>{if(!b.d)beat(role,b);else CH.push(setTimeout(()=>beat(role,b),b.d))})};
