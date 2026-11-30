@@ -6,21 +6,20 @@ G.scene.lobby=(function(){
   function stageIdle(shot){const s=S();s.stageEl.classList.remove('rv','slowmo');['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>{s.slots[r].style.opacity=1;G.engine.Director.setExpr(r,'neutral')});
     s.pose('LAWYER','smug',{snap:true});s.pose('PROSECUTOR','main',{snap:true});s.pose('JUDGE','main',{snap:true});s.shot(shot||'WIDE',{dur:'slow'})}
   function pips(){let h='';for(let k=0;k<C.FEE_MAX;k++)h+='<i class="pip'+(k<ST.data.fee?' on':'')+'"></i>';return '<span class="pips">'+h+'</span>'}
-  L.show=function(){G.engine.Director.abort();G.engine.dialog.hide();G.ui.hud(null);G.$('cine').innerHTML='';G.$('cover').style.opacity=0;ST.regen();
-    const scr=G.ui.screen('','lobby');clearInterval(iv);
+  L.show=function(){G.engine.Director.abort();G.engine.dialog.hide();G.ui.hud(null);G.$('cover').style.opacity=0;ST.regen();
+    const scr=G.ui.screen('','lobby');clearInterval(iv);G.scene.office.mount();
     const top=G.el('div','lobby-top','',scr),bot=G.el('div','lobby-bottom','',scr);
     const chips=G.el('div','','',top);chips.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1';
     function drawTop(){ST.regen();const p=ST.data.profile,r=C.rankInfo(p.rep),eta=ST.feeEta();
-      chips.innerHTML='<span class="chip">👤 <b>'+G.esc(ST.data.user_name)+'</b></span><span class="chip">'+r.icon+' '+G.esc(r.name)+' · 평판 '+p.rep+(p.streak>=2?' · 🔥'+p.streak:'')+'</span><span class="chip">⚖️ '+pips()+' '+ST.data.fee+'/'+C.FEE_MAX+(eta!=null?' <span style="color:var(--c-text-dim)">+1 '+fmtT(eta)+'</span>':'')+'</span>';
+      chips.innerHTML='<span class="chip">'+r.icon+' <b>'+G.esc(ST.data.user_name)+'</b> · '+G.esc(r.name)+'</span><span class="chip">평판 <b>'+p.rep+'</b>'+(p.streak>=2?' 🔥'+p.streak:'')+'</span><span class="chip">⚖️ '+pips()+(eta!=null?' <span style="color:var(--c-text-dim)">'+fmtT(eta)+'</span>':'')+'</span>';
       const b=bot.querySelector('.start-btn');if(b)b.disabled=ST.data.fee<=0}
-    const tip=G.el('div','tipline',G.pick(C.TIPS),bot);
     const start=G.el('button','btn main big start-btn','⚖️ 재판 개시',bot);start.onclick=()=>{if(ST.data.fee<=0){G.ui.toast('💸 선임비가 바닥났어요! 🛒 상점에서 충전할 수 있어요.');A.sfx('no');return}A.sfx('ok');L.input()};
     const tabs=G.el('div','tabs','',bot);
-    [['👤 프로필',L.profile],['🛒 상점',L.shop],['📖 스토리',()=>G.app.story()],['⚙️ 설정',L.settings]].forEach(([t,f])=>{const b=G.el('button','btn ghost',t,tabs);b.onclick=()=>{A.sfx('tap');f()}});
-    const tb=G.el('button','btn sm ghost','◀ 타이틀',bot);tb.style.alignSelf='flex-end';tb.onclick=()=>G.app.title();
-    drawTop();iv=setInterval(drawTop,1000);stageIdle('WIDE');
-    requestAnimationFrame(()=>{G.ui.hudH=top.offsetHeight+16;G.ui.dockH=bot.offsetHeight;S().refit()})};
-  L.hide=()=>{clearInterval(iv);iv=null;G.ui.clearScreen()};
+    [['👤','프로필',L.profile],['🛒','상점',L.shop],['📖','스토리',()=>G.app.story()],['⚙️','설정',L.settings]].forEach(([ic,t,f])=>{const b=G.el('button','tab','<span class="ic">'+ic+'</span><span>'+t+'</span>',tabs);b.onclick=()=>{A.sfx('tap');f()}});
+    drawTop();iv=setInterval(drawTop,1000);
+    setTimeout(()=>G.scene.office.say(G.pick(C.TIPS),3600),3200);
+    requestAnimationFrame(()=>{G.scene.office.fit(top.offsetHeight+16+44,bot.offsetHeight)})};
+  L.hide=()=>{clearInterval(iv);iv=null;G.scene.office.stop();G.$('cine').innerHTML='';G.ui.clearScreen()};
 
   /* ---- 소장 접수(변명 입력 전 사건 접수) ---- */
   L.input=function(){clearInterval(iv);const scr=G.ui.screen('','input');scr.style.background='rgba(8,6,14,.82)';scr.style.overflow='auto';scr.style.display='flex';scr.style.pointerEvents='auto';
@@ -63,8 +62,9 @@ G.scene.lobby=(function(){
     const m=G.ui.modal('<h2>⚙️ 설정</h2><div class="row"><span>닉네임</span><input class="field" id="st_nick" maxlength="12" value="'+G.esc(ST.data.user_name)+'" style="max-width:190px;padding:6px 10px"></div>'
      +'<div class="row"><span>🔊 효과음</span>'+seg('sound',[[true,'켜짐'],[false,'꺼짐']])+'</div><div class="row"><span>⌨️ 대사 속도</span>'+seg('speed',[['느리게','느리게'],['보통','보통'],['빠르게','빠르게']])+'</div>'
      +'<div class="row"><span>📳 화면 흔들림</span>'+seg('shake',[[true,'켜짐'],[false,'줄임']])+'</div><div class="sub">효과음·속도는 바로 적용돼요. 흔들림을 줄이면 멀미가 덜해요.</div><hr>'
-     +'<div class="row"><span>🧹 기록 초기화</span><button class="btn sm danger" id="st_reset">초기화</button></div><div class="acts"><button class="btn main" id="st_close">저장하고 닫기</button></div>');
+     +'<div class="row"><span>🏠 타이틀 화면</span><button class="btn sm" id="st_title">이동</button></div><div class="row"><span>🧹 기록 초기화</span><button class="btn sm danger" id="st_reset">초기화</button></div><div class="acts"><button class="btn main" id="st_close">저장하고 닫기</button></div>');
     m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;let v=b.dataset.v;if(v==='true')v=true;else if(v==='false')v=false;s[k]=v;A.muted=!s.sound;G.engine.dialog.speed=C.SPEED_MS[s.speed]||30;ST.save();b.parentNode.querySelectorAll('.btn').forEach(x=>x.classList.toggle('on',x===b))});
     const rs=m.querySelector('#st_reset');rs.onclick=()=>{if(!rs.dataset.sure){rs.dataset.sure=1;rs.textContent='정말 지울까요?';return}ST.resetAll();G.ui.closeModal();G.ui.toast('🧹 기록이 초기화되었습니다.');L.show()};
+    m.querySelector('#st_title').onclick=()=>{G.ui.closeModal();G.app.title()};
     m.querySelector('#st_close').onclick=()=>{const n=m.querySelector('#st_nick').value.trim();if(n)ST.data.user_name=n;ST.save();G.ui.closeModal();if(G.$('screen').querySelector('.lobby'))L.show()}};
   return L})();

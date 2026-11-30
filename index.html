@@ -109,7 +109,9 @@ button{font-family:var(--f-family);color:inherit;-webkit-tap-highlight-color:tra
 .lobby-top{position:absolute;left:calc(var(--sp-3) + var(--safe-l));right:calc(var(--sp-3) + var(--safe-r));top:calc(var(--sp-3) + var(--safe-t));display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap}
 .lobby-bottom{position:absolute;left:0;right:0;bottom:0;padding:var(--sp-3) calc(var(--sp-3) + var(--safe-r)) calc(var(--sp-3) + var(--safe-b)) calc(var(--sp-3) + var(--safe-l));display:flex;flex-direction:column;align-items:center;gap:var(--sp-3);background:linear-gradient(transparent,rgba(8,6,14,.88) 38%)}
 .tipline{max-width:560px;text-align:center;font:500 var(--f-s)/1.5 var(--f-family);color:var(--c-text-dim);min-height:2.6em}
-.tabs{display:flex;gap:var(--sp-2);width:100%;max-width:560px}
+.tabs{display:flex;gap:6px;width:100%;max-width:520px}
+.tab{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:14px;background:rgba(20,16,30,.78);border:2px solid rgba(255,255,255,.2);color:var(--c-text);font:700 12px var(--f-family);cursor:pointer;padding:4px 2px}
+.tab .ic{font-size:20px;line-height:1}.tab:active{transform:translateY(2px);background:rgba(60,48,90,.9)}
 .tabs .btn{flex:1;padding:0 4px;font-size:var(--f-s)}
 .tabs .btn.lock{opacity:.55}
 .start-btn{width:min(380px,100%)}
@@ -209,6 +211,33 @@ button{font-family:var(--f-family);color:inherit;-webkit-tap-highlight-color:tra
 .paper .acts{display:flex;gap:var(--sp-2);margin-top:var(--sp-4)}.paper .acts .btn{flex:1}
 .paper .btn:not(.main){background:#e9dcae;color:#3a2a0e;border-color:#b9954a}
 #in_hist{height:clamp(96px,30vh,220px)}
+/* ===== 로비 배경: 한유리 법률사무소 (office.js) ===== */
+.office{--sky1:#6ec6ff;--sky2:#d9f1ff;--bld:#8fa7d6;--bld2:#6f88c0;--win:#cfe6ff;--t1:#d9cdb0;--t2:#c4b693;--cl:#ffffffd0;--haze:#ffffff40;--sun:#ffe066;overflow:hidden;background:var(--sky1)}
+.office.dusk{--sky1:#4a3a8c;--sky2:#ffb27a;--bld:#5a4a86;--bld2:#43376d;--win:#ffd98a;--t1:#a99486;--t2:#8f7c71;--cl:#ffd0b0d0;--haze:#ff9a6a30;--sun:#ff9a5a}
+.office.night{--sky1:#0a0e2e;--sky2:#26306f;--bld:#222a5c;--bld2:#181e47;--win:#ffe28a;--t1:#454a6e;--t2:#383d5c;--cl:#5a6aa8a0;--haze:#4a5ad020;--sun:#fff3b0}
+.office #o_sky{position:absolute;inset:0;background:linear-gradient(var(--sky1),var(--sky2) 68%)}
+.office #o_stars{position:absolute;inset:0;opacity:0;background-image:radial-gradient(#fff 1px,transparent 1.6px);background-size:46px 38px}
+.office.night #o_stars{opacity:.8}
+.office #o_sun{position:absolute;right:30%;top:14%;width:54px;height:54px;border-radius:50%;background:var(--sun);box-shadow:0 0 40px var(--sun)}
+.o-cloud{position:absolute;height:14px;width:60px;background:var(--cl);box-shadow:20px -10px 0 var(--cl),40px 0 0 var(--cl);animation:odrift var(--d,80s) linear infinite}
+@keyframes odrift{from{transform:translateX(-140px)}to{transform:translateX(1900px)}}
+.office #o_city{position:absolute;left:0;right:0;bottom:26%;width:100%;height:46%}
+.office #o_city .b1{fill:var(--bld)}.office #o_city .b2{fill:var(--bld2)}.office #o_city .w{fill:var(--win)}.office #o_city .ink{fill:#0d0f26}
+.office #o_plaza{position:absolute;left:0;right:0;bottom:0;height:30%;border-top:5px solid #0d0f26;background:repeating-conic-gradient(var(--t1) 0 25%,var(--t2) 0 50%) 0 0/60px 60px}
+.office #o_plaza:after{content:"";position:absolute;inset:0;background:linear-gradient(var(--haze),#0003)}
+.office #o_papers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.o-paper{position:absolute;top:-14px;width:9px;height:12px;background:#fff;border:2px solid #0d0f26;opacity:.9;animation:ofall var(--fd,14s) linear infinite;animation-delay:var(--fl,0s)}
+@keyframes ofall{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(40px,300px) rotate(180deg)}100%{transform:translate(-20px,700px) rotate(380deg)}}
+.office #o_sign{position:absolute;left:50%;top:calc(64px + var(--safe-t));transform:translateX(-50%);background:#0d0f26;color:#ffd23f;font:700 13px var(--f-family);padding:6px 14px;letter-spacing:1px;box-shadow:0 0 0 3px #ffd23f,0 6px 0 3px #0008;white-space:nowrap}
+.office #o_sign b{color:#59f08a;animation:oblink 1.4s steps(2) infinite}
+@keyframes oblink{50%{opacity:.35}}
+.office #o_cw{position:absolute;left:50%;transform:translateX(-50%);cursor:pointer}
+.office #o_fig{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}
+.office #o_desk{position:relative;display:block;width:100%;height:100%}
+.office #o_bubble{position:absolute;left:56%;bottom:100%;margin-bottom:12px;width:max-content;max-width:min(260px,58vw);background:#fff;color:#0d0f26;font:700 14px/1.4 var(--f-family);padding:9px 14px 10px;opacity:0;transition:opacity .3s,transform .3s;transform:translateY(6px);box-shadow:0 -3px 0 #0d0f26,0 3px 0 #0d0f26,-3px 0 0 #0d0f26,3px 0 0 #0d0f26,4px 8px 0 0 #0006;white-space:normal;word-break:keep-all}
+.office #o_bubble.on{opacity:1;transform:none}
+.office #o_bubble:after{content:"";position:absolute;left:14px;bottom:-12px;border:6px solid transparent;border-top:8px solid #0d0f26}
+.office #o_vig{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0001 2px 3px);box-shadow:inset 0 0 90px #0008}
 </style></head><body>
 <div id="stage">
  <div id="cine"></div>
@@ -1929,6 +1958,110 @@ G.scene.story=(function(){
     finish()})};
   return X})();
 
+/* 로비 배경 장면 "한유리 법률사무소": 도시 스카이라인(시간대별 하늘) + 책상에서 노트북 치고·커피 마시고·기지개 켜는 한유리.
+   옛 웹판 로비를 새 틀로 옮김. #cine 안에 그려지고, 위쪽 칩·아래쪽 버튼은 lobby.js 가 올린다. */
+G.scene.office=(function(){
+  const O={},NS='http://www.w3.org/2000/svg',CX=100,INK='#0d0f26',SL=[CX-33,102],SR=[CX+33,102],L1=24,L2=24.5;
+  let host=null,raf=0,fitFn=null,api=null;
+  const $=id=>host.querySelector('#'+id);
+  function E(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e}
+  function A(p,x,y,w,h,f,o){return E('rect',Object.assign({x:x,y:y,width:w,height:h,fill:f},o||{}),p)}
+  function R(p,dx,y,w,h,f,o){return A(p,CX+dx,y,w,h,f,o)}
+  const OUT={stroke:INK,'stroke-width':2};
+  const rnd=a=>a[Math.floor(Math.random()*a.length)];
+
+  O.stop=function(){cancelAnimationFrame(raf);raf=0;window.removeEventListener('resize',fitFn||(()=>{}));fitFn=null;if(host){host.remove();host=null}api=null};
+  O.say=function(s,ms){api&&api.say(s,ms)};
+  /* 위·아래 UI 높이(px)를 알려주면 캐릭터가 그 사이에 맞춰 앉는다 */
+  O.fit=function(top,bottom){api&&api.fit(top,bottom)};
+
+  O.mount=function(){
+    O.stop();const cine=G.$('cine');cine.innerHTML='';
+    host=G.el('div','office','',cine);host.style.cssText='position:absolute;inset:0;pointer-events:auto';
+    host.innerHTML='<div id="o_sky"></div><div id="o_stars"></div><div id="o_sun"></div>'
+      +'<div class="o-cloud" style="top:14%;--d:90s;animation-delay:-20s"></div><div class="o-cloud" style="top:26%;--d:120s;animation-delay:-70s"></div><div class="o-cloud" style="top:8%;--d:105s;animation-delay:-45s"></div>'
+      +'<svg id="o_city" viewBox="0 0 400 100" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges"></svg>'
+      +'<div id="o_plaza"></div><div id="o_papers"></div><div id="o_sign"></div>'
+      +'<div id="o_cw"><canvas id="o_fig"></canvas><svg id="o_desk" viewBox="0 0 200 160" shape-rendering="crispEdges"></svg><div id="o_bubble"></div></div>'
+      +'<div id="o_vig"></div>';
+    const cast=G.data.cast.LAWYER,city=$('o_city'),desk=$('o_desk');
+    const h=new Date().getHours();host.className='office '+((h>=6&&h<17)?'day':(h>=17&&h<20)?'dusk':'night');
+    if(host.classList.contains('night'))$('o_sun').style.boxShadow='inset -14px -4px 0 #26306f,0 0 30px #fff3b0';
+    $('o_sign').innerHTML='🏛️ '+G.esc(cast.name)+' 법률사무소 · <b>영업 중</b>';
+    /* 스카이라인 */
+    const blds=[[0,40,34,60],[30,52,26,48],[52,34,30,66],[78,46,28,54],[300,44,30,56],[326,30,28,70],[350,50,26,50],[372,38,28,62]];
+    blds.forEach((b,i)=>{E('rect',{class:i%2?'b2':'b1',x:b[0],y:b[1],width:b[2],height:b[3]},city);
+      for(let wy=b[1]+6;wy<b[1]+b[3]-6;wy+=10)for(let wx=b[0]+4;wx<b[0]+b[2]-4;wx+=8)if(((wx*7+wy*3+i)%5)!==0)E('rect',{class:'w',x:wx,y:wy,width:4,height:5},city)});
+    E('rect',{class:'b2',x:140,y:36,width:120,height:64},city);E('rect',{class:'b1',x:150,y:30,width:100,height:70},city);
+    E('rect',{class:'b2',x:176,y:14,width:48,height:16},city);E('rect',{class:'b1',x:184,y:6,width:32,height:10},city);E('rect',{class:'ink',x:198,y:0,width:4,height:8},city);
+    E('circle',{cx:200,cy:52,r:11,fill:'#1f5ea8',stroke:'#e8b84a','stroke-width':2},city);
+    for(let i=0;i<6;i++)E('rect',{class:'b2',x:152+i*18,y:68,width:5,height:32},city);
+    E('rect',{class:'ink',x:188,y:78,width:24,height:22},city);E('rect',{class:'b2',x:146,y:64,width:108,height:4},city);
+    /* 떨어지는 종이 */
+    for(let i=0;i<12;i++){const e=G.el('div','o-paper','',$('o_papers'));e.style.left=(Math.random()*96)+'%';e.style.setProperty('--fd',(11+Math.random()*9)+'s');e.style.setProperty('--fl',(-Math.random()*16)+'s')}
+    /* 인물(픽셀 도화지) + 책상·노트북·머그잔(SVG) */
+    const hdF=hdBuildFigure('LAWYER'),cv=$('o_fig');cv.width=200;cv.height=160;const hdCtx=cv.getContext('2d');hdCtx.imageSmoothingEnabled=false;
+    const gDesk=E('g',{},desk),gMugDesk=E('g',{},desk),gMugHand=E('g',{},desk);
+    A(gDesk,0,138,200,22,'#8a5a34');A(gDesk,0,138,200,4,'#b88555');A(gDesk,0,154,200,6,'#6e4526');
+    R(gDesk,-26,146,52,9,'#ffd23f',OUT);E('text',{x:CX,y:153,'font-size':6,'text-anchor':'middle',fill:INK,'font-weight':'bold'},gDesk).textContent=cast.name+' 법률사무소';
+    R(gDesk,-30,112,60,28,'#cfd3e6',OUT);R(gDesk,-27,115,54,22,'#e6e9f5');R(gDesk,-34,139,68,3,'#9aa0bb');
+    E('text',{x:CX,y:132,'font-size':15,'text-anchor':'middle'},gDesk).textContent='⚖';
+    const led=R(gDesk,24,117,3,3,'#59f08a');
+    R(gDesk,-92,132,28,6,'#fff',OUT);R(gDesk,-90,127,26,6,'#f3f3ff',OUT);R(gDesk,-58,124,9,14,'#4aa8ff',OUT);R(gDesk,-56,118,2,8,'#d2336b');R(gDesk,-53,119,2,7,'#222');
+    function mug(g){A(g,-7,-14,14,14,'#efe6cc',OUT);A(g,7,-11,4,8,'#efe6cc',OUT);A(g,-5,-12,10,3,'#5a2d0c');const st=[];for(let i=0;i<3;i++)st.push(A(g,-4+i*4,-20,2,4,'#fff',{opacity:.7}));return st}
+    gMugDesk.setAttribute('transform','translate('+(CX+62)+' 138)');const steamD=mug(gMugDesk),steamH=mug(gMugHand);
+    /* 역기구학 */
+    function ik(S,T){const dx=T[0]-S[0],dy=T[1]-S[1],d=Math.hypot(dx,dy),maxd=L1+L2-0.6,mind=Math.abs(L1-L2)+2,reach=Math.max(mind,Math.min(maxd,d));
+      const base=Math.atan2(dy,dx),cb=(L1*L1+reach*reach-L2*L2)/(2*L1*reach),b=Math.acos(Math.max(-1,Math.min(1,cb)));
+      const c=[base+b,base-b].map(a=>({a:a,ey:S[1]+L1*Math.sin(a),ex:S[0]+L1*Math.cos(a)})).sort((p,q)=>q.ey-p.ey)[0];
+      return {ex:c.ex,ey:c.ey,hx:S[0]+reach*Math.cos(base),hy:S[1]+reach*Math.sin(base)}}
+    const P={
+      work:{R:[CX+12,134],L:[CX-12,134],tilt:3,gx:0,gy:3,lid:.3,mouth:'smile'},
+      idle:{R:[CX+42,133],L:[CX-42,133],tilt:0,gx:0,gy:0,lid:0,mouth:'grin'},
+      wave:{R:[CX+54,62],L:[CX-42,133],tilt:-4,gx:0,gy:0,lid:0,mouth:'grin',wave:1},
+      stretch:{R:[CX+62,36],L:[CX-62,36],tilt:-7,gx:0,gy:-1,lid:1,mouth:'open'},
+      think:{R:[CX+9,87],L:[CX-42,133],tilt:5,gx:-3,gy:-2,lid:.15,mouth:'flat'},
+      reach:{R:[CX+62,131],L:[CX-42,133],tilt:0,gx:3,gy:2,lid:0,mouth:'grin'},
+      lift:{R:[CX+17,88],L:[CX-42,133],tilt:-2,gx:0,gy:0,lid:.4,mouth:'grin',hold:1},
+      sip:{R:[CX+12,84],L:[CX-42,133],tilt:-6,gx:0,gy:0,lid:1,mouth:'hidden',hold:1,mugTilt:-24}};
+    const cur={R:[CX+42,133],L:[CX-42,133],tilt:0,gx:0,gy:0,lid:0,mugTilt:0};
+    let tgt=P.idle,t=0,step=null,stepEnd=0,bubbleOff=0;
+    const ap=(c,g,k,dt)=>c+(g-c)*(1-Math.exp(-k*dt));
+    function render(dt){
+      const p=tgt,k=7;cur.R[0]=ap(cur.R[0],p.R[0],k,dt);cur.R[1]=ap(cur.R[1],p.R[1],k,dt);cur.L[0]=ap(cur.L[0],p.L[0],k,dt);cur.L[1]=ap(cur.L[1],p.L[1],k,dt);
+      cur.tilt=ap(cur.tilt,p.tilt||0,6,dt);cur.gx=ap(cur.gx,p.gx||0,8,dt);cur.gy=ap(cur.gy,p.gy||0,8,dt);cur.lid=ap(cur.lid,p.lid||0,10,dt);cur.mugTilt=ap(cur.mugTilt,p.mugTilt||0,7,dt);
+      let rx=cur.R[0],ry=cur.R[1],lx=cur.L[0],ly=cur.L[1];
+      if(tgt===P.work){const w=t*13;lx+=Math.sin(w)*3;ly+=(Math.sin(w*1.7)>0?1.5:0);rx+=Math.sin(w+1.8)*3;ry+=(Math.sin(w*1.3+1)>0?1.5:0)}
+      if(p.wave)rx+=Math.sin(t*9)*7;
+      const a=ik(SL,[lx,ly]),b=ik(SR,[rx,ry]);
+      const bob=Math.sin(t*2)*0.6+(tgt===P.work?Math.sin(t*9)*0.5:0),blink=((t%4.2)<0.13)?1:0,lid=Math.max(cur.lid,blink);
+      hdF.setGaze(cur.gx,cur.gy);hdF.setLid(lid);hdF.showMouth(p.mouth);hdCtx.clearRect(0,0,200,160);
+      hdF.render(hdCtx,{tilt:cur.tilt,lean:Math.round(bob),ty:(Math.sin(t*1.6)>0.4?1:0),cw:200,ch:160,arms:{L:{S:SL,E:[a.ex,a.ey],H:[a.hx,a.hy]},R:{S:SR,E:[b.ex,b.ey],H:[b.hx,b.hy]}}});
+      const holding=!!(p.hold||(step&&step.hold));
+      gMugDesk.setAttribute('display',holding?'none':'inline');gMugHand.setAttribute('display',holding?'inline':'none');
+      gMugHand.setAttribute('transform','translate('+b.hx.toFixed(2)+' '+(b.hy+3).toFixed(2)+') rotate('+cur.mugTilt.toFixed(2)+')');
+      [steamD,steamH].forEach(s=>s.forEach((e,i)=>{const f=((t*0.8+i*0.33)%1);e.setAttribute('y',-20-f*12);e.setAttribute('opacity',(0.75*(1-f)).toFixed(2))}));
+      led.setAttribute('fill',(Math.sin(t*5)>0)?'#59f08a':'#2fbf63')}
+    /* 행동 계획 */
+    const LL=(cast.lines&&cast.lines.lobby)||{};
+    const SAY={work:LL.work||['…'],think:LL.think||['…'],stretch:LL.stretch||['…'],idle:LL.idle||['…'],wave:LL.wave||['…']};
+    const coffee=()=>[{p:'reach',d:1000,s:(LL.coffee||['☕ 커피 타임~'])[0]},{p:'lift',d:1000},{p:'sip',d:1900,s:(LL.coffee||['','후루룩… 크으~'])[1]},{p:'lift',d:800},{p:'reach',d:1000,hold:1},{p:'work',d:300}];
+    const plan=()=>[{p:'work',d:6500,s:rnd(SAY.work)}].concat(coffee(),[{p:'work',d:5500,s:rnd(SAY.work)},{p:'think',d:3200,s:rnd(SAY.think)},{p:'work',d:5000},{p:'stretch',d:3400,s:rnd(SAY.stretch)},{p:'idle',d:3200,s:rnd(SAY.idle)}]);
+    let queue=[{p:'wave',d:2600,s:rnd(SAY.wave)}].concat(plan());
+    const bub=$('o_bubble');
+    function say(s,ms){if(!s){bub.classList.remove('on');return}bub.textContent=s;bub.classList.add('on');spPlaceBubble(bub);bubbleOff=t+(ms||2600)/1000}
+    function nextStep(){if(!queue.length)queue=plan();step=queue.shift();tgt=P[step.p];stepEnd=t+step.d/1000;if(step.s)say(step.s,Math.min(step.d,3400))}
+    let last=0;function loop(ts){if(last){const dt=Math.min(ts-last,64)/1000;t+=dt;if(!step||t>=stepEnd)nextStep();if(bubbleOff&&t>bubbleOff){say(null);bubbleOff=0}render(dt)}last=ts;raf=requestAnimationFrame(loop)}
+    $('o_cw').addEventListener('click',()=>{G.audio&&G.audio.sfx('tap');queue.unshift({p:'wave',d:1800,s:rnd(LL.poke||['앗!'])});stepEnd=0});
+    /* 크기: 위(상태줄)와 아래(버튼) 사이에 책상 세트가 앉는다 */
+    let top=56,bottom=150;
+    function fit(tp,bt){if(tp!=null)top=tp;if(bt!=null)bottom=bt;const W=host.clientWidth,H=host.clientHeight-top-bottom;let w=Math.min(H*1.25,W*1.05)*.74;w=Math.max(w,150);$('o_sign').style.top=(top-30)+'px';
+      const cw=$('o_cw');cw.style.bottom=bottom+'px';cw.style.width=w+'px';cw.style.height=(w/1.25)+'px';
+      /* 칸 크기가 바뀌면 도화지 CSS 크기도 따라간다(캔버스 내부 해상도는 200×160 고정) */}
+    fitFn=()=>fit();window.addEventListener('resize',fitFn);
+    api={say:say,fit:fit};fit();raf=requestAnimationFrame(loop);return O};
+  return O})();
+
 /* 로비 + 소장 접수(입력) + 프로필·상점·설정. 로비는 "한 화면, 한 목적": 가운데 큰 [재판 개시] 버튼 하나, 정보는 상단 한 줄, 기능은 하단 탭. */
 G.scene.lobby=(function(){
   const L={},C=G.cfg,ST=G.state,A=G.audio,S=()=>G.engine.Stage;
@@ -1937,21 +2070,20 @@ G.scene.lobby=(function(){
   function stageIdle(shot){const s=S();s.stageEl.classList.remove('rv','slowmo');['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>{s.slots[r].style.opacity=1;G.engine.Director.setExpr(r,'neutral')});
     s.pose('LAWYER','smug',{snap:true});s.pose('PROSECUTOR','main',{snap:true});s.pose('JUDGE','main',{snap:true});s.shot(shot||'WIDE',{dur:'slow'})}
   function pips(){let h='';for(let k=0;k<C.FEE_MAX;k++)h+='<i class="pip'+(k<ST.data.fee?' on':'')+'"></i>';return '<span class="pips">'+h+'</span>'}
-  L.show=function(){G.engine.Director.abort();G.engine.dialog.hide();G.ui.hud(null);G.$('cine').innerHTML='';G.$('cover').style.opacity=0;ST.regen();
-    const scr=G.ui.screen('','lobby');clearInterval(iv);
+  L.show=function(){G.engine.Director.abort();G.engine.dialog.hide();G.ui.hud(null);G.$('cover').style.opacity=0;ST.regen();
+    const scr=G.ui.screen('','lobby');clearInterval(iv);G.scene.office.mount();
     const top=G.el('div','lobby-top','',scr),bot=G.el('div','lobby-bottom','',scr);
     const chips=G.el('div','','',top);chips.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1';
     function drawTop(){ST.regen();const p=ST.data.profile,r=C.rankInfo(p.rep),eta=ST.feeEta();
-      chips.innerHTML='<span class="chip">👤 <b>'+G.esc(ST.data.user_name)+'</b></span><span class="chip">'+r.icon+' '+G.esc(r.name)+' · 평판 '+p.rep+(p.streak>=2?' · 🔥'+p.streak:'')+'</span><span class="chip">⚖️ '+pips()+' '+ST.data.fee+'/'+C.FEE_MAX+(eta!=null?' <span style="color:var(--c-text-dim)">+1 '+fmtT(eta)+'</span>':'')+'</span>';
+      chips.innerHTML='<span class="chip">'+r.icon+' <b>'+G.esc(ST.data.user_name)+'</b> · '+G.esc(r.name)+'</span><span class="chip">평판 <b>'+p.rep+'</b>'+(p.streak>=2?' 🔥'+p.streak:'')+'</span><span class="chip">⚖️ '+pips()+(eta!=null?' <span style="color:var(--c-text-dim)">'+fmtT(eta)+'</span>':'')+'</span>';
       const b=bot.querySelector('.start-btn');if(b)b.disabled=ST.data.fee<=0}
-    const tip=G.el('div','tipline',G.pick(C.TIPS),bot);
     const start=G.el('button','btn main big start-btn','⚖️ 재판 개시',bot);start.onclick=()=>{if(ST.data.fee<=0){G.ui.toast('💸 선임비가 바닥났어요! 🛒 상점에서 충전할 수 있어요.');A.sfx('no');return}A.sfx('ok');L.input()};
     const tabs=G.el('div','tabs','',bot);
-    [['👤 프로필',L.profile],['🛒 상점',L.shop],['📖 스토리',()=>G.app.story()],['⚙️ 설정',L.settings]].forEach(([t,f])=>{const b=G.el('button','btn ghost',t,tabs);b.onclick=()=>{A.sfx('tap');f()}});
-    const tb=G.el('button','btn sm ghost','◀ 타이틀',bot);tb.style.alignSelf='flex-end';tb.onclick=()=>G.app.title();
-    drawTop();iv=setInterval(drawTop,1000);stageIdle('WIDE');
-    requestAnimationFrame(()=>{G.ui.hudH=top.offsetHeight+16;G.ui.dockH=bot.offsetHeight;S().refit()})};
-  L.hide=()=>{clearInterval(iv);iv=null;G.ui.clearScreen()};
+    [['👤','프로필',L.profile],['🛒','상점',L.shop],['📖','스토리',()=>G.app.story()],['⚙️','설정',L.settings]].forEach(([ic,t,f])=>{const b=G.el('button','tab','<span class="ic">'+ic+'</span><span>'+t+'</span>',tabs);b.onclick=()=>{A.sfx('tap');f()}});
+    drawTop();iv=setInterval(drawTop,1000);
+    setTimeout(()=>G.scene.office.say(G.pick(C.TIPS),3600),3200);
+    requestAnimationFrame(()=>{G.scene.office.fit(top.offsetHeight+16+44,bot.offsetHeight)})};
+  L.hide=()=>{clearInterval(iv);iv=null;G.scene.office.stop();G.$('cine').innerHTML='';G.ui.clearScreen()};
 
   /* ---- 소장 접수(변명 입력 전 사건 접수) ---- */
   L.input=function(){clearInterval(iv);const scr=G.ui.screen('','input');scr.style.background='rgba(8,6,14,.82)';scr.style.overflow='auto';scr.style.display='flex';scr.style.pointerEvents='auto';
@@ -1994,9 +2126,10 @@ G.scene.lobby=(function(){
     const m=G.ui.modal('<h2>⚙️ 설정</h2><div class="row"><span>닉네임</span><input class="field" id="st_nick" maxlength="12" value="'+G.esc(ST.data.user_name)+'" style="max-width:190px;padding:6px 10px"></div>'
      +'<div class="row"><span>🔊 효과음</span>'+seg('sound',[[true,'켜짐'],[false,'꺼짐']])+'</div><div class="row"><span>⌨️ 대사 속도</span>'+seg('speed',[['느리게','느리게'],['보통','보통'],['빠르게','빠르게']])+'</div>'
      +'<div class="row"><span>📳 화면 흔들림</span>'+seg('shake',[[true,'켜짐'],[false,'줄임']])+'</div><div class="sub">효과음·속도는 바로 적용돼요. 흔들림을 줄이면 멀미가 덜해요.</div><hr>'
-     +'<div class="row"><span>🧹 기록 초기화</span><button class="btn sm danger" id="st_reset">초기화</button></div><div class="acts"><button class="btn main" id="st_close">저장하고 닫기</button></div>');
+     +'<div class="row"><span>🏠 타이틀 화면</span><button class="btn sm" id="st_title">이동</button></div><div class="row"><span>🧹 기록 초기화</span><button class="btn sm danger" id="st_reset">초기화</button></div><div class="acts"><button class="btn main" id="st_close">저장하고 닫기</button></div>');
     m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;let v=b.dataset.v;if(v==='true')v=true;else if(v==='false')v=false;s[k]=v;A.muted=!s.sound;G.engine.dialog.speed=C.SPEED_MS[s.speed]||30;ST.save();b.parentNode.querySelectorAll('.btn').forEach(x=>x.classList.toggle('on',x===b))});
     const rs=m.querySelector('#st_reset');rs.onclick=()=>{if(!rs.dataset.sure){rs.dataset.sure=1;rs.textContent='정말 지울까요?';return}ST.resetAll();G.ui.closeModal();G.ui.toast('🧹 기록이 초기화되었습니다.');L.show()};
+    m.querySelector('#st_title').onclick=()=>{G.ui.closeModal();G.app.title()};
     m.querySelector('#st_close').onclick=()=>{const n=m.querySelector('#st_nick').value.trim();if(n)ST.data.user_name=n;ST.save();G.ui.closeModal();if(G.$('screen').querySelector('.lobby'))L.show()}};
   return L})();
 

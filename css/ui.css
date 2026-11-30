@@ -63,7 +63,9 @@ button{font-family:var(--f-family);color:inherit;-webkit-tap-highlight-color:tra
 .lobby-top{position:absolute;left:calc(var(--sp-3) + var(--safe-l));right:calc(var(--sp-3) + var(--safe-r));top:calc(var(--sp-3) + var(--safe-t));display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap}
 .lobby-bottom{position:absolute;left:0;right:0;bottom:0;padding:var(--sp-3) calc(var(--sp-3) + var(--safe-r)) calc(var(--sp-3) + var(--safe-b)) calc(var(--sp-3) + var(--safe-l));display:flex;flex-direction:column;align-items:center;gap:var(--sp-3);background:linear-gradient(transparent,rgba(8,6,14,.88) 38%)}
 .tipline{max-width:560px;text-align:center;font:500 var(--f-s)/1.5 var(--f-family);color:var(--c-text-dim);min-height:2.6em}
-.tabs{display:flex;gap:var(--sp-2);width:100%;max-width:560px}
+.tabs{display:flex;gap:6px;width:100%;max-width:520px}
+.tab{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:14px;background:rgba(20,16,30,.78);border:2px solid rgba(255,255,255,.2);color:var(--c-text);font:700 12px var(--f-family);cursor:pointer;padding:4px 2px}
+.tab .ic{font-size:20px;line-height:1}.tab:active{transform:translateY(2px);background:rgba(60,48,90,.9)}
 .tabs .btn{flex:1;padding:0 4px;font-size:var(--f-s)}
 .tabs .btn.lock{opacity:.55}
 .start-btn{width:min(380px,100%)}
@@ -163,3 +165,30 @@ button{font-family:var(--f-family);color:inherit;-webkit-tap-highlight-color:tra
 .paper .acts{display:flex;gap:var(--sp-2);margin-top:var(--sp-4)}.paper .acts .btn{flex:1}
 .paper .btn:not(.main){background:#e9dcae;color:#3a2a0e;border-color:#b9954a}
 #in_hist{height:clamp(96px,30vh,220px)}
+/* ===== 로비 배경: 한유리 법률사무소 (office.js) ===== */
+.office{--sky1:#6ec6ff;--sky2:#d9f1ff;--bld:#8fa7d6;--bld2:#6f88c0;--win:#cfe6ff;--t1:#d9cdb0;--t2:#c4b693;--cl:#ffffffd0;--haze:#ffffff40;--sun:#ffe066;overflow:hidden;background:var(--sky1)}
+.office.dusk{--sky1:#4a3a8c;--sky2:#ffb27a;--bld:#5a4a86;--bld2:#43376d;--win:#ffd98a;--t1:#a99486;--t2:#8f7c71;--cl:#ffd0b0d0;--haze:#ff9a6a30;--sun:#ff9a5a}
+.office.night{--sky1:#0a0e2e;--sky2:#26306f;--bld:#222a5c;--bld2:#181e47;--win:#ffe28a;--t1:#454a6e;--t2:#383d5c;--cl:#5a6aa8a0;--haze:#4a5ad020;--sun:#fff3b0}
+.office #o_sky{position:absolute;inset:0;background:linear-gradient(var(--sky1),var(--sky2) 68%)}
+.office #o_stars{position:absolute;inset:0;opacity:0;background-image:radial-gradient(#fff 1px,transparent 1.6px);background-size:46px 38px}
+.office.night #o_stars{opacity:.8}
+.office #o_sun{position:absolute;right:30%;top:14%;width:54px;height:54px;border-radius:50%;background:var(--sun);box-shadow:0 0 40px var(--sun)}
+.o-cloud{position:absolute;height:14px;width:60px;background:var(--cl);box-shadow:20px -10px 0 var(--cl),40px 0 0 var(--cl);animation:odrift var(--d,80s) linear infinite}
+@keyframes odrift{from{transform:translateX(-140px)}to{transform:translateX(1900px)}}
+.office #o_city{position:absolute;left:0;right:0;bottom:26%;width:100%;height:46%}
+.office #o_city .b1{fill:var(--bld)}.office #o_city .b2{fill:var(--bld2)}.office #o_city .w{fill:var(--win)}.office #o_city .ink{fill:#0d0f26}
+.office #o_plaza{position:absolute;left:0;right:0;bottom:0;height:30%;border-top:5px solid #0d0f26;background:repeating-conic-gradient(var(--t1) 0 25%,var(--t2) 0 50%) 0 0/60px 60px}
+.office #o_plaza:after{content:"";position:absolute;inset:0;background:linear-gradient(var(--haze),#0003)}
+.office #o_papers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.o-paper{position:absolute;top:-14px;width:9px;height:12px;background:#fff;border:2px solid #0d0f26;opacity:.9;animation:ofall var(--fd,14s) linear infinite;animation-delay:var(--fl,0s)}
+@keyframes ofall{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(40px,300px) rotate(180deg)}100%{transform:translate(-20px,700px) rotate(380deg)}}
+.office #o_sign{position:absolute;left:50%;top:calc(64px + var(--safe-t));transform:translateX(-50%);background:#0d0f26;color:#ffd23f;font:700 13px var(--f-family);padding:6px 14px;letter-spacing:1px;box-shadow:0 0 0 3px #ffd23f,0 6px 0 3px #0008;white-space:nowrap}
+.office #o_sign b{color:#59f08a;animation:oblink 1.4s steps(2) infinite}
+@keyframes oblink{50%{opacity:.35}}
+.office #o_cw{position:absolute;left:50%;transform:translateX(-50%);cursor:pointer}
+.office #o_fig{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}
+.office #o_desk{position:relative;display:block;width:100%;height:100%}
+.office #o_bubble{position:absolute;left:56%;bottom:100%;margin-bottom:12px;width:max-content;max-width:min(260px,58vw);background:#fff;color:#0d0f26;font:700 14px/1.4 var(--f-family);padding:9px 14px 10px;opacity:0;transition:opacity .3s,transform .3s;transform:translateY(6px);box-shadow:0 -3px 0 #0d0f26,0 3px 0 #0d0f26,-3px 0 0 #0d0f26,3px 0 0 #0d0f26,4px 8px 0 0 #0006;white-space:normal;word-break:keep-all}
+.office #o_bubble.on{opacity:1;transform:none}
+.office #o_bubble:after{content:"";position:absolute;left:14px;bottom:-12px;border:6px solid transparent;border-top:8px solid #0d0f26}
+.office #o_vig{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0001 2px 3px);box-shadow:inset 0 0 90px #0008}
