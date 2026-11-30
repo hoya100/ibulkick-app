@@ -61,7 +61,19 @@ G.engine.Director=(function(){
   D.runCombo=function(role,name){clearCH();(CD()[name]||[]).forEach(b=>{if(!b.d)beat(role,b);else CH.push(setTimeout(()=>beat(role,b),b.d))})};
   D.basePose=function(except){for(const r in BASEP){if(r===except)continue;const F=S.figs[r];if(F&&!(r==='JUDGE'&&F.poseName==='sleep'))F.pose(BASEP[r],{rate:5})}};
   const heat=(steps,n)=>{let h=0;for(let k=Math.max(0,n-4);k<n;k++){const q=steps[k];if(q&&(q.c==='F'||q.c==='S'||q.c==='O'||/!/.test(q.t||'')))h++}return h};
-  D.chooseCombo=function(st,n,steps,mode,card){
+  /* 같은 동작이 연달아 반복되지 않도록, 후보 중에서 직전과 다른 것을 무작위로 고른다 */
+  const LASTC={};
+  const vary=(role,list)=>{const o=list.filter(x=>x!==LASTC[role]&&CD()[x]),c=(o.length?o:list)[Math.floor(Math.random()*(o.length||list.length))];LASTC[role]=c;return c};
+  D.chooseCombo=function(st,n,steps,mode,card){const r=D._choose(st,n,steps,mode,card),c=KEY[st.s]||'J';
+    if(st.pose&&CD()[st.pose])return r;
+    if(mode==='debate'||!mode){
+      if(r==='p_slam')return vary('P',['p_slam','p_point','p_fist','p_slap','p_slam']);
+      if(r==='p_ask')return vary('P',['p_ask','p_ask','p_point','p_chin','p_adjust']);
+      if(r==='p_main')return vary('P',['p_main','p_cross','p_chin','p_adjust','p_away','p_main']);
+      if(r==='l_smug')return vary('L',['l_smug','l_lean','l_chin','l_flip','l_shrug','l_wave']);
+      if(r==='l_cross')return vary('L',['l_cross','l_lean','l_point','l_wave','l_cross','l_shrug'])}
+    return r};
+  D._choose=function(st,n,steps,mode,card){
     if(st.pose&&CD()[st.pose])return st.pose;
     const c=KEY[st.s]||'J',t=(st.t||'').trim(),h=heat(steps,n);
     const ask=/\?\s*$|\?[)"'”’\s]*$/.test(t)||/말해|대답|설명해|해명|변명|인정하|입니까|합니까|인가요|있습니까|맞습니까|겁니까/.test(t);

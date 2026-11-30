@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이불킥 법정 · AI 대사 시험장</title>
+<style>
+body{margin:0;background:#12101c;color:#eee;font:15px/1.6 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;padding:16px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:#aab;font-size:13px;margin-bottom:14px}
+textarea,input[type=text]{width:100%;box-sizing:border-box;background:#1d1a2e;color:#fff;border:2px solid #4a4470;border-radius:10px;padding:10px;font:inherit}
+textarea{height:110px;resize:vertical}label{display:block;margin:12px 0 4px;font-weight:700;color:#ffd36a}
+.models{display:flex;flex-wrap:wrap;gap:8px}.models label{display:flex;gap:6px;align-items:center;margin:0;padding:6px 10px;background:#1d1a2e;border:2px solid #4a4470;border-radius:999px;color:#fff;font-weight:500;font-size:13px}
+button{margin-top:14px;padding:12px 22px;border:0;border-radius:12px;background:#ffd36a;color:#2a1a00;font:900 16px inherit;cursor:pointer}button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-top:18px}
+.card{background:#1d1a2e;border:2px solid #4a4470;border-radius:14px;padding:12px}.card h3{margin:0 0 2px;font-size:14px;color:#9ad}.card .t{font-size:12px;color:#99a;margin-bottom:8px}
+.l{margin:7px 0;padding:8px 10px;border-radius:10px;background:#262240}.l b{display:block;font-size:12px;margin-bottom:2px}.J b{color:#fbbf24}.P b{color:#ff7a7a}.L b{color:#66fcf1}
+.q{background:#3a2440;border:1px dashed #ff9ad0}.err{color:#ff9b9b;white-space:pre-wrap;font-size:13px}
+</style></head><body>
+<h1>⚖️ AI 대사 시험장</h1>
+<div class="sub">같은 흑역사로 여러 AI 모델이 쓴 1막 대사를 나란히 비교해요. 제일 자연스럽고 웃긴 모델을 골라 알려 주세요. (모델 하나당 하루 무료 한도를 조금 써요)</div>
+<label>피고인 이름</label><input type="text" id="nm" value="익명의 피고인" maxlength="12">
+<label>흑역사</label><textarea id="hs">새벽 2시에 감성에 젖어 단톡방에 옛 연인에게 보내려던 장문의 편지를 잘못 전송했고 읽음 표시가 떴습니다.</textarea>
+<label>비교할 모델 (체크한 것만 실행)</label>
+<div class="models" id="ms"></div>
+<label>직접 추가 (모델 이름, 예: @cf/zai-org/glm-4.7-flash)</label><input type="text" id="cu" placeholder="@cf/…">
+<button id="go">대사 만들기</button>
+<div class="grid" id="out"></div>
+<script>
+const URL_='https://ibulkick-ai.bagtaeho100.workers.dev';
+const M=['@cf/google/gemma-4-26b-a4b-it','@cf/qwen/qwen3-30b-a3b-fp8','@cf/google/gemma-3-12b-it','@cf/meta/llama-3.3-70b-instruct-fp8-fast','@cf/openai/gpt-oss-120b','@cf/zai-org/glm-4.7-flash','@cf/mistralai/mistral-small-3.1-24b-instruct','@cf/moonshotai/kimi-k2.6'];
+const NAME={JUDGE:'서판결 (판사)',PROSECUTOR:'차냉정 (검사)',LAWYER:'한유리 (변호사)'},KEY=s=>/PROS|검사|차냉정/i.test(s)?'P':/LAW|변호|한유리/i.test(s)?'L':'J';
+const ms=document.getElementById('ms');M.forEach((m,i)=>{const l=document.createElement('label');l.innerHTML='<input type="checkbox" value="'+m+'"'+(i<4?' checked':'')+'> '+m.split('/').pop();ms.appendChild(l)});
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+document.getElementById('go').onclick=async()=>{
+  const btn=document.getElementById('go'),out=document.getElementById('out');const list=[...ms.querySelectorAll('input:checked')].map(x=>x.value);const cu=document.getElementById('cu').value.trim();if(cu)list.push(cu);
+  if(!list.length)return;btn.disabled=true;btn.textContent='만드는 중… (모델당 10~40초)';out.innerHTML='';
+  await Promise.all(list.map(async(m)=>{const c=document.createElement('div');c.className='card';c.innerHTML='<h3>'+esc(m)+'</h3><div class="t">기다리는 중…</div>';out.appendChild(c);const t0=Date.now();
+    try{const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'p1',ctx:{name:document.getElementById('nm').value,history:document.getElementById('hs').value,model:m}})});const j=await r.json();const sec=((Date.now()-t0)/1000).toFixed(1)+'초';
+      if(!r.ok){c.innerHTML='<h3>'+esc(m)+'</h3><div class="t">실패 · '+sec+'</div><div class="err">'+esc(JSON.stringify(j.detail||j.error||j,null,1))+'</div>';return}
+      c.innerHTML='<h3>'+esc(m)+'</h3><div class="t">성공 · '+sec+'</div>'+(j.script||[]).map(x=>'<div class="l '+KEY(x.speaker)+'"><b>'+esc(NAME[x.speaker]||x.speaker)+(x.rival?' · 라이벌':'')+'</b>'+esc(x.dialogue)+'</div>').join('')+'<div class="l q"><b>검사의 질문</b>'+esc(j.question||'')+'</div>'}
+    catch(e){c.innerHTML='<h3>'+esc(m)+'</h3><div class="t">실패</div><div class="err">'+esc(e.message)+'</div>'}}));
+  btn.disabled=false;btn.textContent='대사 만들기'};
+</script></body></html>

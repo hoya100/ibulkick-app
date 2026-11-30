@@ -31,13 +31,21 @@ G.scene.lobby=(function(){
     card.onclick=()=>{A.sfx('tap');L.profile()};
     const right=G.el('div','hm-right','',top);const wl=G.el('div','pg-wl','',right);
     const gear=G.el('button','ibtn','⚙️',right);gear.onclick=()=>{A.sfx('tap');L.settings()};
-    const refresh=()=>{wl.innerHTML=wallet();wl.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{A.sfx('tap');L.go(b.dataset.go)});const b=scr.querySelector('.start-btn');if(b)b.disabled=ST.data.fee<=0;const d=scr.querySelector('#hm_event .dot');if(d)d.style.display=ST.attCanClaim()?'block':'none'};
+    const refresh=()=>{wl.innerHTML=wallet();wl.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{A.sfx('tap');L.go(b.dataset.go)});const b=scr.querySelector('#sm_court');if(b)b.classList.toggle('off',ST.data.fee<=0);const d=scr.querySelector('#hm_event .dot');if(d)d.style.display=ST.attCanClaim()?'block':'none'};
     /* 왼쪽 아이콘 열: 자주 쓰는 보조 기능 */
     const side=G.el('div','hm-side','',scr);
     [['hm_story','📖','스토리',()=>G.app.story()],['hm_event','🎉','이벤트',()=>L.event()]].forEach(([id,ic,t,f])=>{
       const b=G.el('button','sbtn','<span class="ic">'+ic+'</span><span>'+t+'</span>'+(id==='hm_event'?'<i class="dot"></i>':''),side);b.id=id;b.onclick=()=>{A.sfx('tap');f()}});
     const bot=G.el('div','hm-bottom','',scr);
-    const start=G.el('button','btn main big start-btn','⚖️ 재판 개시',bot);start.onclick=()=>{if(ST.data.fee<=0){G.ui.toast('💸 선임비가 바닥났어요! 상점에서 충전할 수 있어요.');A.sfx('no');return}A.sfx('ok');L.input()};
+    /* ▶ 게임 시작 → 반투명 검정 가로창(콘텐츠 메뉴)이 열린다. 새 콘텐츠는 MENU 에 한 줄만 추가하면 같은 모양(세로 직사각형)으로 가로로 나란히 붙는다. */
+    const start=G.el('button','btn main big start-btn','▶ 게임 시작',bot);
+    const menu=G.el('div','start-menu','',bot);menu.style.display='none';
+    const MENU=[['court','⚖️','소장<br>접수',()=>{if(ST.data.fee<=0){G.ui.toast('💸 선임비가 바닥났어요! 상점에서 충전할 수 있어요.');A.sfx('no');return}A.sfx('ok');L.input()}],
+      ['rank','🏆','랭킹<br><small>출시 후</small>',null],['chal','🎲','도전 모드<br><small>출시 후</small>',null]];
+    MENU.forEach(([id,ic,t,f])=>{const b=G.el('button','sm-it'+(f?'':' lock'),'<span class="ic">'+ic+'</span><span class="tt">'+t+'</span>'+(f?'':'<u>🔒</u>'),menu);b.id='sm_'+id;b.onclick=()=>{if(f)f();else{A.sfx('no');G.ui.toast('앱 출시 후 열려요!')}}});
+    const cl=G.el('button','sm-it close','<span class="ic">✕</span><span class="tt">닫기</span>',menu);
+    const openM=o=>{menu.style.display=o?'flex':'none';start.style.display=o?'none':'';if(o)menu.scrollLeft=0};
+    start.onclick=()=>{A.sfx('tap');openM(true)};cl.onclick=()=>{A.sfx('tap');openM(false)};
     nav('home',bot);
     refresh();tick(refresh);setTimeout(()=>G.scene.office.say(G.pick(C.TIPS),3600),3200);
     requestAnimationFrame(()=>{side.style.top=(top.offsetHeight+22)+'px';G.scene.office.fit(top.offsetHeight+16+44,bot.offsetHeight)})};
