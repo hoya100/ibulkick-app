@@ -72,6 +72,20 @@ G.scene.story=(function(){
      +STAIR_HTML
      +'<div id="doorlight" class="bd" style="opacity:0;background:radial-gradient(circle at 50% 45%,#fff8d6,#ffd36e 55%,#c68b2a);transition:opacity 1.6s"></div>'
   };
+
+  /* ===== 법정 오리엔테이션 설명판 ===== */
+  const RB=(t,b)=>'<div class="bd rdim"></div><div class="rb"><div class="rb-t">'+t+'</div><div class="rb-b">'+b+'</div></div>';
+  const RC=(i,ic,h,sub,cls)=>'<div class="rc '+(cls||'')+'" data-i="'+i+'"><b class="rn">'+i+'</b><div class="ri">'+ic+'</div><h4>'+h+'</h4><p>'+sub+'</p></div>';
+  const RULE={
+   r_flow:RB('📋 재판은 이렇게 흘러요','<div class="rgrid">'+RC(1,'📝','소장 제출','흑역사를 적어 낸다')+RC(2,'⚔️','1막 공방','검사의 공격')+RC(3,'💬','나의 변명','받아치기')+RC(4,'⚔️','2막 공방','더 거세진 공격')+RC(5,'🔥','최후의 변론','위기 탈출 카드')+RC(6,'🔨','판결','무죄 · 감형 · 유죄')+'</div>'),
+   r_gauge:RB('🌡️ 유죄 게이지','<div class="gz"><div class="gz-l"><span style="width:30%">무죄 ≤30%</span><span style="width:70%">감형</span></div><div class="gz-bar"><i class="g1"></i><i class="g2"></i><i class="g3"></i><div class="nd" style="left:50%"><u></u><em>50%</em></div></div><div class="gz-e"><span>0</span><span class="red">100% 즉시 유죄</span></div><p class="gz-c">재판은 <b>50%</b>에서 시작해요</p></div>'),
+   r_att:RB('🎭 태도 선택 · ⏱ 제한시간','<div class="rgrid g2">'+RC(1,'😏','당당함','잘 쓰면 크게 ↓ · 허술하면 크게 ↑','hot')+RC(2,'😭','눈물','조금씩 안정적으로 ↓')+RC(3,'🔍','논리','앞뒤가 맞을수록 효과 ↑')+'<div class="rc tm" data-i="4"><div class="ring"><b>1:30</b></div><h4>답변 제한시간</h4><p>다 지나면 게이지가 껑충!</p></div></div>'),
+   r_last:RB('🔥 최후의 변론','<div class="gz"><div class="gz-bar"><i class="g1"></i><i class="g2"></i><i class="g3"></i><div class="nd" style="left:93%"><u></u><em>93%</em></div></div><div class="lastbtn" id="lb">🔥 최후의 변론<small>남은 횟수 1/1</small></div><p class="gz-c">게이지 <b>90%</b> 넘으면 등장 · 법봉이 내려오기 전에!</p></div>'),
+   r_rank:RB('🏅 판결과 평판 · 랭크','<div class="rres"><div data-i="1" class="w"><b>⚖️ 무죄</b><em>평판 +30</em></div><div data-i="2" class="m"><b>🤝 감형</b><em>평판 +10</em></div><div data-i="3" class="l"><b>🔨 유죄</b><em>평판 −20</em></div></div><div class="lad" data-i="4"><div class="lad-b"><i style="width:0"></i></div>'+G.cfg.RANKS.map((r,i)=>'<div class="lad-n" data-r="'+i+'"><span>'+r[1]+'</span><small>'+r[2]+'</small><u>'+r[0]+'</u></div>').join('')+'</div><p class="gz-c" data-i="5">내 평판 <b id="repn">100</b> · 쌓이면 랭크가 올라요</p>'),
+   r_fee:RB('🎫 선임비','<div class="tks">'+[1,2,3].map(i=>'<div class="tk" data-i="'+i+'">🎫</div>').join('')+'</div><div class="rgrid g2"><div class="rc" data-i="4"><div class="ri">⏳</div><h4>10분마다 +1장</h4><p>최대 3장까지 저절로 충전</p></div><div class="rc" data-i="5"><div class="ri">⚖️</div><h4>재판 1회 = 1장</h4><p>개시할 때 한 장 사용</p></div></div>'),
+   r_cast:RB('🪑 법정 편성','<div class="rgrid">'+RC(1,'⚖️','판사','법정의 성격 · 약점')+RC(2,'🗂️','검사','공격 스타일 · 난이도')+RC(3,'💼','변호사','방어 스타일 · 스킬')+'</div><p class="gz-c" data-i="4">세 자리를 직접 고르고, 모은 캐릭터가 늘수록 조합도 늘어요</p>')
+  };
+  Object.assign(ART,RULE);
   let host=null,popEl=null;
   function pop(t){popEl.textContent=t;popEl.classList.remove('on');void popEl.offsetWidth;popEl.classList.add('on')}
   X.play=function(){return new Promise(async resolve=>{const s=S(),d=D(),steps=G.data.storySteps();let dead=false,sn=0,curV='';let cin=null;
@@ -89,14 +103,20 @@ G.scene.story=(function(){
     host.addEventListener('click',onTap);dl().node().addEventListener('click',onTap);
     function setScene(v){curV=v;if(ART[v]){art.style.display='block';art.innerHTML=ART[v];const n=art.querySelector('#nm_l');if(n)n.textContent=G.data.cast.LAWYER.name;host.style.background='#000'}
       else{art.style.display='none';art.innerHTML=''}
-      const onStage=['hall','judge','pros','law','gauge','goal','crown','enter'].includes(v);host.style.background=onStage?'transparent':'#000';host.style.pointerEvents='auto';
+      const isR=/^r_/.test(v);const onStage=isR||['hall','judge','pros','law','gauge','goal','crown','enter'].includes(v);host.style.background=onStage?'transparent':'#000';host.style.pointerEvents='auto';
       if(onStage){s.stageEl.classList.remove('rv');['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>{s.slots[r].style.transition='opacity .8s'});
-        if(v==='hall'){['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>s.slots[r].style.opacity=0);s.shot('WIDE',{dur:'cut'})}
+        if(v==='hall'||isR){['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>s.slots[r].style.opacity=0);s.shot('WIDE',{dur:'cut'})}
         if(v==='judge'){s.slots.JUDGE.style.opacity=1;d.look('J');s.pose('JUDGE','main')}
         if(v==='pros'){s.slots.PROSECUTOR.style.opacity=1;d.look('P');s.shot('DUO_PJ',{dur:'normal'})}
         if(v==='law'){s.slots.LAWYER.style.opacity=1;s.shot('WIDE',{dur:'slow'});s.pose('LAWYER','smug');d.setExpr('LAWYER','smirk')}}
       else hideStage()}
-    function fxdo(x){const bl=art.querySelector('#blanket'),th=art.querySelector('#think'),bc=art.querySelector('#bcard');
+    function fxdo(x){
+      if(/^hl:/.test(x)){const n=+x.slice(3);art.querySelectorAll('[data-i]').forEach(el=>{const i=+el.dataset.i;el.classList.toggle('on',i<=n);el.classList.toggle('cur',i===n)});A.beep(660+n*60,.07,.05);
+        const lb=art.querySelector('.lad-b i');if(lb&&n>=4){lb.style.width='50%';art.querySelectorAll('.lad-n').forEach(el=>{if(+el.dataset.r<=2)el.classList.add('hit')});const m=art.querySelector('.lad-n[data-r="2"]');if(m)m.classList.add('me')}return}
+      if(/^needle:/.test(x)){const n=+x.slice(7),nd=art.querySelector('.nd');if(nd){nd.style.left=n+'%';nd.querySelector('em').textContent=n+'%';nd.className='nd '+(n<=30?'ok':n>=100?'bad':'mid')}A.beep(300+n*4,.12,.05);if(n>=100){s.shakeIt(6,300);A.sfx('step',0)}return}
+      if(x==='pulse'){const b=art.querySelector('#lb');if(b)b.classList.add('on');A.beep(880,.12,.06);return}
+      if(x==='spend'){const t=art.querySelectorAll('.tk');if(t.length)t[t.length-1].classList.add('used');A.sfx('paper');return}
+const bl=art.querySelector('#blanket'),th=art.querySelector('#think'),bc=art.querySelector('#bcard');
       if(x==='think'&&th){th.classList.add('on');th.style.opacity=1;A.beep(520,.1,.05);setTimeout(()=>A.beep(390,.14,.05),120)}
       else if(x==='kick'&&bl){bl.animate([{transform:'translateY(0)'},{transform:'translateY(-14px) rotate(-2deg)'},{transform:'translateY(4px) rotate(2deg)'},{transform:'translateY(-10px)'},{transform:'none'}],{duration:420,iterations:4});[0,420,840,1260].forEach((t,j)=>setTimeout(()=>{A.sfx('step',j);pop(j%2?'퍽퍽!':'퍽!')},t))}
       else if(x==='drop')A.sfx('paper');else if(x==='paper')A.sfx('paper');else if(x==='flip'&&bc){bc.style.transform='rotate(-3deg) rotateY(180deg)';A.sfx('paper')}}
@@ -114,7 +134,7 @@ G.scene.story=(function(){
         s.shakeIt(5,260);pop(sn%2?'뚜벅…':'뚜벅!');A.sfx('step',sn);wait=Math.max(wait,700)}
       else if(e.k==='d'){const l=art.querySelector('#doorlight');if(l)l.style.opacity=1;A.beep(90,1.4,.05,'sawtooth');wait=1900;setTimeout(()=>{if(dead)return;const l2=art.querySelector('#doorlight');if(l2)l2.style.opacity=0},1700)}
       else if(e.k==='g'){const f=G.$('flashw');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');pop(e.v==='goal'?'🎯 목표!':'👑 최고 랭크!');A.fanfare();wait=Math.max(wait,800)}
-      if(e.fx)fxdo(e.fx);
+      if(e.fx)String(e.fx).split(' ').forEach(fxdo);
       await G.sleep(wait);if(dead)break;
       await dl().type(String(e.x).replace(/^(뚜벅|저벅)[…\.!]*\s*/,''),{m:1,p:1});if(dead)break;
       if(i===steps.length-1){await G.sleep(500);break}
