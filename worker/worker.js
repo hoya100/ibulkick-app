@@ -11,8 +11,8 @@ const CONFIG = {
     '@cf/google/gemma-3-12b-it',           // 한국어 안정적, 대신 한도를 더 빨리 씀
     '@cf/meta/llama-3.3-70b-instruct-fp8-fast', // 마지막 보루(가장 비쌈)
   ],
-  /* 이 주소에서 온 요청만 허용. 앱 주소(깃허브 페이지)와 안드로이드 앱 주소. 배포 후 본인 주소로 바꾸세요. */
-  ALLOWED_ORIGINS: ['https://hoya100.github.io', 'https://localhost', 'capacitor://localhost', 'http://localhost'],
+  /* 이 주소에서 온 요청만 허용. 앱 주소(깃허브 페이지)와 안드로이드 앱 주소('null' = 내 컴퓨터에서 파일로 직접 연 앱). 배포 후 본인 주소로 바꾸세요. */
+  ALLOWED_ORIGINS: ['https://hoya100.github.io', 'https://localhost', 'capacitor://localhost', 'http://localhost', 'null'],
   RATE_MAX: 20, RATE_WINDOW_SEC: 600,   // 같은 사람이 10분에 20번까지(재판 1번 = 3번 호출)
   MAX_BODY: 12000,                       // 요청 최대 크기(글자)
   TEMPERATURE: 0.9,
