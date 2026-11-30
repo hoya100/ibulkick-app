@@ -937,6 +937,11 @@ G.data.combos={
  j_main:[{d:0,pose:'main',rate:5}],
  j_sigh:[{d:0,pose:'sigh',rate:6,sfx:'sigh'}],
  j_sleep:[{d:0,pose:'sigh',rate:6,sfx:'sigh'},{d:850,pose:'sleep',rate:10,expr:'asleep',look:'JSLEEP',thud:1,flinch:.3}],
+ j_watch:[{d:0,pose:'watch',rate:7,expr:'glance'},{d:1900,pose:'main',rate:5,expr:'neutral'}],
+ j_yawn:[{d:0,pose:'sigh',rate:7,expr:'yawn',sfx:'sigh'},{d:1700,expr:'neutral'}],
+ j_rub:[{d:0,pose:'rub',rate:8,expr:'asleep'},{d:1500,pose:'main',rate:5,expr:'neutral'}],
+ j_sip:[{d:0,pose:'sip',rate:6},{d:1900,pose:'main',rate:5}],
+ j_stretch:[{d:0,pose:'stretch',rate:5,expr:'yawn'},{d:1800,pose:'main',rate:5,expr:'neutral'}],
  j_gavel:[{d:0,pose:'gavUp',rate:9,look:'JGAV',sfx:'rumble'},{d:520,pose:'gavHit',rate:55,look:'JGHIT',flinch:.6,thud:1,expr:'angry'},{d:1150,pose:'main',rate:5,look:'J'}]
 };
 /* 말하는 속도: 검사=빠르고 날카롭게 / 변호사=여유 / 판사=느리고 무겁게. m=글자 간격 배수, p=쉼표·마침표 뒤 멈춤 배수, gap=말 시작 전 뜸(ms) */
@@ -944,6 +949,9 @@ G.data.tempo={
  base:{P:{m:.85,p:.6,gap:90},L:{m:1,p:1,gap:200},J:{m:1.3,p:1.5,gap:380}},
  combo:{l_despair:{m:1.8,gap:0},j_write:{m:1.35,p:1.5,gap:0},p_slam:{m:.5,p:.25,gap:50},p_ask:{m:.95,p:1.1,gap:140},p_panic:{m:1.15,p:1.4,gap:220},l_cross:{m:1.12,p:1.2,gap:260},l_panic:{m:1.2,p:1.5,gap:240},j_sleep:{m:1.7,p:1.8,gap:520},j_sigh:{m:1.5,p:1.7,gap:460},j_gavel:{m:.95,p:1,gap:160}}
 };
+
+/* 지문 전용 표정(시선 내리기·하품) — 표정 표에 덧붙인다 */
+if(G.data.expr){G.data.expr.glance={label:'힐끗',mouth:'flat',brow:0,lid:.45,gx:-3,gy:3,fx:[]};G.data.expr.yawn={label:'하품',mouth:'open',brow:2,lid:1,gx:0,gy:0,fx:[]}}
 
 /* 도트 캐릭터 엔진(pixel_hd). 원본 templates.py 의 SPRITES_JS. 전역 D(캐릭터 데이터)를 읽는다. */
 const D=G.data;
@@ -1425,7 +1433,12 @@ const HD_POSES={
   sleep:{docs:1,desk:1,ty:22,lean:70,tilt:8,turn:-2,la:1,lx:HDX-30,ly:166,ra:1,rx:HDX+30,ry:166},
   gavUp:{docs:.5,desk:1,ty:0,lean:-3,tilt:-3,turn:-4,la:1,lx:HDX-46,ly:150,ra:1,rx:HDX+56,ry:78,gon:1,gv:24},
   gavHit:{docs:.5,desk:1,ty:5,lean:6,tilt:2,turn:-6,la:1,lx:HDX-46,ly:150,ra:1,rx:HDX+36,ry:150,gon:1,gv:-62,burst:1},
-  write:{docs:.6,desk:.5,ty:14,lean:12,tilt:10,turn:-3,la:1,lx:HDX-40,ly:152,ra:1,rx:HDX+14,ry:150,jit:.35}},
+  write:{docs:.6,desk:.5,ty:14,lean:12,tilt:10,turn:-3,la:1,lx:HDX-40,ly:152,ra:1,rx:HDX+14,ry:150,jit:.35},
+  /* 지문(괄호 속 행동)에 맞춘 동작: 손목시계 힐끗 · 눈 비비기 · 차 마시기 · 기지개 */
+  watch:{docs:.6,ty:12,lean:6,tilt:5,turn:-3,la:1,lx:HDX-46,ly:156,ra:1,rx:HDX+8,ry:100},
+  rub:{docs:.6,ty:13,lean:6,tilt:-2,turn:-3,la:1,lx:HDX-46,ly:156,ra:1,rx:HDX+4,ry:58,jit:.5},
+  sip:{docs:.6,ty:12,lean:2,tilt:4,turn:-3,la:1,lx:HDX-46,ly:156,ra:1,rx:HDX+7,ry:84},
+  stretch:{docs:.6,ty:8,lean:-5,tilt:-5,turn:-3,la:1,lx:HDX-54,ly:66,ra:1,rx:HDX+54,ry:66}},
  PROSECUTOR:{
   main:{desk:0,ty:3,turn:3,la:1,lx:HDX+26,ly:146,ra:1,rx:HDX-26,ry:150},
   windup:{desk:0,turn:5,lean:-5,tilt:2,ty:0,la:1,lx:HDX-40,ly:164,ra:1,rx:HDX+40,ry:86},
@@ -1471,7 +1484,8 @@ function hdBust(el,key){const F=hdBuildFigure(key),cvs=document.createElement('c
   if(cur.desk>.02){const top=Math.round(200-cur.desk*46),K=F.key==='PROSECUTOR'?['#3a0f0c','#a8402c','#e58a62','#7a2a1d']:['#2a1608','#8f5a30','#e0a86e','#6f4222'];c.fillStyle=K[0];c.fillRect(-2,top-2,180,206-top);c.fillStyle=K[1];c.fillRect(-2,top,180,206-top);c.fillStyle=K[2];c.fillRect(-2,top,180,3);c.fillStyle=K[3];c.fillRect(-2,top+16,180,2)}
   if(cur.gon>.5){const x=hr[0]-CXo,y=hr[1]-CYo;c.save();c.translate(x,y);c.rotate(cur.gv*Math.PI/180);c.fillStyle='#2a1608';c.fillRect(-4,-34,8,38);c.fillStyle='#8a5a2c';c.fillRect(-2.5,-33,5,36);
    c.fillStyle='#2a1608';c.fillRect(-14,-46,28,14);c.fillStyle='#b07a3e';c.fillRect(-12.5,-44.5,25,11);c.fillStyle='#e8c25a';c.fillRect(-9,-44.5,3,11);c.fillRect(6,-44.5,3,11);c.fillStyle='#ffffff55';c.fillRect(-12.5,-44.5,25,3);c.restore()}
-  if(cur.pl>.5){const x=hl[0]-CXo,y=hl[1]-CYo,a=cur.pa*Math.PI/180,len=17;c.lineCap='round';c.strokeStyle='#2a1020';c.lineWidth=6;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);c.stroke();c.strokeStyle=rgb(SK.base);c.lineWidth=3.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);c.stroke()}
+  if(F.poseName==='watch'&&armR){const x=hr[0]-CXo,y=hr[1]-CYo;c.fillStyle='#2a1608';c.fillRect(x-7,y-4,10,8);c.fillStyle='#e8c25a';c.fillRect(x-6,y-3,8,6);c.fillStyle='#fffbe8';c.fillRect(x-4,y-2,4,4);c.fillStyle='#2a1608';c.fillRect(x-3,y-1,1,2);c.fillRect(x-3,y,2,1)}
+ if(cur.pl>.5){const x=hl[0]-CXo,y=hl[1]-CYo,a=cur.pa*Math.PI/180,len=17;c.lineCap='round';c.strokeStyle='#2a1020';c.lineWidth=6;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);c.stroke();c.strokeStyle=rgb(SK.base);c.lineWidth=3.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);c.stroke()}
   if(cur.burst>.03){const pk=F.key==='PROSECUTOR',x=hr[0]-CXo,y=(pk?Math.max(hr[1],162)+3:hr[1])-CYo,b=cur.burst;c.lineCap='butt';for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.3,r0=7+(1-b)*10,r1=r0+8+b*12;c.strokeStyle=i%2?'#fff':'#ffd23f';c.lineWidth=2;c.beginPath();c.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);c.lineTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);c.stroke()}}}
  function draw(){const tn=cur.turn,dT=Math.round(tn*.3),ty=Math.round(cur.ty);let ln=cur.lean,tl=cur.tilt,jx=0,jy=0;
   if(cur.doze>.02){ln+=Math.sin(t*1.5)*cur.doze;tl+=Math.sin(t*1.1)*cur.doze*.6}
@@ -2124,8 +2138,14 @@ G.engine.Director=(function(){
   /* 같은 동작이 연달아 반복되지 않도록, 후보 중에서 직전과 다른 것을 무작위로 고른다 */
   const LASTC={};
   const vary=(role,list)=>{const o=list.filter(x=>x!==LASTC[role]&&CD()[x]),c=(o.length?o:list)[Math.floor(Math.random()*(o.length||list.length))];LASTC[role]=c;return c};
+  /* 대사 속 괄호 지문 "(시계를 힐끗 보며)"를 읽어서 실제 동작으로 바꾼다. 말하는 사람에게 해당하는 동작만 인정. */
+  const DIRS={J:[[/시계|손목/,'j_watch'],[/하품/,'j_yawn'],[/눈을?\s*비비|눈이 따가/,'j_rub'],[/기지개|어깨를 (돌|주무)|목을 (돌|풀)/,'j_stretch'],[/보리차|커피|차를|물을|한 모금|마시/,'j_sip'],[/서류|넘기|펜|메모|사각|적으며/,'j_write'],[/한숨|하아|하…|이마|머리를 짚/,'j_sigh']],
+    P:[[/덮|탁/,'p_slap'],[/안경|넥타이|소매|단추|옷깃/,'p_adjust'],[/가리키|손가락|삿대/,'p_point'],[/주먹|부들|떨리/,'p_fist'],[/팔짱/,'p_cross'],[/시선을 피|고개를 돌|외면/,'p_away'],[/턱/,'p_chin']],
+    L:[[/으쓱/,'l_shrug'],[/머리|머릿결|넘기/,'l_flip'],[/손을 (흔|휘)|손사래|휘휘/,'l_wave'],[/턱을 괴/,'l_chin'],[/검지|손가락/,'l_point'],[/팔짱|뒤로 기대|젖히/,'l_lean'],[/씩|웃으며|미소|윙크|찡긋/,'l_lean2']]};
+  const dirCombo=(st,k)=>{const m=String(st.t||'').match(/[(（]([^)）]{1,24})[)）]/g);if(!m)return null;const list=DIRS[k]||[];for(const g of m)for(const [re,name] of list)if(re.test(g)&&CD()[name])return name;return null};
   D.chooseCombo=function(st,n,steps,mode,card){const r=D._choose(st,n,steps,mode,card),c=KEY[st.s]||'J';
     if(st.pose&&CD()[st.pose])return r;
+    {const dc=dirCombo(st,c);if(dc){LASTC[c]=dc;return dc}}
     if(mode==='debate'||!mode){
       if(r==='p_slam')return vary('P',['p_slam','p_point','p_fist','p_slap','p_slam']);
       if(r==='p_ask')return vary('P',['p_ask','p_ask','p_point','p_chin','p_adjust']);
