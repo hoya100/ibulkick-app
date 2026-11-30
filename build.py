@@ -6,7 +6,7 @@ css=rd('css/tokens.css')+'\n'+rd('css/base.css')+'\n'+rd('css/ui.css')
 ORDER=['js/core.js','js/data/cast.js','js/data/backgrounds.js','js/data/config.js','js/data/story.js','js/data/combos.js',
  'js/engine/sprites.js','js/engine/background.js','js/engine/hdcourt.js','js/engine/fx.js','js/engine/stage.js','js/engine/idle.js','js/engine/audio.js','js/engine/dialog.js','js/engine/director.js',
  'js/game/script.js','js/game/state.js','js/ui.js',
- 'js/scenes/trial.js','js/scenes/verdict.js','js/scenes/flash.js','js/scenes/story.js','js/scenes/office.js','js/scenes/lobby.js','js/scenes/title.js','js/app.js']
+ 'js/scenes/wait.js','js/scenes/trial.js','js/scenes/verdict.js','js/scenes/flash.js','js/scenes/story.js','js/scenes/office.js','js/scenes/lobby.js','js/scenes/title.js','js/app.js']
 js='\n'.join(rd(p) for p in ORDER).replace('</script','<\\/script')+'\nG.app.init();\n'
 html=rd('index.src.html').replace('/*__CSS__*/',css).replace('/*__JS__*/',js)
 os.makedirs(os.path.join(R,'dist'),exist_ok=True)

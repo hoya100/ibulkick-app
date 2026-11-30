@@ -47,14 +47,9 @@ G.scene.trial=(function(){
 
   /* ---------- 대기 연출: 판사가 서류를 살피며 고민하는 동안 AI(또는 예비 대본) 응답을 기다린다 ---------- */
   const WAIT_PRE={p1:'재판관이 접수된 소장을 펼쳐 놓고\n쟁점을 하나씩 짚어 보고 있습니다.',p2:'재판관이 방금 들은 1차 변명을 곱씹으며\n다음 심문을 준비하고 있습니다.',verdict:'재판관이 모든 변론과 증거를 검토하며\n최종 판결을 깊이 고민하고 있습니다.'};
-  async function waitScene(kind,work,src){const s=S(),d=D();d.clearCombo();dl().hide();G.ui.hud(null);setCaption('');resetStagePoses();
-    if((kind==='p2'||kind==='verdict')&&src&&src!=='JUDGE'){d.look(src==='P'?'PPUSH':'LPUSH',{dur:'cut'});d.look('JPUSH',{dur:1700,ease:'inOut'})}
-    else{s.shot('WIDE',{dur:'cut'});setTimeout(()=>d.look('JPUSH',{dur:18000,ease:'out'}),1200)}
-    const txt=WAIT_PRE[kind];G.$('cover').style.transition='opacity .6s';
-    const t0=performance.now();setCaption(txt);const poses=['write','main','sigh','write'];let pi=0;const iv=setInterval(()=>{if(!alive)return;s.pose('JUDGE',poses[pi++%poses.length],{rate:5});if(pi%2)s.figs.JUDGE.setJit(.2);else s.figs.JUDGE.setJit(0)},1900);
-    s.pose('JUDGE','write',{rate:5});D().setExpr('JUDGE','neutral');
-    let out;try{out=await work}finally{clearInterval(iv)}
-    const rest=2600-(performance.now()-t0);if(rest>0)await G.sleep(rest);setCaption('');s.figs.JUDGE.setJit(0);return out}
+  async function waitScene(kind,work,src){const d=D();d.clearCombo();dl().hide();G.ui.hud(null);setCaption('');resetStagePoses();
+    let out;try{out=await G.scene.wait.run(kind,work,WAIT_PRE[kind])}finally{G.scene.wait.stop()}
+    return out}
   function resetStagePoses(){const s=S();s.pose('LAWYER','smug',{snap:true});s.pose('PROSECUTOR','main',{snap:true});s.pose('JUDGE','main',{snap:true});['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>D().setExpr(r,'neutral'))}
 
   /* ---------- 오프닝 인트로: 문 열림 → 입장 → 착석 → 전체 샷 ---------- */
@@ -151,6 +146,6 @@ G.scene.trial=(function(){
     G.scene.verdict.show(card,res,{live:true});}
   const cardData=v=>({title:v.title,name:ST.run.case_name,crime:v.crime,sentence:v.sentence,badge:v.badge,ruling:C.RULING_LABEL[v.ruling]});
   T.cardData=cardData;
-  T.exit=function(){alive=false;D().abort();tm&&tm.stop();G.paused=false;G.ui.closeModal();G.ui.hud(null);dl().hide();G.$('shout').className='';setCaption('');G.$('vig').style.opacity=0;S().stageEl.classList.remove('rv','slowmo');ST.resetRun();G.scene.lobby.show()};
+  T.exit=function(){alive=false;G.scene.wait.stop();D().abort();tm&&tm.stop();G.paused=false;G.ui.closeModal();G.ui.hud(null);dl().hide();G.$('shout').className='';setCaption('');G.$('vig').style.opacity=0;S().stageEl.classList.remove('rv','slowmo');ST.resetRun();G.scene.lobby.show()};
   T.abortSilently=()=>{alive=false;D().abort()};
   return T})();
