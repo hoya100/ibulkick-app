@@ -97,6 +97,9 @@ G.scene.lobby=(function(){
   /* ================= 편성: 내 법정 3자리(검사·판사·변호사) + 역할별 후보 목록 ================= */
   const ROLE={PROSECUTOR:{t:'검사',c:'#e0584f',ic:'🗡️',eff:'공격 스타일과 난이도가 바뀌어요',desc:'냉정한 팩트 폭격기 — 증거를 던져요'},JUDGE:{t:'판사',c:'#9a78e6',ic:'🔨',eff:'법정 성격이 바뀌어요 (어떤 변명에 약한지)',desc:'나른한 퇴근 요정 — 졸리면 관대해져요'},LAWYER:{t:'변호사',c:'#4aa8f0',ic:'🛡️',eff:'방어 스타일과 고유 스킬이 바뀌어요',desc:'능청스러운 포장 장인 — 내 편이에요'}};
   function bust(el,k){try{const f=hdBust(el,k);if(f&&f.pose)f.pose(k==='LAWYER'?'smug':'main',{snap:true})}catch(e){el.textContent='🙂'}}
+  /* 판사 읽기 노트: 재판에서 단서를 맞힌 태도만 기록된다(미발견은 ???) */
+  function judgeNote(){const JP=G.cfg.JUDGE_PROFILE.JUDGE,hits=ST.readHits(),LB={bold:'😏 뻔뻔',tears:'😭 눈물',logic:'🔍 논리'};
+    return '<div class="rec read-note"><b>🔎 판사 읽기 노트 · '+JP.type+'</b><div class="sub">'+JP.hint+'</div>'+Object.keys(LB).map(k=>'<div class="rn">'+LB[k]+' → '+(hits[k]?JP.tells[k]+' <em>×'+hits[k]+'</em>':'???  <small>아직 못 맞혔어요</small>')+'</div>').join('')+'<div class="sub">재판 중 변명 화면에 뜨는 판사의 표정 단서를 보고 알맞은 태도를 고르면 노트가 채워져요.</div></div>'}
   L.cast=function(sel){sel=sel||'JUDGE';const b=page('법정 편성',{tab:'cast',theme:'plum'}),N=G.data.cast,order=['PROSECUTOR','JUDGE','LAWYER'],R=ROLE[sel];
     b.innerHTML='<div class="cs-head"><b>내 법정</b><span>이 세 명이 재판을 맡아요</span></div>'
       +'<div class="cs-slots" id="cs_slots"></div>'
@@ -104,6 +107,7 @@ G.scene.lobby=(function(){
       +'<div class="cs-sec"><h3 style="color:'+R.c+'">'+R.ic+' '+R.t+' 후보</h3><small>'+R.eff+'</small></div>'
       +'<div class="cs-cands" id="cs_c"></div>'
       +'<div class="rec"><b>'+G.esc(N[sel].name)+'</b> · '+R.desc+'</div>'
+      +(sel==='JUDGE'?judgeNote():'')
       +'<div class="cs-cta"><button class="btn main big" id="cs_go">⚖️ 이 편성으로 재판 개시</button></div>';
     const slots=b.querySelector('#cs_slots');
     order.forEach(k=>{const r=ROLE[k],c=G.el('button','cs-slot'+(k===sel?' sel':''),'<span class="rl" style="background:'+r.c+'">'+r.t+'</span><div class="cp"></div><b>'+G.esc(N[k].name)+'</b><i class="ck">✓ 편성됨</i>',slots);c.style.setProperty('--rc',r.c);

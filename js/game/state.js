@@ -10,6 +10,7 @@ G.state=(function(){
   /* ---- 점진 해금: 재판 횟수(trials)로 기능이 열린다 ---- */
   X.unlocked=k=>S.profile.trials>=(C.UNLOCK[k]||0);
   X.unlockNeed=k=>Math.max(0,(C.UNLOCK[k]||0)-S.profile.trials);
+  X.readHit=function(st){S.jr=S.jr||{};S.jr[st]=(S.jr[st]||0)+1;X.save()};X.readHits=()=>S.jr||{};
   X.newUnlocks=function(){S.ul=S.ul||{};const keys=Object.keys(C.UNLOCK);
     if(!S.ul_init){keys.forEach(k=>{if(X.unlocked(k))S.ul[k]=1});S.ul_init=1;X.save();return []}
     const out=keys.filter(k=>X.unlocked(k)&&!S.ul[k]);out.forEach(k=>S.ul[k]=1);if(out.length)X.save();return out};
