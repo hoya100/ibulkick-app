@@ -631,6 +631,7 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 @media (min-aspect-ratio:1/1) and (min-width:640px){
  .cv-main{flex-direction:row}.cv-stage{flex:0 0 44%;padding:8px 52px}.cv-fig{width:min(100%,300px)}
  .cv-info{padding:10px 16px 16px}}
+.dexseg{gap:3px!important}.dexseg .btn{padding:0 2px!important;font-size:12px!important;white-space:nowrap}
 </style></head><body>
 <div id="stage">
  <div id="cine"></div>
@@ -702,8 +703,8 @@ G.cfg={
   SPECIAL:{night:{icon:'🌙',name:'야간 법정',desc:'밤 10시~새벽 5시에만 열려요. 어두운 법정, 졸린 판사는 더 대담한 변명에 약해요. 합의금 🪙 60',coin:60,from:22,to:5,weights:{bold:.8,tears:.1,logic:.1}},
           chat:{icon:'⚡',name:'빠른 재판',desc:'변명은 80자, 시간은 45초! 짧고 빠르게 끝내는 속전속결 재판. 합의금 🪙 40',coin:40,max:80,sec:45}},
   GUILT_START:50, LAST_STAND_AT:90, TIMER_SEC:90,
-  UNLOCK:{stance:1,dex:1,evidence:3,cast:5,shop:7,office:10,chars:10,daily:12},   /* 기능이 열리는 재판 횟수(설계서 8절) */
-  UNLOCK_NAME:{stance:'태도 선택',dex:'도감',evidence:'증거 카드',cast:'법정 편성·판사 읽기',shop:'상점',office:'사무소',chars:'캐릭터 탭',daily:'오늘의 사건'},
+  UNLOCK:{stance:1,dex:1,evidence:3,cast:5,shop:7,office:10,chars:7,daily:12},   /* 기능이 열리는 재판 횟수(설계서 8절) */
+  UNLOCK_NAME:{stance:'태도 선택',dex:'도감',evidence:'증거 카드',cast:'법정 편성·판사 읽기',shop:'상점',office:'퀘스트',chars:'캐릭터 탭',daily:'오늘의 사건'},
   CARD_EFFECT:{JUDGE:{'드립':-12,'감정':-7,'사실':-4}},   /* 판사별 증거 카드 효과(게이지 변화). 졸린 서판결은 웃기면 관대 */
   /* 판사 읽기: 판사는 그때그때 기분(mood)이 바뀌고, 기분은 표정·행동 단서로 드러난다. 기분에 맞는 태도를 고르면 게이지가 더 내려간다(5판 이후) */
   JUDGE_PROFILE:{JUDGE:{type:'졸린형',bonus:-6,weights:{bold:.5,tears:.25,logic:.25},
@@ -3571,9 +3572,14 @@ G.scene.lobby=(function(){
     return '<button class="chip wl" data-go="shop">⚖️ '+pips()+(eta!=null?'<small>'+fmtT(eta)+'</small>':'')+'<em>＋</em></button><span class="chip wl">🪙 <b>'+coin()+'</b></span><span class="chip wl">🔨 <b>'+ST.gold()+'</b></span>'}
   function leave(){clearInterval(iv);iv=null;G.scene.office.stop();G.$('cine').innerHTML='';G.engine.Director.abort();G.engine.dialog.hide();G.ui.hud(null);G.$('cover').style.opacity=0}
   function tick(fn){clearInterval(iv);iv=setInterval(fn,1000)}
-  const TABS=[['home','🏠','홈'],['cast','⚖️','편성'],['chars','🎭','캐릭터'],['shop','🛒','상점'],['dex','📚','도감'],['office','🏢','사무소']];
+  const TABS=[['home','🏠','홈'],['chars','🎭','캐릭터'],['shop','🛒','상점'],['dex','📚','도감']];
+  const INTRO={chars:['🎭','캐릭터','판사·변호사·검사와 친해지는 곳이에요.',['<b>인물</b> — 호감도를 올리면 프로필·에피소드가 열려요','<b>🎒 장비</b> — 뽑기로 얻은 조수·조명과 아이템을 고르는 곳']],
+    shop:['🛒','상점','재판에 필요한 걸 사고 뽑는 곳이에요.',['<b>상점</b> — 변호사 선임비 충전, 법정 아이템 구매','<b>뽑기</b> — 조수·조명을 얻어요 (장비는 캐릭터 탭에서 고르기)','🪙 합의금은 재판·출석·퀘스트로 모아요']],
+    dex:['📚','도감','내가 쌓아 온 흑역사의 기록실이에요.',['<b>칭호·기록</b> — 받은 칭호와 지난 판결 다시 보기','<b>유형</b> — 만난 흑역사 종류 모으기','<b>업적·통계</b> — 달성 보상과 내 재판 성적']]};
+  function intro(id){const I=INTRO[id],sn=ST.data.tabsSeen=ST.data.tabsSeen||{};if(!I||sn[id])return;sn[id]=1;ST.save();
+    setTimeout(()=>{const m=G.ui.modal('<h3>'+I[0]+' '+I[1]+'</h3><div class="sub" style="text-align:left">'+I[2]+'<ul style="margin:8px 0 0;padding-left:18px;line-height:1.7">'+I[3].map(x=>'<li>'+x+'</li>').join('')+'</ul></div><div class="acts"><button class="btn main" id="in_ok">알겠어요</button></div>');m.querySelector('#in_ok').onclick=()=>G.ui.closeModal()},250)}
   function nav(active,parent){const n=G.el('nav','nav','',parent);
-    TABS.forEach(([id,ic,t])=>{const lk=id!=='home'&&!ST.unlocked(id),b=G.el('button','nv'+(id===active?' on':'')+(lk?' lk':''),'<span class="ic">'+(lk?'🔒':ic)+'</span><span>'+t+'</span>'+(id==='office'&&!lk&&ST.achReady()?'<i class="dot" style="position:absolute;top:6px;right:22%;width:9px;height:9px;border-radius:50%;background:#e0584f"></i>':''),n);
+    TABS.forEach(([id,ic,t])=>{const lk=id!=='home'&&!ST.unlocked(id),b=G.el('button','nv'+(id===active?' on':'')+(lk?' lk':''),'<span class="ic">'+(lk?'🔒':ic)+'</span><span>'+t+'</span>'+(id==='dex'&&!lk&&ST.achReady()?'<i class="dot" style="position:absolute;top:6px;right:22%;width:9px;height:9px;border-radius:50%;background:#e0584f"></i>':''),n);
       b.onclick=()=>{if(lk){A.sfx('tap');G.ui.toast('🔒 '+G.cfg.UNLOCK_NAME[id]+'은(는) 재판을 '+ST.unlockNeed(id)+'판 더 받으면 열려요!');return}if(id!==active){A.sfx('tap');L.go(id)}}});return n}
   /* 전체 화면 페이지: 위 제목줄(◀ 뒤로 · 제목 · 지갑) / 가운데 본문(스크롤) / 아래 탭(선택) */
   function page(title,o){o=o||{};leave();const scr=G.ui.screen('','pg th-'+(o.theme||'plum'));
@@ -3581,10 +3587,10 @@ G.scene.lobby=(function(){
     if(o.back){const b=G.el('button','pg-back','◀',top);b.onclick=()=>{A.sfx('tap');L.go(o.back)}}
     G.el('h1','',G.esc(title),top);const w=G.el('div','pg-wl','',top);
     const body=G.el('main','pg-body','',scr);const inner=G.el('div','pg-in','',body);
-    if(o.tab)nav(o.tab,scr);
+    if(o.tab){nav(o.tab,scr);intro(o.tab)}
     const refresh=()=>{w.innerHTML=wallet();w.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{A.sfx('tap');L.go(b.dataset.go)});if(o.tickFn)o.tickFn()};
     refresh();tick(refresh);return inner}
-  L.go=function(id){({home:L.show,quest:L.quest,cast:L.cast,chars:L.chars,shop:L.shop,dex:L.dex,office:L.office,profile:L.profile,settings:L.settings})[id]()};
+  L.go=function(id){({home:L.show,quest:L.quest,cast:L.cast,chars:L.chars,gear:L.gear,shop:L.shop,dex:L.dex,office:L.office,profile:L.profile,settings:L.settings})[id]()};
 
   /* ================= 홈 ================= */
   L.show=function(){leave();ST.regen();A.bgm('lobby');setTimeout(()=>{if(G._summon){const so=G._summon;G._summon=null;L.summonModal(so)}const nu=ST.newUnlocks();if(nu.length)G.ui.toast('🔓 새 기능 열림: '+nu.map(k=>G.cfg.UNLOCK_NAME[k]).join(', ')+'!')},700);const scr=G.ui.screen('','lobby');G.scene.office.mount();
@@ -3694,7 +3700,7 @@ G.scene.lobby=(function(){
      +'<div class="rec"><b>🎬 에피소드</b>'+c.eps.map((e,i)=>({e:e,i:i})).sort((a,b)=>a.e.lv-b.e.lv).map(({e,i})=>{const id=sel+':'+i,ok=lv>=e.lv,seen=ST.epSeen(id);return '<div class="ep-row"><span>'+(ok?(seen?'✅ ':'▶ ')+G.esc(e.title):'🔒 ??? <small>Lv.'+e.lv+'</small>')+'</span>'+(ok?'<button class="btn sm main" data-ep="'+i+'">'+(seen?'다시 보기':'보기')+'</button>':'')+'</div>'}).join('')+'</div>'
      +'<div class="rec"><b>🔗 관계</b>'+G.data.rels.filter(r=>r.a===sel||r.b===sel).map(r=>{const o=r.a===sel?r.b:r.a,ok=ST.favLv(r.a)>=r.need&&ST.favLv(r.b)>=r.need;return '<div class="rn">'+(ok?'<b>'+r.name+'</b> · '+G.esc(N[o].name)+'<br>'+r.t:'🔒 '+G.esc(N[o].name)+'와의 관계 <small>두 사람 모두 Lv.'+r.need+' 필요</small>')+'</div>'}).join('')+'</div>';
     b.style.overflow='hidden';b.style.padding='0';
-    b.innerHTML='<div class="cv" style="--rc:'+R.c+'"><div class="cv-tabs">'+ORD.map(k=>'<button class="cv-tab'+(k===sel?' on':'')+'" data-k="'+k+'" style="--rc:'+ROLE[k].c+'">'+ROLE[k].t+'</button>').join('')+'</div>'
+    b.innerHTML='<div class="cv" style="--rc:'+R.c+'"><div class="cv-tabs">'+ORD.map(k=>'<button class="cv-tab'+(k===sel?' on':'')+'" data-k="'+k+'" style="--rc:'+ROLE[k].c+'">'+ROLE[k].t+'</button>').join('')+'<button class="cv-tab" id="cv_gear" style="--rc:#c9a24a">🎒 장비</button></div>'
      +'<div class="cv-main"><div class="cv-stage"><button class="cv-arrow l" aria-label="이전">‹</button><div class="cv-fig'+(dir?' sl'+dir:'')+'"><div class="cp"></div></div><button class="cv-arrow r" aria-label="다음">›</button>'
      +'<div class="cv-name"><span class="rl" style="background:'+R.c+'">'+R.t+'</span><b>'+G.esc(N[sel].name)+'</b><small>'+c.ico+' '+c.tag+'</small>'
      +'<div class="fav"><span>💗 Lv.'+lv+(nx==null?' MAX':'')+'</span><div class="fb"><i style="width:'+pct+'%"></i></div><small>'+pt+(nx==null?'':'/'+nx)+'</small></div></div>'
@@ -3703,7 +3709,8 @@ G.scene.lobby=(function(){
     bust(b.querySelector('.cv-fig .cp'),sel);
     const go=d=>{A.sfx('tap');L.chars(ORD[(idx+d+ORD.length)%ORD.length],d>0?'R':'L')};
     b.querySelector('.cv-arrow.l').onclick=()=>go(-1);b.querySelector('.cv-arrow.r').onclick=()=>go(1);
-    b.querySelectorAll('.cv-tab').forEach(x=>x.onclick=()=>{if(x.dataset.k!==sel){A.sfx('tap');const t=ORD.indexOf(x.dataset.k);L.chars(x.dataset.k,t>idx?'R':'L')}});
+    b.querySelectorAll('.cv-tab[data-k]').forEach(x=>x.onclick=()=>{if(x.dataset.k!==sel){A.sfx('tap');const t=ORD.indexOf(x.dataset.k);L.chars(x.dataset.k,t>idx?'R':'L')}});
+    b.querySelector('#cv_gear').onclick=()=>{A.sfx('tap');L.gear()};
     {let x0=null,y0=0;const st=b.querySelector('.cv-stage');st.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});st.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4)go(dx<0?1:-1)},{passive:true});
       let m0=null;st.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')m0=e.clientX});st.addEventListener('pointerup',e=>{if(m0==null)return;const dx=e.clientX-m0;m0=null;if(Math.abs(dx)>70)go(dx<0?1:-1)})}
     b.querySelectorAll('[data-ep]').forEach(x=>x.onclick=()=>{A.sfx('ok');const i=+x.dataset.ep;G.scene.episode.play(sel+':'+i,c.eps[i])})};
@@ -3730,7 +3737,7 @@ G.scene.lobby=(function(){
 
   /* ================= 상점 ================= */
   L.shop=function(tab){tab=tab||'shop';const b=page('상점',{tab:'shop',theme:'gold'});ST.regen();const SH=G.data.shop,full=ST.data.fee>=C.FEE_MAX,eta=ST.feeEta();
-    const TB=[['shop','🛒 상점'],['pull','🎰 뽑기'],['bag','🎒 내 가방']];
+    const TB=[['shop','🛒 상점'],['pull','🎰 뽑기']];
     let h='<div class="tabs">'+TB.map(t=>'<button class="tb'+(t[0]===tab?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
     if(tab==='shop'){
       h+='<h3>⚖️ 변호사 선임비</h3><div class="rec"><div class="row"><b>보유 '+ST.data.fee+' / '+C.FEE_MAX+'</b><span class="sub">'+(eta!=null?'다음 +1까지 '+fmtT(eta):'가득 참')+'</span></div><div class="sub">10분마다 1개씩 자동으로 충전돼요.</div></div>'
@@ -3746,10 +3753,6 @@ G.scene.lobby=(function(){
         return '<div class="rec"><b>'+P.name+'</b> · '+cost+(P.pity?' · 천장 '+P.pity+'회 (신규 조수·조명 보장) <small>현재 '+((ST.data.pity||{})[id]||0)+'/'+P.pity+'</small>':'')+'<div class="acts"><button class="btn main" data-pull="'+id+'" '+(ST.canPay(P.cost)?'':'disabled')+'>🎰 1회 뽑기 ('+cost+')</button></div>'
         +'<details><summary>확률표 보기</summary><table class="odds">'+P.pool.map(e=>'<tr><td>'+name(e)+'</td><td>'+(e[2]/tot*100).toFixed(1)+'%</td></tr>').join('')+'</table><div class="sub">중복 조수·조명은 🪙 '+SH.dupCoin+'로 바뀌어요.</div></details></div>'}).join('')
        +'<div class="sub">🪙는 재판·출석·오늘의 사건으로 모아요. 🔨는 상점에서 테스트 구매로 받을 수 있어요(데모).</div>';
-    }else{
-      h+='<h3>🧑‍💼 조수 <small>(1명 선택)</small></h3><div class="sgrid">'+Object.keys(SH.asst).map(k=>{const a=SH.asst[k],own=ST.own('asst',k),eq=ST.eq('asst')===k;return '<div class="item'+(own?'':' lockg')+'"><div class="ic">'+a.ic+'</div><b>'+a.n+'</b><small>'+a.fx+'</small>'+(own?'<button class="btn sm '+(eq?'main':'')+'" data-eq="asst:'+k+'">'+(eq?'✓ 함께하는 중':'함께하기')+'</button>':'<small>🔒 뽑기로 획득</small>')+'</div>'}).join('')+'</div>'
-       +'<h3>💡 법정 조명</h3><div class="sgrid"><div class="item"><div class="ic">⚪</div><b>기본</b><button class="btn sm '+(ST.eq('themes')?'':'main')+'" data-eq="themes:">'+(ST.eq('themes')?'적용':'✓ 적용 중')+'</button></div>'+Object.keys(SH.themes).map(k=>{const t=SH.themes[k],own=ST.own('themes',k),eq=ST.eq('themes')===k;return '<div class="item'+(own?'':' lockg')+'"><div class="ic">'+t.ic+'</div><b>'+t.n+'</b>'+(own?'<button class="btn sm '+(eq?'main':'')+'" data-eq="themes:'+k+'">'+(eq?'✓ 적용 중':'적용')+'</button>':'<small>🔒 뽑기로 획득</small>')+'</div>'}).join('')+'</div>'
-       +'<h3>🎒 아이템</h3><div class="rec">'+Object.keys(SH.items).map(k=>SH.items[k].ic+' '+SH.items[k].n+' ×'+ST.itemN(k)).join(' · ')+'</div>';
     }
     b.innerHTML=h;
     b.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{A.sfx('tap');L.shop(x.dataset.t)});
@@ -3757,23 +3760,37 @@ G.scene.lobby=(function(){
     q('[data-buy]',x=>x.onclick=()=>{const k=x.dataset.buy,it=SH.items[k];if(!ST.pay({coin:it.price})){A.sfx('no');G.ui.toast('🪙 합의금이 부족해요');return}ST.addItem(k,1);A.sfx('ok');G.ui.toast(it.ic+' '+it.n+' 구매!');L.shop('shop')});
     const fee=b.querySelector('#sp_fee');if(fee)fee.onclick=()=>{if(!ST.pay({coin:SH.feePrice})){A.sfx('no');G.ui.toast('🪙 합의금이 부족해요');return}ST.addFee(1);A.sfx('ok');G.ui.toast('⚖️ 선임비 +1');L.shop('shop')};
     q('[data-gold]',x=>x.onclick=()=>{const g=SH.gold[+x.dataset.gold];const m=G.ui.modal('<h3>🔨 테스트 구매</h3><div class="sub">법봉 '+g.n+'개 (₩'+g.won.toLocaleString()+')<br>데모라서 실제 결제는 일어나지 않아요.</div><div class="acts"><button class="btn" id="g_no">취소</button><button class="btn main" id="g_ok">받기</button></div>');m.querySelector('#g_no').onclick=()=>G.ui.closeModal();m.querySelector('#g_ok').onclick=()=>{G.ui.closeModal();ST.addGold(g.n);A.sfx('ok');G.ui.toast('🔨 법봉 +'+g.n+' (테스트)');L.shop('shop')}});
-    q('[data-eq]',x=>x.onclick=()=>{const [kd,k]=x.dataset.eq.split(':');if(!k){ST.data.themes=ST.data.themes||{own:{},eq:''};ST.data.themes.eq='';ST.save()}else ST.equip(kd,k);A.sfx('tap');L.shop('bag')});
     q('[data-pull]',x=>x.onclick=()=>{const id=x.dataset.pull,r=ST.pull(id);if(!r){A.sfx('no');G.ui.toast('재화가 부족해요');return}
       const it=r.type==='item'?SH.items[r.key].ic+' '+SH.items[r.key].n:r.type==='item3'?SH.items[r.key].ic+' '+SH.items[r.key].n+' ×3':r.type==='asst'?SH.asst[r.key].ic+' 조수 '+SH.asst[r.key].n:r.type==='theme'?SH.themes[r.key].ic+' '+SH.themes[r.key].n:'🪙 합의금 +'+r.coin;
       const rar=(r.type==='asst'||r.type==='theme')&&!r.dup?'sr':(r.type==='item3'||r.type==='coin')?'r':'n';
-      const m=G.ui.modal('<div class="gacha '+rar+'"><div class="gc-card"><div class="gc-back"><span>?</span></div><div class="gc-front"><div class="gc-ic">'+it.split(' ')[0]+'</div><b>'+G.esc(it.split(' ').slice(1).join(' ')||it)+'</b><small>'+(rar==='sr'?'★ 신규 획득!':r.dup?'중복 · 🪙 '+r.coin:rar==='r'?'레어':'일반')+'</small></div></div><div class="gc-glow"></div></div><div class="sub gc-sub" style="opacity:0">'+(r.dup?'이미 가진 것! 🪙 '+r.coin+'로 바뀌었어요.':(rar==='sr'?'🎉 내 가방에서 적용하세요.':''))+'</div><div class="acts"><button class="btn main" id="pl_ok" style="opacity:0">확인</button></div>','gacha-box');
+      const m=G.ui.modal('<div class="gacha '+rar+'"><div class="gc-card"><div class="gc-back"><span>?</span></div><div class="gc-front"><div class="gc-ic">'+it.split(' ')[0]+'</div><b>'+G.esc(it.split(' ').slice(1).join(' ')||it)+'</b><small>'+(rar==='sr'?'★ 신규 획득!':r.dup?'중복 · 🪙 '+r.coin:rar==='r'?'레어':'일반')+'</small></div></div><div class="gc-glow"></div></div><div class="sub gc-sub" style="opacity:0">'+(r.dup?'이미 가진 것! 🪙 '+r.coin+'로 바뀌었어요.':(rar==='sr'?'🎉 캐릭터 탭 장비에서 적용하세요.':''))+'</div><div class="acts"><button class="btn main" id="pl_ok" style="opacity:0">확인</button></div>','gacha-box');
       A.sfx('whoosh');A.vib(30);setTimeout(()=>{if(!m.isConnected)return;m.querySelector('.gacha').classList.add('open');A.sfx(rar==='sr'?'sparkle':'ok');A.vib(rar==='sr'?[40,30,80]:20);if(rar==='sr')A.fanfare();m.querySelector('.gc-sub').style.opacity=1;m.querySelector('#pl_ok').style.opacity=1},1100);
       m.querySelector('#pl_ok').onclick=()=>{G.ui.closeModal();L.shop('pull')}});
     const sd=b.querySelector('#sp_ad');if(sd)sd.onclick=e=>{const bar=b.querySelector('#sp_bar'),i=bar.querySelector('i');e.target.disabled=true;bar.style.display='block';let t=0;const tv=setInterval(()=>{if(!b.isConnected){clearInterval(tv);return}t++;i.style.width=(t*2.5)+'%';if(t>=40){clearInterval(tv);ST.addFee(1);G.ui.toast('✅ 변호사 선임비가 +1 충전되었습니다!');A.sfx('ok');L.shop('shop')}},100)}};
 
+  /* 장비: 조수·조명·아이템 (캐릭터 탭 안) */
+  L.gear=function(){const b=page('장비',{tab:'chars',theme:'navy'}),SH=G.data.shop;let h='<div class="seg wide"><button class="btn" id="gr_back">🎭 인물</button><button class="btn on">🎒 장비</button></div>';
+
+      h+='<h3>🧑‍💼 조수 <small>(1명 선택)</small></h3><div class="sgrid">'+Object.keys(SH.asst).map(k=>{const a=SH.asst[k],own=ST.own('asst',k),eq=ST.eq('asst')===k;return '<div class="item'+(own?'':' lockg')+'"><div class="ic">'+a.ic+'</div><b>'+a.n+'</b><small>'+a.fx+'</small>'+(own?'<button class="btn sm '+(eq?'main':'')+'" data-eq="asst:'+k+'">'+(eq?'✓ 함께하는 중':'함께하기')+'</button>':'<small>🔒 뽑기로 획득</small>')+'</div>'}).join('')+'</div>'
+       +'<h3>💡 법정 조명</h3><div class="sgrid"><div class="item"><div class="ic">⚪</div><b>기본</b><button class="btn sm '+(ST.eq('themes')?'':'main')+'" data-eq="themes:">'+(ST.eq('themes')?'적용':'✓ 적용 중')+'</button></div>'+Object.keys(SH.themes).map(k=>{const t=SH.themes[k],own=ST.own('themes',k),eq=ST.eq('themes')===k;return '<div class="item'+(own?'':' lockg')+'"><div class="ic">'+t.ic+'</div><b>'+t.n+'</b>'+(own?'<button class="btn sm '+(eq?'main':'')+'" data-eq="themes:'+k+'">'+(eq?'✓ 적용 중':'적용')+'</button>':'<small>🔒 뽑기로 획득</small>')+'</div>'}).join('')+'</div>'
+       +'<h3>🎒 아이템</h3><div class="rec">'+Object.keys(SH.items).map(k=>SH.items[k].ic+' '+SH.items[k].n+' ×'+ST.itemN(k)).join(' · ')+'</div>';
+    
+    b.innerHTML=h;b.querySelector('#gr_back').onclick=()=>{A.sfx('tap');L.chars()};
+    b.querySelectorAll('[data-eq]').forEach(x=>x.onclick=()=>{const [kd,k]=x.dataset.eq.split(':');if(!k){ST.data.themes=ST.data.themes||{own:{},eq:''};ST.data.themes.eq='';ST.save()}else ST.equip(kd,k);A.sfx('tap');L.gear()})};
+
   /* ================= 도감 (칭호 · 흑역사 기록) ================= */
   L.dex=function(tab){tab=tab||'badge';const b=page('도감',{tab:'dex',theme:'teal'}),p=ST.data.profile;
-    let html='<div class="seg wide"><button class="btn '+(tab==='badge'?'on':'')+'" id="tb1">🎖️ 칭호 '+p.badges.length+'</button><button class="btn '+(tab==='rec'?'on':'')+'" id="tb2">📚 기록 '+p.records.length+'</button><button class="btn '+(tab==='typ'?'on':'')+'" id="tb3">🗂️ 유형 '+Object.keys(ST.data.typ||{}).length+'/'+G.data.types.length+'</button></div><div style="margin-top:10px">';
+    const TB=[['badge','🎖️ 칭호'],['rec','📚 기록'],['typ','🗂️ 유형'],['ach','🏅 업적'+(ST.achReady()?' ●':'')],['stat','📊 통계']];
+    const bar=(c,m)=>'<div class="fb" style="height:8px;background:#0006;border-radius:5px;overflow:hidden;margin:4px 0"><i style="display:block;height:100%;width:'+Math.round(Math.min(c,m)/m*100)+'%;background:linear-gradient(90deg,#6ad0ff,#7affb0)"></i></div>';
+    let html='<div class="seg wide dexseg">'+TB.map(t=>'<button class="btn '+(t[0]===tab?'on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div style="margin-top:10px">';
     if(tab==='badge'){html+=p.badges.length?p.badges.slice().reverse().map(x=>'<div class="rec">'+G.esc(x)+'</div>').join(''):'<div class="empty">🎖️<br>아직 받은 칭호가 없어요.<br>첫 재판을 받아 보세요!</div>'}
-    else if(tab==='typ'){const T=ST.data.typ||{};html+='<div class="sub">재판을 받으면 흑역사 내용에 따라 유형이 자동으로 모여요.</div><div class="sgrid">'+G.data.types.map(t=>{const n=T[t.k]||0;return '<div class="item'+(n?'':' lockg')+'"><div class="ic">'+(n?t.ic:'❔')+'</div><b>'+(n?t.n:'???')+'</b><small>'+(n?n+'번 재판':'아직 못 만났어요')+'</small></div>'}).join('')+'</div>'}
+    else if(tab==='typ'){const T=ST.data.typ||{};html+='<div class="sub">'+Object.keys(T).length+'/'+G.data.types.length+'종 · 재판을 받으면 흑역사 내용에 따라 유형이 자동으로 모여요.</div><div class="sgrid">'+G.data.types.map(t=>{const n=T[t.k]||0;return '<div class="item'+(n?'':' lockg')+'"><div class="ic">'+(n?t.ic:'❔')+'</div><b>'+(n?t.n:'???')+'</b><small>'+(n?n+'번 재판':'아직 못 만났어요')+'</small></div>'}).join('')+'</div>'}
+    else if(tab==='ach'){const A_=G.data.achv;html+='<div class="sub">달성 '+A_.filter(a=>ST.achGot(a)).length+' / '+A_.length+'</div>'+A_.map(a=>{const c=ST.achProg(a),got=ST.achGot(a),ok=c>=a.max;return '<div class="rec'+(got?' got':'')+'"><div class="row"><b>'+a.ic+' '+a.n+'</b><span>'+Math.min(c,a.max)+'/'+a.max+'</span></div><div class="sub">'+a.d+'</div>'+bar(c,a.max)+'<button class="btn sm '+(ok&&!got?'main':'')+'" data-a="'+a.id+'" '+(ok&&!got?'':'disabled')+'>'+(got?'✔ 받음':ok?'🪙 '+a.coin+' 받기':'🪙 '+a.coin)+'</button></div>'}).join('')}
+    else if(tab==='stat'){const r=C.rankInfo(p.rep);html+='<div class="rec"><div class="rn">🏷️ 랭크 <b>'+G.esc(r.name)+'</b> · 평판 '+p.rep+'</div><div class="rn">⚖️ 재판 '+p.trials+'판 · 무죄 '+p.wins+'회 ('+(p.trials?Math.round(p.wins/p.trials*100):0)+'%)</div><div class="rn">🔥 현재 연승 '+(p.streak||0)+' · 최고 연승 '+(p.best||0)+'</div><div class="rn">🎖️ 칭호 '+p.badges.length+'개 · 🗂️ 유형 '+Object.keys(ST.data.typ||{}).length+'/'+G.data.types.length+'종</div></div>'}
     else{html+=p.records.length?p.records.slice().reverse().map((rc,i)=>{const v=rc.verdict;return '<div class="rec"><b>'+G.esc(rc.ts)+' · '+G.esc(C.RULING_LABEL[v.ruling])+' · '+G.esc(v.badge)+'</b><br>죄목 '+G.esc(v.crime)+'<br>선고 '+G.esc(v.sentence)+'<br><span class="sub">흑역사: '+G.esc(rc.history.slice(0,80))+(rc.history.length>80?'…':'')+'</span><br><button class="btn sm" data-i="'+(p.records.length-1-i)+'" style="margin-top:6px">▶ 판결 다시 보기</button></div>'}).join(''):'<div class="empty">📚<br>아직 기록이 없어요.</div>'}
     html+='</div>';
-    b.innerHTML=html;b.querySelector('#tb1').onclick=()=>L.dex('badge');b.querySelector('#tb2').onclick=()=>L.dex('rec');b.querySelector('#tb3').onclick=()=>L.dex('typ');
+    b.innerHTML=html;b.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{A.sfx('tap');L.dex(x.dataset.t)});
+    b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{const a=G.data.achv.find(y=>y.id===x.dataset.a);if(ST.achClaim(a)){A.sfx('ok');G.ui.toast('🏅 '+a.n+' 달성! 🪙 '+a.coin);L.dex('ach')}});
     b.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{const rc=p.records[+x.dataset.i];L.hide();ST.run.case_name=rc.name;G.scene.verdict.show(G.scene.trial.cardData(rc.verdict),rc.res,{live:false})})};
 
   /* ================= 사무소 ================= */
