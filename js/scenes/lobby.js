@@ -11,7 +11,7 @@ G.scene.lobby=(function(){
   function tick(fn){clearInterval(iv);iv=setInterval(fn,1000)}
   const TABS=[['home','🏠','홈'],['cast','⚖️','편성'],['chars','🎭','캐릭터'],['shop','🛒','상점'],['dex','📚','도감'],['office','🏢','사무소']];
   function nav(active,parent){const n=G.el('nav','nav','',parent);
-    TABS.forEach(([id,ic,t])=>{const lk=id!=='home'&&!ST.unlocked(id),b=G.el('button','nv'+(id===active?' on':'')+(lk?' lk':''),'<span class="ic">'+(lk?'🔒':ic)+'</span><span>'+t+'</span>',n);
+    TABS.forEach(([id,ic,t])=>{const lk=id!=='home'&&!ST.unlocked(id),b=G.el('button','nv'+(id===active?' on':'')+(lk?' lk':''),'<span class="ic">'+(lk?'🔒':ic)+'</span><span>'+t+'</span>'+(id==='office'&&!lk&&ST.achReady()?'<i class="dot" style="position:absolute;top:6px;right:22%;width:9px;height:9px;border-radius:50%;background:#e0584f"></i>':''),n);
       b.onclick=()=>{if(lk){A.sfx('tap');G.ui.toast('🔒 '+G.cfg.UNLOCK_NAME[id]+'은(는) 재판을 '+ST.unlockNeed(id)+'판 더 받으면 열려요!');return}if(id!==active){A.sfx('tap');L.go(id)}}});return n}
   /* 전체 화면 페이지: 위 제목줄(◀ 뒤로 · 제목 · 지갑) / 가운데 본문(스크롤) / 아래 탭(선택) */
   function page(title,o){o=o||{};leave();const scr=G.ui.screen('','pg th-'+(o.theme||'plum'));
@@ -104,7 +104,7 @@ G.scene.lobby=(function(){
       m.querySelector('#cs_go2').onclick=()=>{A.sfx('ok');L.daily()}}
     else if(sel==='summon'&&ST.unlocked('daily')){const recs=ST.data.profile.records,last=recs.length?recs[recs.length-1].history:'';
       m.innerHTML='<h2>📨 소환장</h2><div class="sub">내 흑역사로 링크를 만들어 친구에게 보내세요. 친구가 열면 같은 사건으로 재판을 받아요.</div><textarea class="field" id="sm_h" rows="4" maxlength="400" placeholder="친구에게 보낼 흑역사 (400자)" style="resize:none;width:100%;box-sizing:border-box">'+G.esc(last.slice(0,400))+'</textarea><button class="btn main big" id="sm_mk" style="margin-top:8px">📨 소환장 링크 만들기</button><div id="sm_out"></div>';
-      m.querySelector('#sm_mk').onclick=()=>{const h=m.querySelector('#sm_h').value.trim();if(!h){G.ui.toast('흑역사 내용을 적어 주세요');return}A.sfx('ok');const url=L.summonLink(ST.data.user_name,h);
+      m.querySelector('#sm_mk').onclick=()=>{const h=m.querySelector('#sm_h').value.trim();if(!h){G.ui.toast('흑역사 내용을 적어 주세요');return}A.sfx('ok');const url=L.summonLink(ST.data.user_name,h);ST.bump('summon');
         const o=m.querySelector('#sm_out');o.innerHTML='<input class="link-box" readonly value="'+G.esc(url)+'"><div class="acts"><button class="btn" id="sm_cp">📋 복사</button><button class="btn main" id="sm_sh">📤 공유</button></div>';
         o.querySelector('#sm_cp').onclick=()=>{try{navigator.clipboard.writeText(url).then(()=>G.ui.toast('📋 링크를 복사했어요'),()=>{o.querySelector('input').select();G.ui.toast('링크를 길게 눌러 복사하세요')})}catch(e){o.querySelector('input').select();G.ui.toast('링크를 길게 눌러 복사하세요')}};
         o.querySelector('#sm_sh').onclick=()=>{if(navigator.share)navigator.share({title:'이불킥 법정 소환장',text:ST.data.user_name+'님이 당신을 소환했어요!',url:url}).catch(()=>{});else o.querySelector('#sm_cp').click()}}}
@@ -193,18 +193,27 @@ G.scene.lobby=(function(){
 
   /* ================= 도감 (칭호 · 흑역사 기록) ================= */
   L.dex=function(tab){tab=tab||'badge';const b=page('도감',{tab:'dex',theme:'teal'}),p=ST.data.profile;
-    let html='<div class="seg wide"><button class="btn '+(tab==='badge'?'on':'')+'" id="tb1">🎖️ 칭호 '+p.badges.length+'</button><button class="btn '+(tab==='rec'?'on':'')+'" id="tb2">📚 흑역사 기록 '+p.records.length+'</button></div><div style="margin-top:10px">';
+    let html='<div class="seg wide"><button class="btn '+(tab==='badge'?'on':'')+'" id="tb1">🎖️ 칭호 '+p.badges.length+'</button><button class="btn '+(tab==='rec'?'on':'')+'" id="tb2">📚 기록 '+p.records.length+'</button><button class="btn '+(tab==='typ'?'on':'')+'" id="tb3">🗂️ 유형 '+Object.keys(ST.data.typ||{}).length+'/'+G.data.types.length+'</button></div><div style="margin-top:10px">';
     if(tab==='badge'){html+=p.badges.length?p.badges.slice().reverse().map(x=>'<div class="rec">'+G.esc(x)+'</div>').join(''):'<div class="empty">🎖️<br>아직 받은 칭호가 없어요.<br>첫 재판을 받아 보세요!</div>'}
+    else if(tab==='typ'){const T=ST.data.typ||{};html+='<div class="sub">재판을 받으면 흑역사 내용에 따라 유형이 자동으로 모여요.</div><div class="sgrid">'+G.data.types.map(t=>{const n=T[t.k]||0;return '<div class="item'+(n?'':' lockg')+'"><div class="ic">'+(n?t.ic:'❔')+'</div><b>'+(n?t.n:'???')+'</b><small>'+(n?n+'번 재판':'아직 못 만났어요')+'</small></div>'}).join('')+'</div>'}
     else{html+=p.records.length?p.records.slice().reverse().map((rc,i)=>{const v=rc.verdict;return '<div class="rec"><b>'+G.esc(rc.ts)+' · '+G.esc(C.RULING_LABEL[v.ruling])+' · '+G.esc(v.badge)+'</b><br>죄목 '+G.esc(v.crime)+'<br>선고 '+G.esc(v.sentence)+'<br><span class="sub">흑역사: '+G.esc(rc.history.slice(0,80))+(rc.history.length>80?'…':'')+'</span><br><button class="btn sm" data-i="'+(p.records.length-1-i)+'" style="margin-top:6px">▶ 판결 다시 보기</button></div>'}).join(''):'<div class="empty">📚<br>아직 기록이 없어요.</div>'}
-    html+='</div><div class="rec" style="margin-top:12px">🔒 <b>흑역사 유형 도감</b><br><span class="sub">새벽 감성·단톡방·고백 같은 유형이 자동으로 모여요. (곧 열려요)</span></div>';
-    b.innerHTML=html;b.querySelector('#tb1').onclick=()=>L.dex('badge');b.querySelector('#tb2').onclick=()=>L.dex('rec');
+    html+='</div>';
+    b.innerHTML=html;b.querySelector('#tb1').onclick=()=>L.dex('badge');b.querySelector('#tb2').onclick=()=>L.dex('rec');b.querySelector('#tb3').onclick=()=>L.dex('typ');
     b.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{const rc=p.records[+x.dataset.i];L.hide();ST.run.case_name=rc.name;G.scene.verdict.show(G.scene.trial.cardData(rc.verdict),rc.res,{live:false})})};
 
   /* ================= 사무소 ================= */
-  L.office=function(){const b=page('사무소',{tab:'office',theme:'sky'});
-    b.innerHTML='<div class="ofc"><div class="ofc-room"><div class="ofc-sign">🏛️ '+G.esc(G.data.cast.LAWYER.name)+' 법률사무소</div><div class="ofc-slots"><span>🪴</span><span>🖼️</span><span>🛋️</span><span>☕</span><span>📚</span><span>💡</span></div></div></div>'
-     +'<div class="rec">🔒 <b>사무소 꾸미기</b><br><span class="sub">합의금(🪙)으로 소품과 배경을 바꿀 수 있어요. 한유리의 사무실이 점점 근사해져요. (앱 출시 후 열려요)</span></div>'
-     +'<div class="rec">🔒 <b>법정 배경 테마</b><br><span class="sub">야간 법정·학교 강당·카페 법정… 재판 배경도 바꿀 수 있어요.</span></div>'};
+  L.office=function(tab){tab=tab||'quest';const b=page('사무소',{tab:'office',theme:'sky'}),p=ST.data.profile,Q=ST.quests();
+    const TB=[['quest','📋 오늘의 퀘스트'],['ach','🏅 업적'],['stat','📊 기록']];
+    let h='<div class="ofc"><div class="ofc-room"><div class="ofc-sign">🏛️ '+G.esc(G.data.cast.LAWYER.name)+' 법률사무소</div></div></div><div class="tabs">'+TB.map(t=>'<button class="tb'+(t[0]===tab?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+    const bar=(c,m)=>'<div class="fb" style="height:8px;background:#0006;border-radius:5px;overflow:hidden;margin:4px 0"><i style="display:block;height:100%;width:'+Math.round(c/m*100)+'%;background:linear-gradient(90deg,#6ad0ff,#7affb0)"></i></div>';
+    if(tab==='quest'){h+='<div class="sub">매일 3개의 퀘스트가 새로 열려요. 완료하면 🪙 합의금을 받아요.</div>'+Q.map((q,i)=>{const c=ST.qProg(q),got=ST.qGot(q),ok=c>=q.max;return '<div class="rec"><div class="row"><b>'+q.ic+' '+q.d+'</b><span>'+c+'/'+q.max+'</span></div>'+bar(c,q.max)+'<button class="btn sm '+(ok&&!got?'main':'')+'" data-q="'+i+'" '+(ok&&!got?'':'disabled')+'>'+(got?'✔ 받음':ok?'🪙 '+q.coin+' 받기':'🪙 '+q.coin)+'</button></div>'}).join('')}
+    else if(tab==='ach'){const A_=G.data.achv;h+='<div class="sub">달성 '+A_.filter(a=>ST.achGot(a)).length+' / '+A_.length+'</div>'+A_.map(a=>{const c=ST.achProg(a),got=ST.achGot(a),ok=c>=a.max;return '<div class="rec'+(got?' got':'')+'"><div class="row"><b>'+a.ic+' '+a.n+'</b><span>'+c+'/'+a.max+'</span></div><div class="sub">'+a.d+'</div>'+bar(c,a.max)+'<button class="btn sm '+(ok&&!got?'main':'')+'" data-a="'+a.id+'" '+(ok&&!got?'':'disabled')+'>'+(got?'✔ 받음':ok?'🪙 '+a.coin+' 받기':'🪙 '+a.coin)+'</button></div>'}).join('')}
+    else{const r=C.rankInfo(p.rep);h+='<div class="rec"><div class="rn">🏷️ 랭크 <b>'+G.esc(r.name)+'</b> · 평판 '+p.rep+'</div><div class="rn">⚖️ 재판 '+p.trials+'판 · 무죄 '+p.wins+'회 ('+(p.trials?Math.round(p.wins/p.trials*100):0)+'%)</div><div class="rn">🔥 현재 연승 '+(p.streak||0)+' · 최고 연승 '+(p.best||0)+'</div><div class="rn">🎖️ 칭호 '+p.badges.length+'개 · 🗂️ 유형 '+Object.keys(ST.data.typ||{}).length+'/'+G.data.types.length+'종</div></div>'
+      +'<div class="rec">🔒 <b>사무소 꾸미기 · 스킨</b><br><span class="sub">소품과 의상을 바꾸는 기능은 나중에 열려요.</span></div>'}
+    b.innerHTML=h;
+    b.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{A.sfx('tap');L.office(x.dataset.t)});
+    b.querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>{const q=Q[+x.dataset.q];if(ST.qClaim(q)){A.sfx('ok');G.ui.toast('🎁 🪙 '+q.coin+' 획득!');L.office('quest')}});
+    b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{const a=G.data.achv.find(y=>y.id===x.dataset.a);if(ST.achClaim(a)){A.sfx('ok');G.ui.toast('🏅 '+a.n+' 달성! 🪙 '+a.coin);L.office('ach')}})};
 
   /* ================= 설정 ================= */
   L.settings=function(){const b=page('설정',{back:'home',theme:'slate'}),s=ST.data.settings;
