@@ -90,5 +90,5 @@
   const mo=new MutationObserver(ms=>{if(busy)return;busy=true;try{ms.forEach(m=>{m.addedNodes.forEach(conv);if(m.type==='characterData')conv(m.target)})}finally{busy=false}});
   G.icons={start(){conv(document.body);mo.observe(document.body,{childList:true,subtree:true,characterData:true})},conv};
   /* ▒ 가림 글씨: 잠긴 문장이 몇 글자인지는 보이게, 내용은 가린다 */
-  G.redact=function(t,max){t=String(t||'');let o='';for(const ch of t){o+=/\s/.test(ch)?' ':'▒';if(o.length>=(max||26))break}return '<span class="rd">'+o+'</span>'};
+  G.redact=function(t,max){t=String(t||'').slice(0,max||26);return '<span class="rd">'+t.split(/\s+/).filter(Boolean).map(w=>'<i class="rdb" style="width:'+Math.max(1.1,w.length*.72).toFixed(1)+'em"></i>').join('')+'</span>'};
 })();
