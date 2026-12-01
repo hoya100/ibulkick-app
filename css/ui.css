@@ -522,3 +522,6 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 .sp-card{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.08);border-radius:12px;padding:12px;margin:8px 0}
 .sp-card .ic{font-size:34px}.sp-card.lk{opacity:.5}.sp-card div{flex:1;font-size:13px;line-height:1.5}
 .link-box{width:100%;box-sizing:border-box;font-size:12px;padding:8px;border-radius:8px;border:1px solid #556;background:#0006;color:#fff;word-break:break-all}
+.fav{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px}.fav .fb{flex:1;height:10px;background:#0006;border-radius:6px;overflow:hidden}.fav .fb i{display:block;height:100%;background:linear-gradient(90deg,#ff7aa8,#ffb86b)}
+.ep-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:14px}
+.ep-title{position:absolute;left:0;right:0;top:34%;text-align:center;z-index:70;color:#fff;text-shadow:0 2px 10px #000;pointer-events:none}.ep-title small{display:block;opacity:.8;font-size:13px}.ep-title b{font-size:26px}
