@@ -518,3 +518,7 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 .cd-item .ic{font-size:26px}.cd-item .tx{flex:1}.cd-item b{display:block;color:#9ad8ff;font-size:13px}.cd-item b small{color:#cbbd9a;font-weight:500;margin-left:4px}.cd-item i{font-style:normal;font-size:12px;color:#cbbd9a;white-space:nowrap}
 .cd-item.on{border-color:#ffd36a;background:#3a3016}.cd-item.on i{color:#ffd36a}.cd-item.used{opacity:.4;cursor:default}
 .cd-act{display:flex;gap:8px;margin-top:12px}.cd-act .btn{flex:1}
+#stage.night::before{content:'';position:absolute;inset:0;background:rgba(12,16,70,.5);mix-blend-mode:multiply;pointer-events:none;z-index:5}
+.sp-card{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.08);border-radius:12px;padding:12px;margin:8px 0}
+.sp-card .ic{font-size:34px}.sp-card.lk{opacity:.5}.sp-card div{flex:1;font-size:13px;line-height:1.5}
+.link-box{width:100%;box-sizing:border-box;font-size:12px;padding:8px;border-radius:8px;border:1px solid #556;background:#0006;color:#fff;word-break:break-all}

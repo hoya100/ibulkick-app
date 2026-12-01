@@ -114,7 +114,7 @@ G.script=(function(){
     const l=(facts||[]).slice(0,4).map((f,i)=>({id:i+1,fact:String(f),text:f.length>24?f.slice(0,23)+'…':String(f),type:EM.test(f)?'감정':JK.test(f)?'드립':'사실',used:false}));
     if(l.length>=2&&l.every(c=>c.type===l[0].type))l.forEach((c,i)=>c.type=T[i%3]);return l};
   /* 판사 읽기: 이번 변명 때 판사의 기분(= 약한 태도)을 뽑는다 */
-  X.rollMood=function(judge){const w=(C.JUDGE_PROFILE[judge||'JUDGE']||{}).weights||{bold:.34,tears:.33,logic:.33};let r=Math.random(),acc=0;for(const k in w){acc+=w[k];if(r<=acc)return k}return 'bold'};
+  X.rollMood=function(judge,wo){const w=wo||(C.JUDGE_PROFILE[judge||'JUDGE']||{}).weights||{bold:.34,tears:.33,logic:.33};let r=Math.random(),acc=0;for(const k in w){acc+=w[k];if(r<=acc)return k}return 'bold'};
   X.CARD_ICON={'사실':'📜','감정':'💗','드립':'🤡'};
   /* 카드를 내밀었을 때 이어지는 세 줄(변호사 제시 → 판사 반응 → 검사 반응). 판사 줄의 g 가 게이지를 움직인다 */
   X.cardSteps=function(card,judge){const eff=C.CARD_EFFECT[judge||'JUDGE']||{},d=eff[card.type]!=null?eff[card.type]:-5,grade=d<=-10?'great':(d<=-6?'ok':'weak'),q=card.fact.length>34?card.fact.slice(0,33)+'…':card.fact;

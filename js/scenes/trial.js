@@ -64,7 +64,7 @@ G.scene.trial=(function(){
     if(mode){mode.querySelectorAll('.md-b').forEach(b=>b.onclick=()=>{A.sfx('tap');show(b.dataset.m)});pq.style.display='none';pt.style.display='none'}else{pq.style.display='none';show('t')}
     ta.oninput=()=>{cnt.textContent=ta.value.length+'/'+o.max;btns.forEach(b=>b.disabled=!ta.value.trim())};
     G.ui.dock(w);try{D().idleAsk()}catch(e){}
-    if(o.timer)tm.start(C.TIMER_SEC,()=>{const v=ta.value.trim();if(v)finish(v.slice(0,o.max),null,false,{typed:typedOk(v)});else finish(C.STUTTER,null,true)});else tm.hide();
+    if(o.timer)tm.start(o.sec||C.TIMER_SEC,()=>{const v=ta.value.trim();if(v)finish(v.slice(0,o.max),null,false,{typed:typedOk(v)});else finish(C.STUTTER,null,true)});else tm.hide();
     })}
 
   /* ---------- 대기 연출: 판사가 서류를 살피며 고민하는 동안 AI(또는 예비 대본) 응답을 기다린다 ---------- */
@@ -86,9 +86,10 @@ G.scene.trial=(function(){
     T_(5500,()=>setCaption('피고인석에 앉는다.'));T_(6700,()=>setCaption('법정 안의 모든 시선이 나를 향한다…'));T_(8200,fin)})}
 
   /* ---------- 흐름 ---------- */
-  T.start=async function(name,history){const R=ST.data&&ST.run;ST.resetRun();const run=ST.run;run.case_name=name;run.history=history;alive=true;
+  T.start=async function(name,history,opts){const R=ST.data&&ST.run;ST.resetRun();const run=ST.run;run.case_name=name;run.history=history;run.opts=opts||null;alive=true;
+    const SP=opts&&C.SPECIAL[opts.kind];run.maxc=(SP&&SP.max)||200;run.sec=(SP&&SP.sec)||C.TIMER_SEC;run.mw=SP&&SP.weights;
     G.paused=false;ST.data.user_name=name;ST.save();const my=++G._trialId;
-    G.ui.clearScreen();resetStage();giveUp=()=>{alive=false;D().abort();tm&&tm.stop();T.exit()};
+    G.ui.clearScreen();resetStage();S().stageEl.classList.toggle('night',!!(opts&&opts.kind==='night'));giveUp=()=>{alive=false;D().abort();tm&&tm.stop();T.exit()};
     buildHud();
     try{
       /* p1 */
@@ -100,8 +101,8 @@ G.scene.trial=(function(){
       /* 1막 */
       G.ui.hud(hud);gg.set(C.GUILT_START,true);tm.hide();await intro();if(!alive)return;G.ui.hud(hud);gg.set(C.GUILT_START,true);
       await playActs(p1.steps,{hint:'🚨 태도를 고르고 변명을 제출하세요 ▼'},my);if(!alive)return;
-      run.mood1=G.script.rollMood();
-      const e1=await excuseSheet({hint:run.first?'💬 한유리: 쓰기 귀찮으면 ‘빠른 변명’을 탭하세요. 직접 쓰면 보너스가 붙어요!':undefined,title:'1차 변명 · 쓰고 → 태도를 눌러 제출',ph:'1차 변명을 입력하세요 (최대 200자)',max:200,stances:true,defStance:'logic',timer:true,sug:run.sug1,cards:run.cards,mood:run.mood1});if(!alive)return;
+      run.mood1=G.script.rollMood(null,run.mw);
+      const e1=await excuseSheet({hint:run.first?'💬 한유리: 쓰기 귀찮으면 ‘빠른 변명’을 탭하세요. 직접 쓰면 보너스가 붙어요!':undefined,title:'1차 변명 · 쓰고 → 태도를 눌러 제출',ph:'1차 변명을 입력하세요 (최대 '+run.maxc+'자)',max:run.maxc,sec:run.sec,stances:true,defStance:'logic',timer:true,sug:run.sug1,cards:run.cards,mood:run.mood1});if(!alive)return;
       run.ex1=e1.text;run.stance1=e1.stance;run.timeout1=e1.timeout;
       /* p2 */
       const r2=await waitScene('p2',G.ai.call('p2',{name:run.case_name,history:run.history,facts:run.facts,tr1:TR(p1.steps),ex1:run.ex1,stance:run.stance1}),KEY(p1.steps));if(!alive)return;
@@ -117,10 +118,10 @@ G.scene.trial=(function(){
       G.ui.hud(hud);gg.set(g0,true);
       const steps2=ACT2_OPEN.concat(p2.steps),lsIdx=p2.ls_idx!=null?p2.ls_idx+ACT2_OPEN.length:-1;
       const res2=await playActs(steps2,{hint:'🔥 앞뒤가 맞게 다시 해명하세요 ▼',lsIdx,stance:true},my);if(!alive)return;
-      run.mood2=G.script.rollMood();let ex2;
+      run.mood2=G.script.rollMood(null,run.mw);let ex2;
       if(res2==='ls'){ex2=await lastStand(p2);if(!alive)return}
       else if(res2==='cut'){run.cut=true;run.guilt=p2.ls_g;ex2={text:'(변론할 기회를 얻지 못하고 판결이 내려짐)',stance:null,timeout:false}}
-      else ex2=await excuseSheet({title:'최후 변명 · 쓰고 → 태도를 눌러 제출',ph:'최후 변명을 입력하세요 (최대 200자)',max:200,stances:true,defStance:'logic',timer:true,sug:run.sug2,cards:run.cards,mood:run.mood2});
+      else ex2=await excuseSheet({title:'최후 변명 · 쓰고 → 태도를 눌러 제출',ph:'최후 변명을 입력하세요 (최대 '+run.maxc+'자)',max:run.maxc,sec:run.sec,stances:true,defStance:'logic',timer:true,sug:run.sug2,cards:run.cards,mood:run.mood2});
       if(!alive)return;
       if(ex2.stance&&res2==='end'&&ST.unlocked('cast')&&ex2.stance===run.mood2&&!ex2.timeout){ST.readHit(ex2.stance);run.guilt=G.clamp(run.guilt+G.cfg.JUDGE_PROFILE.JUDGE.bonus,0,100);gg.set(run.guilt);G.ui.toast('🎯 판사 읽기 적중! 게이지가 더 내려가요')}
       if(ex2.card&&res2==='end'){ex2.card.used=true;G.ui.toast('📎 증거 카드 제시!');const cs=G.script.cardSteps(ex2.card);run.guilt=G.script.gaugeWalk(cs,run.guilt,0,100);await playActs(cs,{},my);if(!alive)return}
@@ -177,6 +178,6 @@ G.scene.trial=(function(){
     G.scene.verdict.show(card,res,{live:true});}
   const cardData=v=>({title:v.title,name:ST.run.case_name,crime:v.crime,sentence:v.sentence,badge:v.badge,ruling:C.RULING_LABEL[v.ruling]});
   T.cardData=cardData;
-  T.exit=function(){alive=false;G.scene.wait.stop();D().abort();tm&&tm.stop();G.paused=false;G.ui.closeModal();G.ui.hud(null);dl().hide();G.$('shout').className='';setCaption('');G.$('vig').style.opacity=0;S().stageEl.classList.remove('rv','slowmo');ST.resetRun();G.scene.lobby.show()};
+  T.exit=function(){alive=false;G.scene.wait.stop();D().abort();tm&&tm.stop();G.paused=false;G.ui.closeModal();G.ui.hud(null);dl().hide();G.$('shout').className='';setCaption('');G.$('vig').style.opacity=0;S().stageEl.classList.remove('rv','slowmo','night');ST.resetRun();G.scene.lobby.show()};
   T.abortSilently=()=>{alive=false;D().abort()};
   return T})();
