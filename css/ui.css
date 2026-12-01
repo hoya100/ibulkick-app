@@ -525,3 +525,13 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 .fav{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px}.fav .fb{flex:1;height:10px;background:#0006;border-radius:6px;overflow:hidden}.fav .fb i{display:block;height:100%;background:linear-gradient(90deg,#ff7aa8,#ffb86b)}
 .ep-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:14px}
 .ep-title{position:absolute;left:0;right:0;top:34%;text-align:center;z-index:70;color:#fff;text-shadow:0 2px 10px #000;pointer-events:none}.ep-title small{display:block;opacity:.8;font-size:13px}.ep-title b{font-size:26px}
+.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs .tb{flex:1;padding:9px 4px;border-radius:10px;border:1px solid #fff3;background:#0004;color:#fff;font-size:14px}.tabs .tb.on{background:#ffd36a;color:#3a2600;font-weight:700}
+.odds{width:100%;font-size:13px;margin:8px 0}.odds td{padding:3px 4px;border-bottom:1px solid #fff2}.odds td:last-child{text-align:right}
+.pull-res{font-size:26px;text-align:center;padding:18px 0}
+.sgrid .item .btn{margin-top:4px}
+.cd-fab.bag{right:auto}
+.cd-fab.bag{right:92px;border-color:#8a6a2f;background:radial-gradient(circle at 35% 30%,#5c4a2a,#241a0c);text-align:center}
+.cd-fab.bag .n{position:absolute;right:-4px;top:-4px;background:#e0584f;color:#fff;border-radius:10px;font:700 12px/18px sans-serif;min-width:18px;padding:0 4px;font-style:normal}
+.cd-fab.bag.has{border-color:#ffd36a}
+#stage.th-dusk::before,#stage.th-mint::before,#stage.th-rose::before{content:'';position:absolute;inset:0;mix-blend-mode:multiply;pointer-events:none;z-index:5}
+#stage.th-dusk::before{background:rgba(255,150,70,.30)}#stage.th-mint::before{background:rgba(90,220,170,.26)}#stage.th-rose::before{background:rgba(255,140,190,.28)}
