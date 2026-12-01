@@ -95,7 +95,7 @@ G.scene.office=(function(){
     $('o_cw').addEventListener('click',()=>{G.audio&&G.audio.sfx('tap');queue.unshift({p:'wave',d:1800,s:rnd(LL.poke||['앗!'])});stepEnd=0});
     /* 크기: 위(상태줄)와 아래(버튼) 사이에 책상 세트가 앉는다 */
     let top=56,bottom=150;
-    function fit(tp,bt){if(tp!=null)top=tp;if(bt!=null)bottom=bt;const W=host.clientWidth,H=host.clientHeight-top-bottom;let w=Math.min(H*1.25,W*1.05)*.74;w=Math.max(w,150);$('o_sign').style.top=(top-30)+'px';
+    function fit(tp,bt){if(tp!=null)top=tp;if(bt!=null)bottom=bt;const W=host.clientWidth,H=host.clientHeight-top-bottom;{const ct=$('o_city');if(ct){if(W<host.clientHeight){ct.setAttribute('preserveAspectRatio','xMidYMax meet');ct.style.height=Math.round(W*.34)+'px'}else{ct.setAttribute('preserveAspectRatio','xMidYMax slice');ct.style.height=''}}}let w=Math.min(H*1.25,W*1.05)*.74;w=Math.max(w,150);$('o_sign').style.top=(top-30)+'px';
       const cw=$('o_cw');cw.style.bottom=bottom+'px';cw.style.width=w+'px';cw.style.height=(w/1.25)+'px';
       /* 칸 크기가 바뀌면 도화지 CSS 크기도 따라간다(캔버스 내부 해상도는 200×160 고정) */}
     fitFn=()=>fit();window.addEventListener('resize',fitFn);

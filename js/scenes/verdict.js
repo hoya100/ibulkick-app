@@ -28,7 +28,7 @@ G.scene.verdict=(function(){
      +'<div class="vrow big"><b>선 고</b><span>'+G.esc(card.sentence)+'</span></div><div class="vbadge">'+G.esc(card.badge)+'</div>'
      +'<div class="vres"><div class="d"></div><div class="r"></div><div class="s"></div></div></div>',sc);
     for(let k=0;k<18;k++){const s=G.el('span','spark','✦',w);s.style.left=(Math.random()*92)+'%';s.style.top=(Math.random()*80)+'%';s.style.fontSize=(10+Math.random()*18)+'px';s.style.animationDelay=(Math.random()*1.2)+'s'}
-    A.fanfare();
+    A.fanfare();A.bgm('verdict');setTimeout(()=>{if(!w.isConnected)return;A.thud();A.vib([60,30,100]);if(G.state.data.settings.shake!==false){w.classList.add('kshake');setTimeout(()=>w.classList.remove('kshake'),500)}},1150);
     const foot=G.el('div','vfoot','',w),vr=c.querySelector('.vres');
     function reveal(){if(!res)return;const up=res.delta>=0;vr.classList.add('on');const d=vr.querySelector('.d');d.textContent='평판 '+(up?'+':'')+res.delta;d.className='d '+(up?'up':'down');
       vr.querySelector('.r').textContent=res.dir>0?'🎉 랭크 상승! '+res.rank_after:res.dir<0?'😱 랭크 하락… '+res.rank_after:res.rank_after;
@@ -37,10 +37,11 @@ G.scene.verdict=(function(){
       vr.querySelector('.s').textContent='평판 '+res.rep_before+' → '+res.rep_after+(res.streak>=2?'  ·  🔥 '+res.streak+'연승':'');
       if(res.dir>0&&/👑/.test(res.rank_after)){G.ui.toast('👑 최고 랭크 달성! 당신은 이제 [이불킥 청정수]입니다!');A.fanfare()}else if(res.dir>0){G.ui.toast('🎉 랭크 상승! 이제 '+res.rank_after+'입니다!');A.fanfare()}else if(res.dir<0)G.ui.toast('😱 랭크 하락… 다음 재판에서 무죄로 방어하세요!');
       sc.scrollTo&&sc.scrollTo({top:sc.scrollHeight,behavior:'smooth'})}
-    const addShare=()=>{const s=G.el('button','btn','📤 판결문 공유',foot);s.onclick=()=>{A.sfx('tap');V.share(card,res)}};
+    const addRep=()=>{const s=G.el('button','btn sm ghost','🚩 신고',foot);s.onclick=()=>{A.sfx('tap');G.scene.lobby.help('[판결문] '+card.title+' / 죄목: '+card.crime+' / 선고: '+card.sentence)}};
+    const addShare=()=>{const s=G.el('button','btn','📤 공유',foot);s.onclick=()=>{A.sfx('tap');V.share(card,res)}};
     const home=()=>{G.scene.trial.exit()};
-    if(o.live&&res){const b=G.el('button','btn main big','📊 평판 · 랭크 결과 확인',foot);b.onclick=()=>{reveal();foot.innerHTML='';addShare();const h=G.el('button','btn big','🏠 로비로 돌아가기',foot);h.onclick=home}}
-    else if(res){reveal();addShare();const h=G.el('button','btn big','🏠 돌아가기',foot);h.onclick=()=>{G.scene.lobby.show()}}
-    else{const h=G.el('button','btn big','🏠 돌아가기',foot);h.onclick=()=>{G.scene.lobby.show()}}
+    if(o.live&&res){const b=G.el('button','btn main big','📊 평판 · 랭크 결과 확인',foot);b.onclick=()=>{reveal();foot.innerHTML='';addShare();addRep();const h=G.el('button','btn big','🏠 로비로',foot);h.onclick=home}}
+    else if(res){reveal();addShare();addRep();const h=G.el('button','btn big','🏠 로비로',foot);h.onclick=()=>{G.scene.lobby.show()}}
+    else{const h=G.el('button','btn big','🏠 로비로',foot);h.onclick=()=>{G.scene.lobby.show()}}
   };
   return V})();

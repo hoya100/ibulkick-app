@@ -3,7 +3,7 @@ G.state=(function(){
   const C=G.cfg,KEY='ibk_save_v1',X={};
   const fresh=()=>({v:1,user_name:'익명의 피고인',fee:C.FEE_MAX,fee_ts:null,daily:'',att:{n:0,last:''},coin:0,story_seen:false,story_asked:false,
     profile:{rep:C.REP_START,trials:0,wins:0,streak:0,records:[],badges:[]},
-    settings:{sound:true,speed:'보통',shake:true}});
+    settings:{sound:true,bgm:true,vib:true,speed:'보통',shake:true}});
   let S=Object.assign(fresh(),G.store.get(KEY,{}));S.profile=Object.assign(fresh().profile,S.profile||{});S.att=Object.assign({n:0,last:''},S.att||{});S.coin=S.coin||0;S.settings=Object.assign(fresh().settings,S.settings||{});
   X.data=S;X.run={};            /* run: 한 판 동안만 쓰는 값(변명·대본·게이지…) */
   X.save=()=>G.store.set(KEY,S);
