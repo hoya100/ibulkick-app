@@ -8,6 +8,10 @@ G.cfg={
   UNLOCK:{stance:1,dex:1,evidence:3,cast:5,shop:7,office:10,daily:12},   /* 기능이 열리는 재판 횟수(설계서 8절) */
   UNLOCK_NAME:{stance:'태도 선택',dex:'도감',evidence:'증거 카드',cast:'법정 편성·판사 읽기',shop:'상점',office:'사무소',daily:'오늘의 사건'},
   CARD_EFFECT:{JUDGE:{'드립':-12,'감정':-7,'사실':-4}},   /* 판사별 증거 카드 효과(게이지 변화). 졸린 서판결은 웃기면 관대 */
+  /* 판사 읽기: 판사는 그때그때 기분(mood)이 바뀌고, 기분은 표정·행동 단서로 드러난다. 기분에 맞는 태도를 고르면 게이지가 더 내려간다(5판 이후) */
+  JUDGE_PROFILE:{JUDGE:{type:'졸린형',bonus:-6,weights:{bold:.5,tears:.25,logic:.25},
+    hint:'지루함에 약해서, 웃기면 관대해져요. 길고 따분한 설명은 싫어해요.',
+    tells:{bold:'😴 하품을 참느라 눈이 반쯤 감겼다. 뭔가 웃기는 걸 기다리는 눈치…',tears:'🥲 눈가를 슬쩍 훔치며 코를 훌쩍인다. 오늘따라 감성적인 듯하다.',logic:'🧐 서류를 뒤적이며 안경을 고쳐 쓴다. 앞뒤를 따져 보고 싶은 눈치다.'}}},
   STANCES:{bold:'😏 뻔뻔하게 우기기',tears:'😭 눈물로 호소하기',logic:'🔍 논리적 팩트체크'},
   STANCE_NAME:{bold:'뻔뻔하게 우기기',tears:'눈물로 호소하기',logic:'논리적 팩트체크'},
   STUTTER:'어... 그게... 그러니까...',

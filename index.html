@@ -546,6 +546,10 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 .cd b{color:#9ad8ff}.cd.on{border-color:#ffd36a;background:#3a3016;box-shadow:0 0 0 2px #ffd36a55}
 
 #toast.top{top:calc(58px + var(--safe-t,0px));bottom:auto}
+
+/* 판사 읽기 */
+.sheet .read{font-size:13px;line-height:1.45;background:#2a2146;border:2px solid #6a54b8;border-radius:10px;padding:7px 10px;margin:0 0 8px;color:#e6defc}.sheet .read b{color:#c9b8ff}
+.read-note .rn{font-size:13px;margin:5px 0;line-height:1.45}.read-note .rn em{color:#ffd36a;font-style:normal;font-weight:800}
 </style></head><body>
 <div id="stage">
  <div id="cine"></div>
@@ -616,6 +620,10 @@ G.cfg={
   UNLOCK:{stance:1,dex:1,evidence:3,cast:5,shop:7,office:10,daily:12},   /* 기능이 열리는 재판 횟수(설계서 8절) */
   UNLOCK_NAME:{stance:'태도 선택',dex:'도감',evidence:'증거 카드',cast:'법정 편성·판사 읽기',shop:'상점',office:'사무소',daily:'오늘의 사건'},
   CARD_EFFECT:{JUDGE:{'드립':-12,'감정':-7,'사실':-4}},   /* 판사별 증거 카드 효과(게이지 변화). 졸린 서판결은 웃기면 관대 */
+  /* 판사 읽기: 판사는 그때그때 기분(mood)이 바뀌고, 기분은 표정·행동 단서로 드러난다. 기분에 맞는 태도를 고르면 게이지가 더 내려간다(5판 이후) */
+  JUDGE_PROFILE:{JUDGE:{type:'졸린형',bonus:-6,weights:{bold:.5,tears:.25,logic:.25},
+    hint:'지루함에 약해서, 웃기면 관대해져요. 길고 따분한 설명은 싫어해요.',
+    tells:{bold:'😴 하품을 참느라 눈이 반쯤 감겼다. 뭔가 웃기는 걸 기다리는 눈치…',tears:'🥲 눈가를 슬쩍 훔치며 코를 훌쩍인다. 오늘따라 감성적인 듯하다.',logic:'🧐 서류를 뒤적이며 안경을 고쳐 쓴다. 앞뒤를 따져 보고 싶은 눈치다.'}}},
   STANCES:{bold:'😏 뻔뻔하게 우기기',tears:'😭 눈물로 호소하기',logic:'🔍 논리적 팩트체크'},
   STANCE_NAME:{bold:'뻔뻔하게 우기기',tears:'눈물로 호소하기',logic:'논리적 팩트체크'},
   STUTTER:'어... 그게... 그러니까...',
@@ -2353,6 +2361,8 @@ G.script=(function(){
   X.makeCards=function(facts){const EM=/미안|부끄|눈물|울었|사랑|좋아|보고\s?싶|외로|후회|서운|그립|떨리|설레/,JK=/ㅋ|ㅎ|웃|농담|장난|개그|밈|드립|이불|새벽|술|치킨|라면/,T=['사실','감정','드립'];
     const l=(facts||[]).slice(0,4).map((f,i)=>({id:i+1,fact:String(f),text:f.length>24?f.slice(0,23)+'…':String(f),type:EM.test(f)?'감정':JK.test(f)?'드립':'사실',used:false}));
     if(l.length>=2&&l.every(c=>c.type===l[0].type))l.forEach((c,i)=>c.type=T[i%3]);return l};
+  /* 판사 읽기: 이번 변명 때 판사의 기분(= 약한 태도)을 뽑는다 */
+  X.rollMood=function(judge){const w=(C.JUDGE_PROFILE[judge||'JUDGE']||{}).weights||{bold:.34,tears:.33,logic:.33};let r=Math.random(),acc=0;for(const k in w){acc+=w[k];if(r<=acc)return k}return 'bold'};
   X.CARD_ICON={'사실':'📜','감정':'💗','드립':'🤡'};
   /* 카드를 내밀었을 때 이어지는 세 줄(변호사 제시 → 판사 반응 → 검사 반응). 판사 줄의 g 가 게이지를 움직인다 */
   X.cardSteps=function(card,judge){const eff=C.CARD_EFFECT[judge||'JUDGE']||{},d=eff[card.type]!=null?eff[card.type]:-5,grade=d<=-10?'great':(d<=-6?'ok':'weak'),q=card.fact.length>34?card.fact.slice(0,33)+'…':card.fact;
@@ -2397,6 +2407,7 @@ G.state=(function(){
   /* ---- 점진 해금: 재판 횟수(trials)로 기능이 열린다 ---- */
   X.unlocked=k=>S.profile.trials>=(C.UNLOCK[k]||0);
   X.unlockNeed=k=>Math.max(0,(C.UNLOCK[k]||0)-S.profile.trials);
+  X.readHit=function(st){S.jr=S.jr||{};S.jr[st]=(S.jr[st]||0)+1;X.save()};X.readHits=()=>S.jr||{};
   X.newUnlocks=function(){S.ul=S.ul||{};const keys=Object.keys(C.UNLOCK);
     if(!S.ul_init){keys.forEach(k=>{if(X.unlocked(k))S.ul[k]=1});S.ul_init=1;X.save();return []}
     const out=keys.filter(k=>X.unlocked(k)&&!S.ul[k]);out.forEach(k=>S.ul[k]=1);if(out.length)X.save();return out};
@@ -2614,6 +2625,8 @@ G.scene.trial=(function(){
   function excuseSheet(o){return new Promise(res=>{const w=sheetWrap(),stOn=!!o.stances&&ST.unlocked('stance'),defSt=o.defStance||null;
     if(o.hint)G.el('div','hint-bar',o.hint,w);
     const sh=G.el('div','sheet','<h3>'+(stOn?o.title:o.title.replace(' → 태도를 눌러 제출',' → 제출'))+'</h3>',w);
+    /* 판사 읽기: 판사 표정 단서(5판 이후). 단서에 맞는 태도를 고르면 보너스 */
+    if(o.mood&&stOn&&ST.unlocked('cast')){ST.tip('read','🔓 새 기능! 판사 읽기 — 판사의 표정을 보고 알맞은 태도를 고르세요.');const JP=G.cfg.JUDGE_PROFILE.JUDGE;G.el('div','read','🔎 <b>판사 읽기</b> '+G.esc(G.data.cast.JUDGE.name)+': '+JP.tells[o.mood],sh)}
     /* 증거 카드: 변명과 함께 1장을 내밀 수 있다(3판 이후). 판사 취향에 맞으면 게이지가 크게 내려간다 */
     const av=(o.cards||[]).filter(c=>!c.used);
     if(av.length&&ST.unlocked('evidence')){ST.tip('evidence','🔓 새 기능! 증거 카드 — 변명과 함께 카드를 내밀 수 있어요.');
@@ -2665,29 +2678,35 @@ G.scene.trial=(function(){
       /* p1 */
       const r1=await waitScene('p1',G.ai.call('p1',{name:run.case_name,history:run.history}),null);if(!alive)return;
       const p1=G.script.normalizePhase1(r1.raw,run.history);run.p1=p1;run.facts=p1.facts;run.cards=G.script.makeCards(run.facts);run.sug1=G.ai.suggest({name:run.case_name,history:run.history,facts:run.facts,question:p1.question});if(r1.fallback&&C.AI_URL)G.ui.toast('📜 AI 법정이 붐벼서 이번 재판은 ‘준비된 대본’으로 진행됐어요. (선임비는 차감되지 않았습니다)');else ST.spendFee();
+      const first=ST.data.profile.trials===0;run.first=first;
+      if(first&&p1.steps.length>2)p1.steps.splice(2,0,{s:'LAWYER',t:'(작게 속삭이며) 의뢰인님, 첫 재판이시죠? 걱정 마세요. 검사님이 질문하시면 그때 변명하시면 돼요. 위쪽 게이지는 유죄 확률이니까, 100%가 되기 전에 막아 주세요!',c:'',e:'smug',g:0});
       const end1=G.script.gaugeWalk(p1.steps,C.GUILT_START,20,80);run.guilt=end1;run.g0=C.GUILT_START;run.ls_used=false;run.cut=false;
       /* 1막 */
       G.ui.hud(hud);gg.set(C.GUILT_START,true);tm.hide();await intro();if(!alive)return;G.ui.hud(hud);gg.set(C.GUILT_START,true);
       await playActs(p1.steps,{hint:'🚨 태도를 고르고 변명을 제출하세요 ▼'},my);if(!alive)return;
-      const e1=await excuseSheet({title:'1차 변명 · 쓰고 → 태도를 눌러 제출',ph:'1차 변명을 입력하세요 (최대 200자)',max:200,stances:true,defStance:'logic',timer:true,sug:run.sug1,cards:run.cards});if(!alive)return;
+      run.mood1=G.script.rollMood();
+      const e1=await excuseSheet({hint:run.first?'💬 한유리: 쓰기 귀찮으면 ‘빠른 변명’을 탭하세요. 직접 쓰면 보너스가 붙어요!':undefined,title:'1차 변명 · 쓰고 → 태도를 눌러 제출',ph:'1차 변명을 입력하세요 (최대 200자)',max:200,stances:true,defStance:'logic',timer:true,sug:run.sug1,cards:run.cards,mood:run.mood1});if(!alive)return;
       run.ex1=e1.text;run.stance1=e1.stance;run.timeout1=e1.timeout;
       /* p2 */
       const r2=await waitScene('p2',G.ai.call('p2',{name:run.case_name,history:run.history,facts:run.facts,tr1:TR(p1.steps),ex1:run.ex1,stance:run.stance1}),KEY(p1.steps));if(!alive)return;
       const p2=G.script.normalizePhase2(r2.raw);let q=p2.quality;q=q==null?G.script.fallbackQuality(run.ex1):q;if(run.ex1.trim().length<10&&!run.timeout1)q=Math.min(q,20);else if(e1.typed&&q>20){q=Math.min(100,q+6);G.ui.toast('✍️ 직접 쓴 변명! 창의성 보너스')}
-      const g0=run.guilt,delta=G.script.gaugeDelta(q,run.stance1,run.timeout1),rs=G.script.reactionSteps(run.stance1,q,run.timeout1);
+      const JPB=G.cfg.JUDGE_PROFILE.JUDGE.bonus,hit1=ST.unlocked('cast')&&e1.stance&&e1.stance===run.mood1&&!run.timeout1;if(hit1){ST.readHit(e1.stance);G.ui.toast('🎯 판사 읽기 적중! 게이지가 더 내려가요')}
+      const g0=run.guilt,delta=G.script.gaugeDelta(q,run.stance1,run.timeout1)+(hit1?JPB:0),rs=G.script.reactionSteps(run.stance1,q,run.timeout1);
       if(rs.length){const half=Math.round(delta/2);rs[0].g=half;if(rs.length>1)rs[1].g=delta-half}
       let cs1=[];if(e1.card){e1.card.used=true;cs1=G.script.cardSteps(e1.card);G.ui.toast('📎 증거 카드 제시!')}
+      if(run.first)p2.steps.unshift({s:'LAWYER',t:'(속삭이며) 방금 변명이 게이지에 반영됐어요. 잘 쓰면 내려가고, 앞뒤가 안 맞으면 올라가요. 한 번만 더 해명하면 판결이에요!',c:'',e:'smug',g:0});
       p2.steps=rs.concat(cs1,p2.steps);const g1=G.script.gaugeWalk(p2.steps,g0,5,100);const hit=p2.steps.findIndex(x=>x.gv>=C.LAST_STAND_AT);
       run.sug2=G.ai.suggest({name:run.case_name,history:run.history,facts:run.facts,ex1:run.ex1,question:p2.question});p2.ls_idx=hit>=0?hit:null;p2.ls_g=hit>=0?p2.steps[hit].gv:g1;run.g0=g0;run.guilt=g1;run.p2=p2;
       /* 2막 */
       G.ui.hud(hud);gg.set(g0,true);
       const steps2=ACT2_OPEN.concat(p2.steps),lsIdx=p2.ls_idx!=null?p2.ls_idx+ACT2_OPEN.length:-1;
       const res2=await playActs(steps2,{hint:'🔥 앞뒤가 맞게 다시 해명하세요 ▼',lsIdx,stance:true},my);if(!alive)return;
-      let ex2;
+      run.mood2=G.script.rollMood();let ex2;
       if(res2==='ls'){ex2=await lastStand(p2);if(!alive)return}
       else if(res2==='cut'){run.cut=true;run.guilt=p2.ls_g;ex2={text:'(변론할 기회를 얻지 못하고 판결이 내려짐)',stance:null,timeout:false}}
-      else ex2=await excuseSheet({title:'최후 변명 · 쓰고 → 태도를 눌러 제출',ph:'최후 변명을 입력하세요 (최대 200자)',max:200,stances:true,defStance:'logic',timer:true,sug:run.sug2,cards:run.cards});
+      else ex2=await excuseSheet({title:'최후 변명 · 쓰고 → 태도를 눌러 제출',ph:'최후 변명을 입력하세요 (최대 200자)',max:200,stances:true,defStance:'logic',timer:true,sug:run.sug2,cards:run.cards,mood:run.mood2});
       if(!alive)return;
+      if(ex2.stance&&res2==='end'&&ST.unlocked('cast')&&ex2.stance===run.mood2&&!ex2.timeout){ST.readHit(ex2.stance);run.guilt=G.clamp(run.guilt+G.cfg.JUDGE_PROFILE.JUDGE.bonus,0,100);gg.set(run.guilt);G.ui.toast('🎯 판사 읽기 적중! 게이지가 더 내려가요')}
       if(ex2.card&&res2==='end'){ex2.card.used=true;G.ui.toast('📎 증거 카드 제시!');const cs=G.script.cardSteps(ex2.card);run.guilt=G.script.gaugeWalk(cs,run.guilt,0,100);await playActs(cs,{},my);if(!alive)return}
       run.ex2=ex2.text;run.typed2=!!ex2.typed;run.stance2=ex2.stance;run.timeout2=ex2.timeout;
       /* 판결 */
@@ -3207,6 +3226,9 @@ G.scene.lobby=(function(){
   /* ================= 편성: 내 법정 3자리(검사·판사·변호사) + 역할별 후보 목록 ================= */
   const ROLE={PROSECUTOR:{t:'검사',c:'#e0584f',ic:'🗡️',eff:'공격 스타일과 난이도가 바뀌어요',desc:'냉정한 팩트 폭격기 — 증거를 던져요'},JUDGE:{t:'판사',c:'#9a78e6',ic:'🔨',eff:'법정 성격이 바뀌어요 (어떤 변명에 약한지)',desc:'나른한 퇴근 요정 — 졸리면 관대해져요'},LAWYER:{t:'변호사',c:'#4aa8f0',ic:'🛡️',eff:'방어 스타일과 고유 스킬이 바뀌어요',desc:'능청스러운 포장 장인 — 내 편이에요'}};
   function bust(el,k){try{const f=hdBust(el,k);if(f&&f.pose)f.pose(k==='LAWYER'?'smug':'main',{snap:true})}catch(e){el.textContent='🙂'}}
+  /* 판사 읽기 노트: 재판에서 단서를 맞힌 태도만 기록된다(미발견은 ???) */
+  function judgeNote(){const JP=G.cfg.JUDGE_PROFILE.JUDGE,hits=ST.readHits(),LB={bold:'😏 뻔뻔',tears:'😭 눈물',logic:'🔍 논리'};
+    return '<div class="rec read-note"><b>🔎 판사 읽기 노트 · '+JP.type+'</b><div class="sub">'+JP.hint+'</div>'+Object.keys(LB).map(k=>'<div class="rn">'+LB[k]+' → '+(hits[k]?JP.tells[k]+' <em>×'+hits[k]+'</em>':'???  <small>아직 못 맞혔어요</small>')+'</div>').join('')+'<div class="sub">재판 중 변명 화면에 뜨는 판사의 표정 단서를 보고 알맞은 태도를 고르면 노트가 채워져요.</div></div>'}
   L.cast=function(sel){sel=sel||'JUDGE';const b=page('법정 편성',{tab:'cast',theme:'plum'}),N=G.data.cast,order=['PROSECUTOR','JUDGE','LAWYER'],R=ROLE[sel];
     b.innerHTML='<div class="cs-head"><b>내 법정</b><span>이 세 명이 재판을 맡아요</span></div>'
       +'<div class="cs-slots" id="cs_slots"></div>'
@@ -3214,6 +3236,7 @@ G.scene.lobby=(function(){
       +'<div class="cs-sec"><h3 style="color:'+R.c+'">'+R.ic+' '+R.t+' 후보</h3><small>'+R.eff+'</small></div>'
       +'<div class="cs-cands" id="cs_c"></div>'
       +'<div class="rec"><b>'+G.esc(N[sel].name)+'</b> · '+R.desc+'</div>'
+      +(sel==='JUDGE'?judgeNote():'')
       +'<div class="cs-cta"><button class="btn main big" id="cs_go">⚖️ 이 편성으로 재판 개시</button></div>';
     const slots=b.querySelector('#cs_slots');
     order.forEach(k=>{const r=ROLE[k],c=G.el('button','cs-slot'+(k===sel?' sel':''),'<span class="rl" style="background:'+r.c+'">'+r.t+'</span><div class="cp"></div><b>'+G.esc(N[k].name)+'</b><i class="ck">✓ 편성됨</i>',slots);c.style.setProperty('--rc',r.c);

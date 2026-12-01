@@ -500,3 +500,7 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 .cd b{color:#9ad8ff}.cd.on{border-color:#ffd36a;background:#3a3016;box-shadow:0 0 0 2px #ffd36a55}
 
 #toast.top{top:calc(58px + var(--safe-t,0px));bottom:auto}
+
+/* 판사 읽기 */
+.sheet .read{font-size:13px;line-height:1.45;background:#2a2146;border:2px solid #6a54b8;border-radius:10px;padding:7px 10px;margin:0 0 8px;color:#e6defc}.sheet .read b{color:#c9b8ff}
+.read-note .rn{font-size:13px;margin:5px 0;line-height:1.45}.read-note .rn em{color:#ffd36a;font-style:normal;font-weight:800}
