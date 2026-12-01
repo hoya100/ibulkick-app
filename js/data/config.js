@@ -6,10 +6,10 @@ G.cfg={
   RULING_LABEL:{NOT_GUILTY:'무죄',MITIGATED:'감형',GUILTY:'유죄'},
   SHARE_URL:'https://hoya100.github.io/ibulkick-app/', CASE_COIN:80,
   SPECIAL:{night:{icon:'🌙',name:'야간 법정',desc:'밤 10시~새벽 5시에만 열려요. 어두운 법정, 졸린 판사는 더 대담한 변명에 약해요. 합의금 🪙 60',coin:60,from:22,to:5,weights:{bold:.8,tears:.1,logic:.1}},
-          chat:{icon:'📱',name:'단톡방 법정',desc:'변명은 80자, 시간은 45초! 단톡방처럼 짧고 빠르게. 합의금 🪙 40',coin:40,max:80,sec:45}},
+          chat:{icon:'⚡',name:'번개 재판',desc:'변명은 80자, 시간은 45초! 짧고 빠르게 끝내는 속전속결 재판. 합의금 🪙 40',coin:40,max:80,sec:45}},
   GUILT_START:50, LAST_STAND_AT:90, TIMER_SEC:90,
-  UNLOCK:{stance:1,dex:1,evidence:3,cast:5,shop:7,office:10,daily:12},   /* 기능이 열리는 재판 횟수(설계서 8절) */
-  UNLOCK_NAME:{stance:'태도 선택',dex:'도감',evidence:'증거 카드',cast:'법정 편성·판사 읽기',shop:'상점',office:'사무소',daily:'오늘의 사건'},
+  UNLOCK:{stance:1,dex:1,evidence:3,cast:5,shop:7,office:10,chars:10,daily:12},   /* 기능이 열리는 재판 횟수(설계서 8절) */
+  UNLOCK_NAME:{stance:'태도 선택',dex:'도감',evidence:'증거 카드',cast:'법정 편성·판사 읽기',shop:'상점',office:'사무소',chars:'캐릭터 탭',daily:'오늘의 사건'},
   CARD_EFFECT:{JUDGE:{'드립':-12,'감정':-7,'사실':-4}},   /* 판사별 증거 카드 효과(게이지 변화). 졸린 서판결은 웃기면 관대 */
   /* 판사 읽기: 판사는 그때그때 기분(mood)이 바뀌고, 기분은 표정·행동 단서로 드러난다. 기분에 맞는 태도를 고르면 게이지가 더 내려간다(5판 이후) */
   JUDGE_PROFILE:{JUDGE:{type:'졸린형',bonus:-6,weights:{bold:.5,tears:.25,logic:.25},

@@ -9,7 +9,7 @@ G.scene.lobby=(function(){
     return '<button class="chip wl" data-go="shop">⚖️ '+pips()+(eta!=null?'<small>'+fmtT(eta)+'</small>':'')+'<em>＋</em></button><span class="chip wl">🪙 <b>'+coin()+'</b></span>'}
   function leave(){clearInterval(iv);iv=null;G.scene.office.stop();G.$('cine').innerHTML='';G.engine.Director.abort();G.engine.dialog.hide();G.ui.hud(null);G.$('cover').style.opacity=0}
   function tick(fn){clearInterval(iv);iv=setInterval(fn,1000)}
-  const TABS=[['home','🏠','홈'],['cast','🎭','편성'],['shop','🛒','상점'],['dex','📚','도감'],['office','🏢','사무소']];
+  const TABS=[['home','🏠','홈'],['cast','⚖️','편성'],['chars','🎭','캐릭터'],['shop','🛒','상점'],['dex','📚','도감'],['office','🏢','사무소']];
   function nav(active,parent){const n=G.el('nav','nav','',parent);
     TABS.forEach(([id,ic,t])=>{const lk=id!=='home'&&!ST.unlocked(id),b=G.el('button','nv'+(id===active?' on':'')+(lk?' lk':''),'<span class="ic">'+(lk?'🔒':ic)+'</span><span>'+t+'</span>',n);
       b.onclick=()=>{if(lk){A.sfx('tap');G.ui.toast('🔒 '+G.cfg.UNLOCK_NAME[id]+'은(는) 재판을 '+ST.unlockNeed(id)+'판 더 받으면 열려요!');return}if(id!==active){A.sfx('tap');L.go(id)}}});return n}
@@ -22,7 +22,7 @@ G.scene.lobby=(function(){
     if(o.tab)nav(o.tab,scr);
     const refresh=()=>{w.innerHTML=wallet();w.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{A.sfx('tap');L.go(b.dataset.go)});if(o.tickFn)o.tickFn()};
     refresh();tick(refresh);return inner}
-  L.go=function(id){({home:L.show,cast:L.cast,shop:L.shop,dex:L.dex,office:L.office,profile:L.profile,settings:L.settings})[id]()};
+  L.go=function(id){({home:L.show,cast:L.cast,chars:L.chars,shop:L.shop,dex:L.dex,office:L.office,profile:L.profile,settings:L.settings})[id]()};
 
   /* ================= 홈 ================= */
   L.show=function(){leave();ST.regen();setTimeout(()=>{if(G._summon){const so=G._summon;G._summon=null;L.summonModal(so)}const nu=ST.newUnlocks();if(nu.length)G.ui.toast('🔓 새 기능 열림: '+nu.map(k=>G.cfg.UNLOCK_NAME[k]).join(', ')+'!')},700);const scr=G.ui.screen('','lobby');G.scene.office.mount();
@@ -125,6 +125,16 @@ G.scene.lobby=(function(){
   /* ================= 편성: 내 법정 3자리(검사·판사·변호사) + 역할별 후보 목록 ================= */
   const ROLE={PROSECUTOR:{t:'검사',c:'#e0584f',ic:'🗡️',eff:'공격 스타일과 난이도가 바뀌어요',desc:'냉정한 팩트 폭격기 — 증거를 던져요'},JUDGE:{t:'판사',c:'#9a78e6',ic:'🔨',eff:'법정 성격이 바뀌어요 (어떤 변명에 약한지)',desc:'나른한 퇴근 요정 — 졸리면 관대해져요'},LAWYER:{t:'변호사',c:'#4aa8f0',ic:'🛡️',eff:'방어 스타일과 고유 스킬이 바뀌어요',desc:'능청스러운 포장 장인 — 내 편이에요'}};
   function bust(el,k){try{const f=hdBust(el,k);if(f&&f.pose)f.pose(k==='LAWYER'?'smug':'main',{snap:true})}catch(e){el.textContent='🙂'}}
+  /* ================= 캐릭터 탭: 호감도 · 프로필 · 에피소드 · 관계 ================= */
+  L.chars=function(sel){sel=sel||'LAWYER';const b=page('캐릭터',{tab:'chars',theme:'navy'}),N=G.data.cast,CH=G.data.chars,ORD=['PROSECUTOR','JUDGE','LAWYER'],R=ROLE[sel],c=CH[sel],lv=ST.favLv(sel),pt=ST.fav(sel),nx=ST.favNext(sel),LV=G.data.favLv;
+    const base=LV[lv-1],pct=nx==null?100:Math.round((pt-base)/(nx-base)*100);
+    let h='<div class="cs-slots" id="ch_slots"></div><div class="rec"><b>'+c.ico+' '+G.esc(N[sel].name)+'</b> · '+c.tag+'<div class="fav"><span>💗 호감도 Lv.'+lv+(nx==null?' (MAX)':'')+'</span><div class="fb"><i style="width:'+pct+'%"></i></div><small>'+pt+(nx==null?'':' / '+nx)+'</small></div><div class="sub">재판을 함께할수록 호감도가 올라요. 무죄·유죄·감형 결과마다 더 오르는 캐릭터가 달라요.</div></div>';
+    h+='<div class="rec"><b>📖 프로필</b>'+c.bio.map(x=>'<div class="rn">'+(lv>=x[0]?x[1]:'🔒 <small>호감도 Lv.'+x[0]+'에서 공개</small>')+'</div>').join('')+'</div>';
+    h+='<div class="rec"><b>🎬 에피소드</b>'+c.eps.map((e,i)=>{const id=sel+':'+i,ok=lv>=e.lv,seen=ST.epSeen(id);return '<div class="ep-row"><span>'+(ok?(seen?'✅ ':'▶ ')+G.esc(e.title):'🔒 ??? <small>Lv.'+e.lv+'</small>')+'</span>'+(ok?'<button class="btn sm main" data-ep="'+i+'">'+(seen?'다시 보기':'보기')+'</button>':'')+'</div>'}).join('')+'</div>';
+    h+='<div class="rec"><b>🔗 관계</b>'+G.data.rels.filter(r=>r.a===sel||r.b===sel).map(r=>{const o=r.a===sel?r.b:r.a,ok=ST.favLv(r.a)>=r.need&&ST.favLv(r.b)>=r.need;return '<div class="rn">'+(ok?'<b>'+r.name+'</b> · '+G.esc(N[o].name)+'<br>'+r.t:'🔒 '+G.esc(N[o].name)+'와의 관계 <small>두 사람 모두 Lv.'+r.need+' 필요</small>')+'</div>'}).join('')+'</div>';
+    b.innerHTML=h;
+    const slots=b.querySelector('#ch_slots');ORD.forEach(k=>{const r=ROLE[k],d=G.el('button','cs-slot'+(k===sel?' sel':''),'<span class="rl" style="background:'+r.c+'">'+r.t+'</span><div class="cp"></div><b>'+G.esc(N[k].name)+'</b><i class="ck">💗 Lv.'+ST.favLv(k)+'</i>',slots);d.style.setProperty('--rc',r.c);bust(d.querySelector('.cp'),k);d.onclick=()=>{if(k!==sel){A.sfx('tap');L.chars(k)}}});
+    b.querySelectorAll('[data-ep]').forEach(x=>x.onclick=()=>{A.sfx('ok');const i=+x.dataset.ep;G.scene.episode.play(sel+':'+i,c.eps[i])})};
   /* 판사 읽기 노트: 재판에서 단서를 맞힌 태도만 기록된다(미발견은 ???) */
   function judgeNote(){const JP=G.cfg.JUDGE_PROFILE.JUDGE,hits=ST.readHits(),LB={bold:'😏 뻔뻔',tears:'😭 눈물',logic:'🔍 논리'};
     return '<div class="rec read-note"><b>🔎 판사 읽기 노트 · '+JP.type+'</b><div class="sub">'+JP.hint+'</div>'+Object.keys(LB).map(k=>'<div class="rn">'+LB[k]+' → '+(hits[k]?JP.tells[k]+' <em>×'+hits[k]+'</em>':'???  <small>아직 못 맞혔어요</small>')+'</div>').join('')+'<div class="sub">재판 중 변명 화면에 뜨는 판사의 표정 단서를 보고 알맞은 태도를 고르면 노트가 채워져요.</div></div>'}
