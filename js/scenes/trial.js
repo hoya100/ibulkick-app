@@ -44,7 +44,7 @@ G.scene.trial=(function(){
       const upd=()=>{const left=allC.filter(c=>!c.used).length;fab.classList.toggle('has',!!picked);fab.querySelector('.n').textContent=picked?'✓':left;fab.style.display=left?'':'none'};
       fab.onclick=()=>{A.sfx('tap');const LBL={'드립':'웃기는 한 방','감정':'마음을 건드리는 한 줄','사실':'팩트 그 자체'};
         const m=G.ui.modal('<h3>📎 증거 카드</h3><div class="sub">한 번에 1장 제시할 수 있어요. 판사 취향에 따라 효과가 달라져요.</div><div class="cd-list"></div><div class="cd-act"><button class="btn" id="cd_clr">선택 해제</button><button class="btn main" id="cd_ok">닫기</button></div>','cd-pop'),list=m.querySelector('.cd-list');
-        allC.forEach(c=>{const b=G.el('button','cd-item'+(picked===c?' on':'')+(c.used?' used':''),'<span class="ic">'+(G.script.CARD_ICON[c.type]||'📜')+'</span><span class="tx"><b>'+c.type+' 카드 <small>'+LBL[c.type]+'</small></b>'+G.esc(c.fact.length>60?c.fact.slice(0,59)+'…':c.fact)+'</span><i>'+(c.used?'사용함':(picked===c?'✓ 선택됨':'선택'))+'</i>',list);
+        allC.forEach(c=>{const b=G.el('button','cd-item'+(picked===c?' on':'')+(c.used?' used':''),'<span class="ic">'+(G.script.CARD_ICON[c.type]||'📜')+'</span><span class="tx"><b>'+G.esc(c.title||c.type+' 카드')+' <small>'+c.type+' 카드 · '+LBL[c.type]+'</small></b>'+G.esc(c.fact.length>60?c.fact.slice(0,59)+'…':c.fact)+'</span><i>'+(c.used?'사용함':(picked===c?'✓ 선택됨':'선택'))+'</i>',list);
           if(!c.used)b.onclick=()=>{A.sfx('tap');picked=picked===c?null:c;upd();G.ui.closeModal()}});
         m.querySelector('#cd_clr').onclick=()=>{picked=null;upd();G.ui.closeModal()};m.querySelector('#cd_ok').onclick=()=>G.ui.closeModal()};
       upd()}
@@ -103,7 +103,7 @@ G.scene.trial=(function(){
     try{
       /* p1 */
       const r1=await waitScene('p1',G.ai.call('p1',{name:run.case_name,history:run.history}),null);if(!alive)return;
-      const p1=G.script.normalizePhase1(r1.raw,run.history);run.p1=p1;run.facts=p1.facts;run.cards=G.script.makeCards(run.facts);run.sug1=G.ai.suggest({name:run.case_name,history:run.history,facts:run.facts,question:p1.question});if(r1.fallback&&C.AI_URL)G.ui.toast('📜 AI 법정이 붐벼서 이번 재판은 ‘준비된 대본’으로 진행됐어요. (선임비는 차감되지 않았습니다)');else ST.spendFee();
+      const p1=G.script.normalizePhase1(r1.raw,run.history);run.p1=p1;run.facts=p1.facts;run.cards=G.script.makeCards(run.facts,p1.cards);run.sug1=G.ai.suggest({name:run.case_name,history:run.history,facts:run.facts,question:p1.question});if(r1.fallback&&C.AI_URL)G.ui.toast('📜 AI 법정이 붐벼서 이번 재판은 ‘준비된 대본’으로 진행됐어요. (선임비는 차감되지 않았습니다)');else ST.spendFee();
       const first=ST.data.profile.trials===0;run.first=first;run.guide=first&&!ST.data.story_seen;
       if(run.guide&&p1.steps.length>2)p1.steps.splice(2,0,{s:'LAWYER',t:'(작게 속삭이며) 의뢰인님, 첫 재판이시죠? 걱정 마세요. 검사님이 질문하시면 그때 변명하시면 돼요. 위쪽 게이지는 유죄 확률이니까, 100%가 되기 전에 막아 주세요!',c:'',e:'smug',g:0});
       const end1=G.script.gaugeWalk(p1.steps,run.gs,20,80);run.guilt=end1;run.g0=run.gs;run.ls_used=false;run.cut=false;
