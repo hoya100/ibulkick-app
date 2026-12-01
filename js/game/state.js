@@ -10,7 +10,7 @@ G.state=(function(){
   /* ---- 점진 해금: 재판 횟수(trials)로 기능이 열린다 ---- */
   X.unlocked=k=>S.profile.trials>=(C.UNLOCK[k]||0);
   X.unlockNeed=k=>Math.max(0,(C.UNLOCK[k]||0)-S.profile.trials);
-  X.readHit=function(st){S.jr=S.jr||{};S.jr[st]=(S.jr[st]||0)+1;X.save()};X.readHits=()=>S.jr||{};
+  X.readHit=function(st){S.jr=S.jr||{};S.jr[st]=(S.jr[st]||0)+1;X.bump('read')};X.readHits=()=>S.jr||{};
   X.newUnlocks=function(){S.ul=S.ul||{};const keys=Object.keys(C.UNLOCK);
     if(!S.ul_init){keys.forEach(k=>{if(X.unlocked(k))S.ul[k]=1});S.ul_init=1;X.save();return []}
     const out=keys.filter(k=>X.unlocked(k)&&!S.ul[k]);out.forEach(k=>S.ul[k]=1);if(out.length)X.save();return out};
@@ -43,7 +43,7 @@ G.state=(function(){
   X.favNext=k=>{const p=X.fav(k),L=G.data.favLv,i=L.findIndex(v=>p<v);return i<0?null:L[i]};
   X.addFav=(k,n)=>{S.fav=S.fav||{};const b=X.favLv(k);S.fav[k]=(S.fav[k]||0)+n;return X.favLv(k)>b};
   X.epSeen=id=>!!(S.ep||{})[id];
-  X.epDone=id=>{S.ep=S.ep||{};if(S.ep[id])return false;S.ep[id]=1;X.addFav(id.split(':')[0],3);X.save();return true};
+  X.epDone=id=>{S.ep=S.ep||{};if(S.ep[id])return false;S.ep[id]=1;X.bump('ep');X.addFav(id.split(':')[0],3);X.save();return true};
   /* 재화·가방·조수·테마 */
   const SH=()=>G.data.shop;
   X.coin=()=>S.coin||0;X.gold=()=>S.gold||0;
@@ -59,7 +59,7 @@ G.state=(function(){
   X.eq=kind=>(S[kind]||{}).eq||'';
   /* 뽑기: 결과 {type,key,dup,coin,items} 를 돌려준다 */
   X.pull=function(id){const P=SH().pulls[id];if(!X.pay(P.cost))return null;let pool=P.pool;
-    if(P.pity){S.pity=S.pity||{};const miss=S.pity[id]||0;if(miss>=P.pity-1){const un=pool.filter(e=>(e[0]==='asst'&&!X.own('asst',e[1]))||(e[0]==='theme'&&!X.own('themes',e[1])));if(un.length)pool=un}}
+    X.bump('pull');if(P.pity){S.pity=S.pity||{};const miss=S.pity[id]||0;if(miss>=P.pity-1){const un=pool.filter(e=>(e[0]==='asst'&&!X.own('asst',e[1]))||(e[0]==='theme'&&!X.own('themes',e[1])));if(un.length)pool=un}}
     const tot=pool.reduce((a,e)=>a+e[2],0);let r=Math.random()*tot,e=pool[pool.length-1];for(const x of pool){r-=x[2];if(r<=0){e=x;break}}
     const out={type:e[0],key:e[1]};
     if(e[0]==='item'){X.addItem(e[1],1)}
@@ -68,6 +68,17 @@ G.state=(function(){
     else{const kind=e[0]==='asst'?'asst':'themes';const nw=X.grant(kind,e[1]);out.dup=!nw;if(!nw){out.coin=SH().dupCoin;X.addCoin(SH().dupCoin)}}
     if(P.pity){const fresh=(out.type==='asst'||out.type==='theme')&&!out.dup;S.pity[id]=fresh?0:(S.pity[id]||0)+1;X.save()}
     return out};
+  /* 카운터·퀘스트·업적 */
+  const seed=()=>{const d=new Date();return d.getFullYear()*372+d.getMonth()*31+d.getDate()};
+  X.quests=()=>{if(!S.q||S.q.d!==today())S.q={d:today(),prog:{},got:{}};const Q=G.data.quests,k=seed(),n=Q.length;return [0,2,4].map(i=>Q[(k+i)%n])};
+  X.bump=(key,n)=>{n=n||1;S.cnt=S.cnt||{};S.cnt[key]=(S.cnt[key]||0)+n;X.quests();S.q.prog[key]=(S.q.prog[key]||0)+n;X.save()};
+  X.qProg=q=>Math.min(q.max,((S.q&&S.q.d===today()?S.q.prog:{})[q.k])||0);
+  X.qClaim=q=>{X.quests();if(X.qProg(q)<q.max||S.q.got[q.k])return false;S.q.got[q.k]=1;X.addCoin(q.coin);return true};
+  X.qGot=q=>!!(S.q&&S.q.d===today()&&S.q.got[q.k]);
+  X.achProg=a=>Math.min(a.max,a.cur(S,S.profile,X)||0);
+  X.achClaim=a=>{S.ach=S.ach||{};if(S.ach[a.id]||X.achProg(a)<a.max)return false;S.ach[a.id]=1;X.addCoin(a.coin);return true};
+  X.achGot=a=>!!(S.ach||{})[a.id];
+  X.achReady=()=>G.data.achv.filter(a=>!X.achGot(a)&&X.achProg(a)>=a.max).length+X.quests().filter(q=>!X.qGot(q)&&X.qProg(q)>=q.max).length;
   X.caseDone=()=>S.case_done===today();
   X.finishTrial=function(){const p=S.profile,R=X.run,v=R.verdict,repB=p.rep,rb=C.rankInfo(repB).idx;let bonus=0;
     if(v.ruling==='NOT_GUILTY'){p.streak=(p.streak||0)+1;p.wins++;bonus=Math.min(Math.max(p.streak-1,0)*C.STREAK_BONUS,30)}else p.streak=0;
@@ -78,6 +89,9 @@ G.state=(function(){
     const d=new Date(),pad=n=>String(n).padStart(2,'0');
     p.records.push({ts:pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()),name:R.case_name,history:R.history,ex1:R.ex1||'',ex2:R.ex2||'',verdict:v,res});
     p.records=p.records.slice(-20);
+    p.best=Math.max(p.best||0,p.streak||0);X.bump('trial');if(v.ruling==='NOT_GUILTY')X.bump('win');
+    S.typ=S.typ||{};const tys=G.data.classify(R.history||'');tys.forEach(k=>S.typ[k]=(S.typ[k]||0)+1);res.types=tys;
+    if(R.opts){const kd=R.opts.kind;if(kd==='chat')X.bump('fast');else if(kd==='daily'||kd==='night')X.bump(kd)}
     res.fav={};const gv=v.ruling,ups=[];['JUDGE','PROSECUTOR','LAWYER'].forEach(k=>{let n=1;if(k==='LAWYER'&&gv==='NOT_GUILTY')n++;if(k==='PROSECUTOR'&&gv==='GUILTY')n++;if(k==='JUDGE'&&gv==='MITIGATED')n++;if(X.addFav(k,n))ups.push(G.data.names[k].name)});res.favUp=ups;
     const op=R.opts;if(op){let c=0;if(op.kind==='daily'){if(!X.caseDone()){c=C.CASE_COIN;S.case_done=today()}}else if(op.kind==='night'||op.kind==='chat')c=C.SPECIAL[op.kind].coin;
       if(c){S.coin=(S.coin||0)+c;res.reward='🪙 합의금 +'+c}else if(op.kind==='daily')res.reward='오늘의 사건 보상은 이미 받았어요'}
