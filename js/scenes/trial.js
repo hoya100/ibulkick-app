@@ -34,21 +34,25 @@ G.scene.trial=(function(){
   /* 변명 입력 시트. 태도 버튼을 누르면 제출. 시간이 다 되면 쓴 내용 그대로(없으면 더듬기) 자동 제출 */
   function excuseSheet(o){return new Promise(res=>{const w=sheetWrap(),stOn=!!o.stances&&ST.unlocked('stance'),defSt=o.defStance||null;
     if(o.hint)G.el('div','hint-bar',o.hint,w);
-    const sh=G.el('div','sheet','<h3>'+(stOn?o.title:o.title.replace(' → 태도를 눌러 제출',' → 제출'))+'</h3><textarea rows="3" maxlength="'+o.max+'" placeholder="'+o.ph+'"></textarea><div class="cnt">0/'+o.max+'</div>',w);
-    const ta=sh.querySelector('textarea'),cnt=sh.querySelector('.cnt');let done=false;
+    const sh=G.el('div','sheet','<h3>'+(stOn?o.title:o.title.replace(' → 태도를 눌러 제출',' → 제출'))+'</h3>',w);
+    const mode=o.sug?G.el('div','md','<button class="btn md-b" data-m="q"><span>⚡</span>빠른 변명<small>후보 중 탭 한 번</small></button><button class="btn md-b" data-m="t"><span>✍️</span>직접 쓰기<small>창의성 보너스</small></button>',sh):null;
+    const pq=G.el('div','pane','',sh),pt=G.el('div','pane','<textarea rows="3" maxlength="'+o.max+'" placeholder="'+o.ph+'"></textarea><div class="cnt">0/'+o.max+'</div>',sh);
+    const ta=pt.querySelector('textarea'),cnt=pt.querySelector('.cnt');let done=false;
     const finish=(text,stance,timeout,extra)=>{if(done)return;done=true;try{D().stopAsk()}catch(e){}tm.stop();tm.hide();res(Object.assign({text,stance,timeout},extra||{}))};
     const typedOk=t=>t.length>=10;
     let btns=[];
-    if(stOn){ST.tip('stance','🔓 새 기능! 이제 태도(뻔뻔·눈물·논리)를 골라 제출할 수 있어요.');const box=G.el('div','stances','',sh);Object.keys(C.STANCES).forEach(k=>{const lab=C.STANCES[k],sp=lab.indexOf(' ');const b=G.el('button','btn','<span style="font-size:18px">'+lab.slice(0,sp)+'</span><br>'+lab.slice(sp+1),box);b.disabled=true;b.onclick=()=>{const t=ta.value.trim().slice(0,o.max);finish(t,k,false,{typed:typedOk(t)})};btns.push(b)})}
-    else{const b=G.el('button','btn main big','📜 변론 제출',sh);b.style.width='100%';b.disabled=true;b.onclick=()=>{const t=ta.value.trim().slice(0,o.max);finish(t,defSt,false,{typed:typedOk(t)})};btns.push(b)}
+    if(stOn){ST.tip('stance','🔓 새 기능! 이제 태도(뻔뻔·눈물·논리)를 골라 제출할 수 있어요.');const box=G.el('div','stances','',pt);Object.keys(C.STANCES).forEach(k=>{const lab=C.STANCES[k],sp=lab.indexOf(' ');const b=G.el('button','btn','<span style="font-size:18px">'+lab.slice(0,sp)+'</span><br>'+lab.slice(sp+1),box);b.disabled=true;b.onclick=()=>{const t=ta.value.trim().slice(0,o.max);finish(t,k,false,{typed:typedOk(t)})};btns.push(b)})}
+    else{const b=G.el('button','btn main big','📜 변론 제출',pt);b.style.width='100%';b.disabled=true;b.onclick=()=>{const t=ta.value.trim().slice(0,o.max);finish(t,defSt,false,{typed:typedOk(t)})};btns.push(b)}
     /* 빠른 변명: AI(없으면 예비)가 만든 후보 3개. 탭 한 번으로 바로 제출 */
-    if(o.sug){const qk=G.el('div','qk','<div class="qk-h">⚡ 빠른 변명 <small>탭하면 바로 제출 · 직접 쓰면 창의성 보너스</small></div>',sh),row=G.el('div','qk-row','<div class="qk-load">변명 후보를 찾는 중…</div>',qk);
-      const LB={bold:'😏 뻔뻔하게',tears:'😭 눈물로',logic:'🔍 논리로'};
+    if(o.sug){const row=G.el('div','qk-row','<div class="qk-load">변명 후보를 찾는 중…</div>',pq),LB={bold:'😏 뻔뻔하게',tears:'😭 눈물로',logic:'🔍 논리로'};
       o.sug.then(list=>{if(done)return;row.innerHTML='';list.forEach(x=>{const b=G.el('button','qk-chip',(stOn?'<b>'+LB[x.stance]+'</b>':'')+'<span>'+G.esc(x.text)+'</span>',row);b.onclick=()=>{A.sfx('tap');finish(x.text.slice(0,o.max),stOn?x.stance:defSt,false,{quick:true})}})}).catch(()=>{row.innerHTML=''})}
+    /* 빠른 변명 / 직접 쓰기 중 하나를 고르면 그 칸만 열린다 */
+    const show=m=>{if(mode)mode.querySelectorAll('.md-b').forEach(b=>b.classList.toggle('on',b.dataset.m===m));pq.style.display=m==='q'?'':'none';pt.style.display=m==='t'?'':'none';if(m==='t')setTimeout(()=>{try{ta.focus({preventScroll:true})}catch(e){}},200)};
+    if(mode){mode.querySelectorAll('.md-b').forEach(b=>b.onclick=()=>{A.sfx('tap');show(b.dataset.m)});pq.style.display='none';pt.style.display='none'}else{pq.style.display='none';show('t')}
     ta.oninput=()=>{cnt.textContent=ta.value.length+'/'+o.max;btns.forEach(b=>b.disabled=!ta.value.trim())};
     G.ui.dock(w);try{D().idleAsk()}catch(e){}
     if(o.timer)tm.start(C.TIMER_SEC,()=>{const v=ta.value.trim();if(v)finish(v.slice(0,o.max),null,false,{typed:typedOk(v)});else finish(C.STUTTER,null,true)});else tm.hide();
-    setTimeout(()=>{try{ta.focus({preventScroll:true})}catch(e){}},450)})}
+    })}
 
   /* ---------- 대기 연출: 판사가 서류를 살피며 고민하는 동안 AI(또는 예비 대본) 응답을 기다린다 ---------- */
   const WAIT_PRE={p1:'재판관이 접수된 소장을 펼쳐 놓고\n쟁점을 하나씩 짚어 보고 있습니다.',p2:'재판관이 방금 들은 1차 변명을 곱씹으며\n다음 심문을 준비하고 있습니다.',verdict:'재판관이 모든 변론과 증거를 검토하며\n최종 판결을 깊이 고민하고 있습니다.'};
