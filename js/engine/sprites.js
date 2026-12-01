@@ -512,7 +512,7 @@ const HD_POSES={
   flip:{turn:-7,lean:-2,tilt:-7,ty:0,la:1,lx:HDX-36,ly:66,ra:1,rx:HDX-26,ry:146},
   shrug:{turn:-5,lean:-1,tilt:7,ty:-1,la:1,lx:HDX-52,ly:120,ra:1,rx:HDX+52,ry:120},
   point:{turn:-6,lean:-3,tilt:-4,ty:0,la:1,lx:HDX-44,ly:112,pl:1,pa:-70,ra:1,rx:HDX-28,ry:146},
-  wave:{turn:-6,lean:-4,tilt:-6,ty:0,la:1,lx:HDX+28,ly:142,ra:1,rx:HDX-46,ry:98,jit:.35}}};
+  wave:{turn:-6,lean:-4,tilt:-6,ty:0,la:1,lx:HDX+28,ly:142,ra:1,rx:HDX-46,ry:98}}};
 HD_POSES.LAWYER.main=HD_POSES.LAWYER.smug;
 const HD_BASE_POSE={tilt:0,lean:0,ty:0,turn:0,desk:0,docs:0,gv:0,gon:0,pl:0,pa:0,doze:0,jit:0};
 function hdBust(el,key){const F=hdBuildFigure(key),cvs=document.createElement('canvas');cvs.width=348;cvs.height=400;cvs.className='hdc';el.appendChild(cvs);const ctx=cvs.getContext('2d');

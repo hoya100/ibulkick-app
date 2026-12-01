@@ -7,7 +7,7 @@ G.data.combos={
  l_chin:[{d:0,pose:'chin',rate:5,expr:'smug'}],
  l_flip:[{d:0,pose:'flip',rate:7,expr:'smirk',sfx:'sparkle'},{d:1500,pose:'smug',rate:5}],
  l_shrug:[{d:0,pose:'shrug',rate:9,expr:'smug'},{d:1400,pose:'smug',rate:5}],
- l_point:[{d:0,pose:'point',rate:9,expr:'smirk'},{d:500,jit:.25},{d:1300,jit:0}],
+ l_point:[{d:0,pose:'point',rate:9,expr:'smirk'}],
  l_wave:[{d:0,pose:'wave',rate:8,expr:'smirk'},{d:1400,jit:0}],
  l_plead:[{d:0,pose:'plead',rate:12,expr:'aggrieved'}],
  l_despair:[{d:0,pose:'despair',rate:3,expr:'tears'}],
