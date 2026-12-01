@@ -161,7 +161,7 @@ function factsBlock(f) {
   return (Array.isArray(f) ? f : []).slice(0, 6).map((x) => `- ${oneLine(x, 160)}`).join('\n');
 }
 
-const HINT = () => `\n[이번 판의 판사 딴생각 소재(자연스럽게 1~2번만 녹일 것): ${lazyHint()}] 판사 대사에서 '퇴근'이라는 단어는 전체 대본에 한 번 이하.`;
+const HINT = () => `\n[판사 규칙: 판사 대사의 본문은 반드시 지금 재판 중인 사건(피고인의 행동·변명·검사/변호사 주장)에 대한 말이어야 한다. 딴생각 소재(${lazyHint()} 중 하나)는 문장 끝에 짧은 한 마디로만 곁들이고, 법정과 무관한 말(화분 물주기, 주말에 뭐 하겠다 등)을 독립된 문장으로 말하거나 사건 이야기 대신 하면 안 된다. 전체 대본에서 딴생각은 최대 1번.] 판사 대사에서 '퇴근'이라는 단어는 전체 대본에 한 번 이하.`;
 function buildMessages(kind, ctx) {
   const name = oneLine(ctx.name, 20) || '피고인';
   const history = cut(ctx.history, 1100);
