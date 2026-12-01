@@ -7,6 +7,7 @@ G.cfg={
   GUILT_START:50, LAST_STAND_AT:90, TIMER_SEC:90,
   UNLOCK:{stance:1,dex:1,evidence:3,cast:5,shop:7,office:10,daily:12},   /* 기능이 열리는 재판 횟수(설계서 8절) */
   UNLOCK_NAME:{stance:'태도 선택',dex:'도감',evidence:'증거 카드',cast:'법정 편성·판사 읽기',shop:'상점',office:'사무소',daily:'오늘의 사건'},
+  CARD_EFFECT:{JUDGE:{'드립':-12,'감정':-7,'사실':-4}},   /* 판사별 증거 카드 효과(게이지 변화). 졸린 서판결은 웃기면 관대 */
   STANCES:{bold:'😏 뻔뻔하게 우기기',tears:'😭 눈물로 호소하기',logic:'🔍 논리적 팩트체크'},
   STANCE_NAME:{bold:'뻔뻔하게 우기기',tears:'눈물로 호소하기',logic:'논리적 팩트체크'},
   STUTTER:'어... 그게... 그러니까...',

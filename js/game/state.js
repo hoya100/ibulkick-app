@@ -13,7 +13,7 @@ G.state=(function(){
   X.newUnlocks=function(){S.ul=S.ul||{};const keys=Object.keys(C.UNLOCK);
     if(!S.ul_init){keys.forEach(k=>{if(X.unlocked(k))S.ul[k]=1});S.ul_init=1;X.save();return []}
     const out=keys.filter(k=>X.unlocked(k)&&!S.ul[k]);out.forEach(k=>S.ul[k]=1);if(out.length)X.save();return out};
-  X.tip=function(key,msg){S.tips=S.tips||{};if(S.tips[key])return;S.tips[key]=1;X.save();try{G.ui.toast(msg)}catch(e){}};
+  let tipAt=0;X.tip=function(key,msg){S.tips=S.tips||{};if(S.tips[key])return;S.tips[key]=1;X.save();const now=Date.now(),at=Math.max(now,tipAt);tipAt=at+2800;setTimeout(()=>{try{G.ui.toast(msg,true)}catch(e){}},at-now+400)};
   X.resetRun=()=>{X.run={}};
   X.resetAll=()=>{const keep=S.story_seen;S=Object.assign(fresh(),{story_seen:keep});X.data=S;X.save()};
 
