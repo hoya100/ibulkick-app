@@ -21,7 +21,8 @@ G.script=(function(){
   X.normalizePhase1=function(data,history){const steps=X.autoShouts(X.parseScript(data));if(!steps.length)throw new Error('대사가 비어 있습니다');
     const src=normText(history);let facts=(data.facts||[]).map(f=>String(f).trim()).filter(f=>f&&src.includes(normText(f)));if(!facts.length)facts=[String(history).trim().slice(0,120)];
     const q=String(data.question||'').trim()||'피고인! 지금 적으신 그 행동, 당시에 말려 준 사람은 정말 단 한 명도 없었습니까?';
-    steps.push({s:'PROSECUTOR',t:q,c:'',g:0});return {steps,question:q,facts}};
+    steps.push({s:'PROSECUTOR',t:q,c:'',g:0});const T3=['사실','감정','드립'];let cards=(Array.isArray(data.cards)?data.cards:[]).map(c=>c&&typeof c==='object'?{type:T3.includes(c.type)?c.type:'사실',title:String(c.title||'').trim().slice(0,16),line:String(c.line||'').trim().slice(0,70)}:null).filter(c=>c&&c.title&&c.line).slice(0,3);
+    return {steps,question:q,facts,cards:cards.length>=2?cards:null}};
   X.normalizePhase2=function(data){const steps=X.autoShouts(X.parseScript(data));if(!steps.length)throw new Error('대사가 비어 있습니다');
     const fq=data.final_question||{},text=String(fq.text||'').trim()||'마지막으로 묻겠습니다. 지금 돌아보면 그 선택을 어떻게 평가하십니까?';
     steps.push({s:'PROSECUTOR',t:text,c:'',g:0});return {steps,question:text,quality:score0(data.defense_quality)}};
@@ -110,17 +111,19 @@ G.script=(function(){
     const n=String(ctx.ex1||'').trim().length+String(ctx.ex2||'').trim().length,score=n<20?30:(n<70?55:70),tier=score<45?'bad':(score<65?'mid':'good');
     return {script:[{speaker:'JUDGE',dialogue:G.pick(VJ[tier])}],summary_card:{crime_summary:G.pick(CRIMES),final_sentence:G.fmt(G.pick(SENT[tier]),{n:2+Math.floor(Math.random()*19)}),badge:G.pick(BADGES[tier])},defense_score:score,verdict_title:'서판결 법정 판결',contradiction:false}};
   /* ---- 증거 카드: 확정 사실(facts)을 카드로. 종류는 사실/감정/드립 ---- */
-  X.makeCards=function(facts){const EM=/미안|부끄|눈물|울었|사랑|좋아|보고\s?싶|외로|후회|서운|그립|떨리|설레/,JK=/ㅋ|ㅎ|웃|농담|장난|개그|밈|드립|이불|새벽|술|치킨|라면/,T=['사실','감정','드립'];
-    const l=(facts||[]).slice(0,4).map((f,i)=>({id:i+1,fact:String(f),text:f.length>24?f.slice(0,23)+'…':String(f),type:EM.test(f)?'감정':JK.test(f)?'드립':'사실',used:false}));
-    if(l.length>=2&&l.every(c=>c.type===l[0].type))l.forEach((c,i)=>c.type=T[i%3]);return l};
-  /* 판사 읽기: 이번 변명 때 판사의 기분(= 약한 태도)을 뽑는다 */
-  X.rollMood=function(judge,wo){const w=wo||(C.JUDGE_PROFILE[judge||'JUDGE']||{}).weights||{bold:.34,tears:.33,logic:.33};let r=Math.random(),acc=0;for(const k in w){acc+=w[k];if(r<=acc)return k}return 'bold'};
+  X.makeCards=function(facts,ai){
+    if(ai&&ai.length)return ai.map((c,i)=>({id:i+1,fact:c.line,title:c.title,text:c.title,type:c.type,used:false}));
+    /* AI 카드가 없으면 원문 조각으로 만든다: 첫 장은 사실, 감정 단어가 있으면 감정, 나머지는 드립 */
+    const EM=/미안|부끄|눈물|울었|사랑|좋아|보고\s?싶|외로|후회|서운|그립|떨리|설레|창피|민망/;
+    const cut=(f,n)=>{f=String(f).replace(/^["“”'\s]+|["“”'\s]+$/g,'');return f.length>n?f.slice(0,n-1)+'…':f};
+    const l=(facts||[]).slice(0,3).map((f,i)=>({id:i+1,fact:String(f),title:'증거 제'+(i+1)+'호',text:cut(f,18),type:i===0?'사실':EM.test(f)?'감정':'드립',used:false}));
+    return l};
   X.CARD_ICON={'사실':'📜','감정':'💗','드립':'🤡'};
   /* 카드를 내밀었을 때 이어지는 세 줄(변호사 제시 → 판사 반응 → 검사 반응). 판사 줄의 g 가 게이지를 움직인다 */
   X.cardSteps=function(card,judge){const eff=C.CARD_EFFECT[judge||'JUDGE']||{},d=eff[card.type]!=null?eff[card.type]:-5,grade=d<=-10?'great':(d<=-6?'ok':'weak'),q=card.fact.length>34?card.fact.slice(0,33)+'…':card.fact;
     const J={great:'푸흡… 실례했습니다. 졸음이 확 깼네요. 이건 참작하겠습니다.',ok:'음… 일리는 있군요. 기록에 남기겠습니다.',weak:'그건 이미 아는 얘기라서요. 크게 도움은 안 되겠네요. 하…'};
     const P={great:'크윽… 증거가 오히려 저쪽 편이라니…!',ok:'…그 정도로 뒤집히진 않습니다.',weak:'그 증거는 오히려 제 주장을 뒷받침하는군요.'};
-    return [{s:'LAWYER',t:'(카드를 내밀며) 재판장님, 증거 제출합니다! “'+q+'” — 이게 우리 의뢰인의 진짜 모습이에요.',c:'S',pose:'l_flip',e:'smirk',g:0},
+    return [{s:'LAWYER',t:(card.title&&!/^증거 제/.test(card.title)?'(카드를 내밀며) 재판장님, 증거 제출합니다! 「'+card.title+'」입니다. '+q:'(카드를 내밀며) 재판장님, 증거 제출합니다! “'+q+'” — 이게 우리 의뢰인의 진짜 모습이에요.'),c:'S',pose:'l_flip',e:'smirk',g:0},
       {s:'JUDGE',t:J[grade],c:'',e:grade==='great'?'soft':'neutral',g:d},
       {s:'PROSECUTOR',t:P[grade],c:'',pose:grade==='great'?'p_panic':'p_main',e:grade==='great'?'panic':(grade==='weak'?'smirk':'angry'),g:0}]};
   /* 빠른 변명 예비 후보(AI 실패 시): 원문 사실 한 구절을 끼워 세 가지 태도로 만든다 */
