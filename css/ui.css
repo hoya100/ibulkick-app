@@ -559,3 +559,29 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 .start-menu .sm-it{width:66px;min-height:80px;gap:5px;padding:6px 2px;font-size:12px;border-width:2px;border-radius:12px}
 .start-menu .sm-it .ic{font-size:26px}.start-menu .sm-it small{font-size:10px}
 .start-menu .sm-it.close{width:46px;min-height:80px}.start-menu .sm-it.close .ic{font-size:22px}.start-menu .sm-it.close .tt{font-size:11px}
+/* 이 게임에서는 흰 스크롤바를 어디서도 보이지 않게 한다 */
+*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.gacha-box{overflow:hidden!important}
+.gc-back span{font:900 96px/1 var(--f-family);color:#ffd36a;text-shadow:0 0 22px rgba(255,211,106,.55)}
+/* 캐릭터 탭: 한 명씩 */
+.cv{display:flex;flex-direction:column;height:100%;min-height:0}
+.cv-tabs{display:flex;gap:8px;padding:10px 12px 6px}
+.cv-tab{flex:1;padding:9px 4px;border-radius:12px;border:2px solid #fff2;background:#0004;color:#fff;font:800 14px var(--f-family)}
+.cv-tab.on{background:var(--rc);border-color:#fff8;box-shadow:0 0 14px color-mix(in srgb,var(--rc) 60%,transparent)}
+.cv-main{flex:1;min-height:0;display:flex;flex-direction:column}
+.cv-stage{position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 44px 4px;background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--rc) 28%,transparent),transparent 70%)}
+.cv-fig{position:relative;width:min(58vw,250px);aspect-ratio:1/1.1;overflow:hidden;border-radius:20px;background:linear-gradient(#6a4a2e,#2a1a10);border:3px solid color-mix(in srgb,var(--rc) 70%,#fff3);box-shadow:0 8px 24px #0008}
+.cv-fig .cp{position:absolute;inset:0}.cv-fig .cp canvas{position:absolute;left:50%;top:-3%;width:128%;height:auto;transform:translateX(-50%)}
+.cv-fig.slR{animation:slR .32s ease-out}.cv-fig.slL{animation:slL .32s ease-out}
+@keyframes slR{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}@keyframes slL{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+.cv-arrow{position:absolute;top:38%;width:38px;height:56px;border-radius:12px;border:2px solid #fff4;background:#0006;color:#ffe9a8;font:900 30px/1 var(--f-family);display:flex;align-items:center;justify-content:center;padding:0;z-index:2}
+.cv-arrow.l{left:4px}.cv-arrow.r{right:4px}.cv-arrow:active{transform:scale(.92)}
+.cv-name{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:8px;width:100%}
+.cv-name .rl{padding:2px 12px;border-radius:10px;font:900 11px var(--f-family);color:#fff}.cv-name b{font:900 20px var(--f-family);color:#fff}.cv-name small{opacity:.85}
+.cv-name .fav{width:min(100%,260px)}
+.cv-dots{display:flex;gap:6px;margin-top:6px}.cv-dots i{width:7px;height:7px;border-radius:50%;background:#fff3}.cv-dots i.on{background:#ffd36a}
+.cv-info{flex:1;min-height:0;overflow-y:auto;padding:8px 12px 14px;display:flex;flex-direction:column;gap:10px}
+@media (min-aspect-ratio:1/1) and (min-width:640px){
+ .cv-main{flex-direction:row}.cv-stage{flex:0 0 44%;padding:8px 52px}.cv-fig{width:min(100%,300px)}
+ .cv-info{padding:10px 16px 16px}}
