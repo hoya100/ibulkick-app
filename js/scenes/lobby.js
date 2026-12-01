@@ -6,7 +6,7 @@ G.scene.lobby=(function(){
   const coin=()=>ST.data.coin||0;
   function pips(){let h='';for(let k=0;k<C.FEE_MAX;k++)h+='<i class="pip'+(k<ST.data.fee?' on':'')+'"></i>';return '<span class="pips">'+h+'</span>'+(ST.data.fee>C.FEE_MAX?'<b style="color:#ffd36a">+'+(ST.data.fee-C.FEE_MAX)+'</b>':'')}
   function wallet(){ST.regen();const eta=ST.feeEta();
-    return '<button class="chip wl" data-go="shop">⚖️ '+pips()+(eta!=null?'<small>'+fmtT(eta)+'</small>':'')+'<em>＋</em></button><span class="chip wl">🪙 <b>'+coin()+'</b></span>'}
+    return '<button class="chip wl" data-go="shop">⚖️ '+pips()+(eta!=null?'<small>'+fmtT(eta)+'</small>':'')+'<em>＋</em></button><span class="chip wl">🪙 <b>'+coin()+'</b></span><span class="chip wl">🔨 <b>'+ST.gold()+'</b></span>'}
   function leave(){clearInterval(iv);iv=null;G.scene.office.stop();G.$('cine').innerHTML='';G.engine.Director.abort();G.engine.dialog.hide();G.ui.hud(null);G.$('cover').style.opacity=0}
   function tick(fn){clearInterval(iv);iv=setInterval(fn,1000)}
   const TABS=[['home','🏠','홈'],['cast','⚖️','편성'],['chars','🎭','캐릭터'],['shop','🛒','상점'],['dex','📚','도감'],['office','🏢','사무소']];
@@ -157,14 +157,39 @@ G.scene.lobby=(function(){
     b.querySelector('#cs_go').onclick=()=>{if(ST.data.fee<=0){G.ui.toast('💸 선임비가 바닥났어요! 상점에서 충전할 수 있어요.');A.sfx('no');return}A.sfx('ok');L.input()}};
 
   /* ================= 상점 ================= */
-  L.shop=function(){const b=page('상점',{tab:'shop',theme:'gold'});ST.regen();const full=ST.data.fee>=C.FEE_MAX,eta=ST.feeEta();
-    b.innerHTML='<h3>⚖️ 변호사 선임비</h3><div class="rec"><div class="row"><b>보유 '+ST.data.fee+' / '+C.FEE_MAX+'</b><span class="sub">'+(eta!=null?'다음 +1까지 '+fmtT(eta):'가득 참')+'</span></div><div class="sub">10분마다 1개씩 자동으로 충전돼요.</div></div>'
-     +'<div class="sgrid"><div class="item"><div class="ic">📺</div><b>광고 보고 충전</b><small>+1 · 연출용 가상 광고</small><button class="btn sm main" id="sp_ad" '+(full?'disabled':'')+'>보기</button><div class="bar2" id="sp_bar" style="display:none;width:100%"><i style="width:0"></i></div></div>'
-     +'<div class="item"><div class="ic">🎁</div><b>출석 보상</b><small>7일 출석 체크</small><button class="btn sm main" id="sp_daily">이벤트로 가기</button></div></div>'
-     +'<h3>🔒 앱 출시 후 열려요</h3><div class="sgrid lockg"><div class="item"><div class="ic">🎰</div><b>캐릭터 뽑기</b><small>확률표 공개</small></div><div class="item"><div class="ic">🪙</div><b>합의금 팩</b><small>선임비·꾸미기</small></div><div class="item"><div class="ic">🔨</div><b>황금 법봉</b><small>프리미엄 재화</small></div><div class="item"><div class="ic">👗</div><b>스킨·의상</b><small>캐릭터 꾸미기</small></div></div>'
-     +'<div class="sub" style="margin-top:8px">※ 지금은 결제가 없는 데모예요.</div>';
-    b.querySelector('#sp_daily').onclick=()=>{A.sfx('tap');L.event('att')};
-    b.querySelector('#sp_ad').onclick=e=>{const bar=b.querySelector('#sp_bar'),i=bar.querySelector('i');e.target.disabled=true;bar.style.display='block';let t=0;const tv=setInterval(()=>{if(!b.isConnected){clearInterval(tv);return}t++;i.style.width=(t*2.5)+'%';if(t>=40){clearInterval(tv);ST.addFee(1);G.ui.toast('✅ 변호사 선임비가 +1 충전되었습니다!');A.sfx('ok');L.shop()}},100)}};
+  L.shop=function(tab){tab=tab||'shop';const b=page('상점',{tab:'shop',theme:'gold'});ST.regen();const SH=G.data.shop,full=ST.data.fee>=C.FEE_MAX,eta=ST.feeEta();
+    const TB=[['shop','🛒 상점'],['pull','🎰 뽑기'],['bag','🎒 내 가방']];
+    let h='<div class="tabs">'+TB.map(t=>'<button class="tb'+(t[0]===tab?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+    if(tab==='shop'){
+      h+='<h3>⚖️ 변호사 선임비</h3><div class="rec"><div class="row"><b>보유 '+ST.data.fee+' / '+C.FEE_MAX+'</b><span class="sub">'+(eta!=null?'다음 +1까지 '+fmtT(eta):'가득 참')+'</span></div><div class="sub">10분마다 1개씩 자동으로 충전돼요.</div></div>'
+       +'<div class="sgrid"><div class="item"><div class="ic">📺</div><b>광고 보고 충전</b><small>+1 · 연출용 가상 광고</small><button class="btn sm main" id="sp_ad" '+(full?'disabled':'')+'>보기</button><div class="bar2" id="sp_bar" style="display:none;width:100%"><i style="width:0"></i></div></div>'
+       +'<div class="item"><div class="ic">⚖️</div><b>선임비 +1</b><small>🪙 '+SH.feePrice+'</small><button class="btn sm main" id="sp_fee" '+(full?'disabled':'')+'>구매</button></div></div>'
+       +'<h3>🎒 법정 아이템</h3><div class="sub">재판 중 변명 화면의 🎒 버튼으로 써요. 효과는 약하지만 연출은 확실해요.</div><div class="sgrid">'
+       +Object.keys(SH.items).map(k=>{const it=SH.items[k];return '<div class="item"><div class="ic">'+it.ic+'</div><b>'+it.n+' <small>×'+ST.itemN(k)+'</small></b><small>'+it.fx+'</small><button class="btn sm main" data-buy="'+k+'">🪙 '+it.price+'</button></div>'}).join('')+'</div>'
+       +'<h3>🔨 황금 법봉 (테스트 구매)</h3><div class="sgrid">'+SH.gold.map((g,i)=>'<div class="item"><div class="ic">🔨</div><b>법봉 '+g.n+'개</b><small>₩'+g.won.toLocaleString()+' · 데모</small><button class="btn sm" data-gold="'+i+'">테스트 구매</button></div>').join('')+'</div>'
+       +'<div class="sub" style="margin-top:8px">※ 지금은 결제가 없는 데모예요. 테스트 구매는 돈이 나가지 않아요.</div>';
+    }else if(tab==='pull'){
+      h+=Object.keys(SH.pulls).map(id=>{const P=SH.pulls[id],tot=P.pool.reduce((a,e)=>a+e[2],0),cost=P.cost.coin?'🪙 '+P.cost.coin:'🔨 '+P.cost.gold;
+        const name=e=>e[0]==='item'?SH.items[e[1]].ic+SH.items[e[1]].n:e[0]==='asst'?SH.asst[e[1]].ic+'조수 '+SH.asst[e[1]].n:e[0]==='theme'?SH.themes[e[1]].ic+SH.themes[e[1]].n:e[0]==='rand3'?'🎒 아이템 3개 묶음':'🪙 합의금 '+e[1];
+        return '<div class="rec"><b>'+P.name+'</b> · '+cost+(P.pity?' · 천장 '+P.pity+'회 (신규 조수·조명 보장) <small>현재 '+((ST.data.pity||{})[id]||0)+'/'+P.pity+'</small>':'')+'<div class="acts"><button class="btn main" data-pull="'+id+'" '+(ST.canPay(P.cost)?'':'disabled')+'>🎰 1회 뽑기 ('+cost+')</button></div>'
+        +'<details><summary>확률표 보기</summary><table class="odds">'+P.pool.map(e=>'<tr><td>'+name(e)+'</td><td>'+(e[2]/tot*100).toFixed(1)+'%</td></tr>').join('')+'</table><div class="sub">중복 조수·조명은 🪙 '+SH.dupCoin+'로 바뀌어요.</div></details></div>'}).join('')
+       +'<div class="sub">🪙는 재판·출석·오늘의 사건으로 모아요. 🔨는 상점에서 테스트 구매로 받을 수 있어요(데모).</div>';
+    }else{
+      h+='<h3>🧑‍💼 조수 <small>(1명 선택)</small></h3><div class="sgrid">'+Object.keys(SH.asst).map(k=>{const a=SH.asst[k],own=ST.own('asst',k),eq=ST.eq('asst')===k;return '<div class="item'+(own?'':' lockg')+'"><div class="ic">'+a.ic+'</div><b>'+a.n+'</b><small>'+a.fx+'</small>'+(own?'<button class="btn sm '+(eq?'main':'')+'" data-eq="asst:'+k+'">'+(eq?'✓ 함께하는 중':'함께하기')+'</button>':'<small>🔒 뽑기로 획득</small>')+'</div>'}).join('')+'</div>'
+       +'<h3>💡 법정 조명</h3><div class="sgrid"><div class="item"><div class="ic">⚪</div><b>기본</b><button class="btn sm '+(ST.eq('themes')?'':'main')+'" data-eq="themes:">'+(ST.eq('themes')?'적용':'✓ 적용 중')+'</button></div>'+Object.keys(SH.themes).map(k=>{const t=SH.themes[k],own=ST.own('themes',k),eq=ST.eq('themes')===k;return '<div class="item'+(own?'':' lockg')+'"><div class="ic">'+t.ic+'</div><b>'+t.n+'</b>'+(own?'<button class="btn sm '+(eq?'main':'')+'" data-eq="themes:'+k+'">'+(eq?'✓ 적용 중':'적용')+'</button>':'<small>🔒 뽑기로 획득</small>')+'</div>'}).join('')+'</div>'
+       +'<h3>🎒 아이템</h3><div class="rec">'+Object.keys(SH.items).map(k=>SH.items[k].ic+' '+SH.items[k].n+' ×'+ST.itemN(k)).join(' · ')+'</div>';
+    }
+    b.innerHTML=h;
+    b.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{A.sfx('tap');L.shop(x.dataset.t)});
+    const q=(sel,f)=>b.querySelectorAll(sel).forEach(f);
+    q('[data-buy]',x=>x.onclick=()=>{const k=x.dataset.buy,it=SH.items[k];if(!ST.pay({coin:it.price})){A.sfx('no');G.ui.toast('🪙 합의금이 부족해요');return}ST.addItem(k,1);A.sfx('ok');G.ui.toast(it.ic+' '+it.n+' 구매!');L.shop('shop')});
+    const fee=b.querySelector('#sp_fee');if(fee)fee.onclick=()=>{if(!ST.pay({coin:SH.feePrice})){A.sfx('no');G.ui.toast('🪙 합의금이 부족해요');return}ST.addFee(1);A.sfx('ok');G.ui.toast('⚖️ 선임비 +1');L.shop('shop')};
+    q('[data-gold]',x=>x.onclick=()=>{const g=SH.gold[+x.dataset.gold];const m=G.ui.modal('<h3>🔨 테스트 구매</h3><div class="sub">법봉 '+g.n+'개 (₩'+g.won.toLocaleString()+')<br>데모라서 실제 결제는 일어나지 않아요.</div><div class="acts"><button class="btn" id="g_no">취소</button><button class="btn main" id="g_ok">받기</button></div>');m.querySelector('#g_no').onclick=()=>G.ui.closeModal();m.querySelector('#g_ok').onclick=()=>{G.ui.closeModal();ST.addGold(g.n);A.sfx('ok');G.ui.toast('🔨 법봉 +'+g.n+' (테스트)');L.shop('shop')}});
+    q('[data-eq]',x=>x.onclick=()=>{const [kd,k]=x.dataset.eq.split(':');if(!k){ST.data.themes=ST.data.themes||{own:{},eq:''};ST.data.themes.eq='';ST.save()}else ST.equip(kd,k);A.sfx('tap');L.shop('bag')});
+    q('[data-pull]',x=>x.onclick=()=>{const id=x.dataset.pull,r=ST.pull(id);if(!r){A.sfx('no');G.ui.toast('재화가 부족해요');return}
+      const it=r.type==='item'?SH.items[r.key].ic+' '+SH.items[r.key].n:r.type==='item3'?SH.items[r.key].ic+' '+SH.items[r.key].n+' ×3':r.type==='asst'?SH.asst[r.key].ic+' 조수 '+SH.asst[r.key].n:r.type==='theme'?SH.themes[r.key].ic+' '+SH.themes[r.key].n:'🪙 합의금 +'+r.coin;
+      A.sfx(r.type==='asst'||r.type==='theme'?'ok':'tap');const m=G.ui.modal('<h3>🎰 뽑기 결과</h3><div class="pull-res">'+it+'</div><div class="sub">'+(r.dup?'이미 가진 것! 🪙 '+r.coin+'로 바뀌었어요.':(r.type==='asst'||r.type==='theme'?'🎉 새로 얻었어요! 내 가방에서 적용하세요.':''))+'</div><div class="acts"><button class="btn main" id="pl_ok">확인</button></div>');m.querySelector('#pl_ok').onclick=()=>{G.ui.closeModal();L.shop('pull')}});
+    const sd=b.querySelector('#sp_ad');if(sd)sd.onclick=e=>{const bar=b.querySelector('#sp_bar'),i=bar.querySelector('i');e.target.disabled=true;bar.style.display='block';let t=0;const tv=setInterval(()=>{if(!b.isConnected){clearInterval(tv);return}t++;i.style.width=(t*2.5)+'%';if(t>=40){clearInterval(tv);ST.addFee(1);G.ui.toast('✅ 변호사 선임비가 +1 충전되었습니다!');A.sfx('ok');L.shop('shop')}},100)}};
 
   /* ================= 도감 (칭호 · 흑역사 기록) ================= */
   L.dex=function(tab){tab=tab||'badge';const b=page('도감',{tab:'dex',theme:'teal'}),p=ST.data.profile;

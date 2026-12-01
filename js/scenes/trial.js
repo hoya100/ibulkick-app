@@ -48,10 +48,16 @@ G.scene.trial=(function(){
           if(!c.used)b.onclick=()=>{A.sfx('tap');picked=picked===c?null:c;upd();G.ui.closeModal()}});
         m.querySelector('#cd_clr').onclick=()=>{picked=null;upd();G.ui.closeModal()};m.querySelector('#cd_ok').onclick=()=>G.ui.closeModal()};
       upd()}
+    if(ST.unlocked('shop')){let pitem=null;const SHI=G.data.shop.items,bag=G.el('button','cd-fab bag','<span style="font-size:30px;line-height:62px">🎒</span><em class="n"></em>',sh);
+      const bu=()=>{const n=Object.keys(SHI).reduce((a,k)=>a+ST.itemN(k),0);bag.querySelector('.n').textContent=pitem?'✓':n;bag.classList.toggle('has',!!pitem);bag.style.display=(n||pitem)?'':'none'};
+      bag.onclick=()=>{A.sfx('tap');const m=G.ui.modal('<h3>🎒 법정 아이템</h3><div class="sub">한 번에 1개 사용할 수 있어요. 상점에서 살 수 있어요.</div><div class="cd-list"></div><div class="cd-act"><button class="btn" id="bg_clr">선택 해제</button><button class="btn main" id="bg_ok">닫기</button></div>','cd-pop'),list=m.querySelector('.cd-list');
+        Object.keys(SHI).forEach(k=>{const it=SHI[k],n=ST.itemN(k);const b=G.el('button','cd-item'+(pitem===k?' on':'')+(n?'':' used'),'<span class="ic">'+it.ic+'</span><span class="tx"><b>'+it.n+' <small>×'+n+'</small></b>'+it.fx+'</span>',list);if(n)b.onclick=()=>{A.sfx('tap');pitem=pitem===k?null:k;bu();G.ui.closeModal()}});
+        m.querySelector('#bg_clr').onclick=()=>{pitem=null;bu();G.ui.closeModal()};m.querySelector('#bg_ok').onclick=()=>G.ui.closeModal()};
+      sh.__item=()=>pitem;bu()}
     const mode=o.sug?G.el('div','md','<button class="btn md-b" data-m="q"><span>⚡</span>빠른 변명<small>후보 중 탭 한 번</small></button><button class="btn md-b" data-m="t"><span>✍️</span>직접 쓰기<small>창의성 보너스</small></button>',sh):null;
     const pq=G.el('div','pane','',sh),pt=G.el('div','pane','<textarea rows="3" maxlength="'+o.max+'" placeholder="'+o.ph+'"></textarea><div class="cnt">0/'+o.max+'</div>',sh);
     const ta=pt.querySelector('textarea'),cnt=pt.querySelector('.cnt');let done=false;
-    const finish=(text,stance,timeout,extra)=>{if(done)return;done=true;try{G.ui.closeModal()}catch(e){}try{D().stopAsk()}catch(e){}tm.stop();tm.hide();res(Object.assign({text,stance,timeout,card:picked},extra||{}))};
+    const finish=(text,stance,timeout,extra)=>{if(done)return;done=true;try{G.ui.closeModal()}catch(e){}try{D().stopAsk()}catch(e){}tm.stop();tm.hide();res(Object.assign({text,stance,timeout,card:picked,item:sh.__item?sh.__item():null},extra||{}))};
     const typedOk=t=>t.length>=10;
     let btns=[];
     if(stOn){ST.tip('stance','🔓 새 기능! 이제 태도(뻔뻔·눈물·논리)를 골라 제출할 수 있어요.');const box=G.el('div','stances','',pt);Object.keys(C.STANCES).forEach(k=>{const lab=C.STANCES[k],sp=lab.indexOf(' ');const b=G.el('button','btn','<span style="font-size:18px">'+lab.slice(0,sp)+'</span><br>'+lab.slice(sp+1),box);b.disabled=true;b.onclick=()=>{const t=ta.value.trim().slice(0,o.max);finish(t,k,false,{typed:typedOk(t)})};btns.push(b)})}
@@ -86,8 +92,11 @@ G.scene.trial=(function(){
     T_(5500,()=>setCaption('피고인석에 앉는다.'));T_(6700,()=>setCaption('법정 안의 모든 시선이 나를 향한다…'));T_(8200,fin)})}
 
   /* ---------- 흐름 ---------- */
+  const itemFx=(k,st)=>{if(!k)return 0;const it=G.data.shop.items[k];if(!it||!ST.useItem(k))return 0;G.ui.toast(it.ic+' '+it.n+' 사용!');A.sfx('ok');return it.g+(k==='hanky'&&st==='tears'?it.tears:0)};
   T.start=async function(name,history,opts){const R=ST.data&&ST.run;ST.resetRun();const run=ST.run;run.case_name=name;run.history=history;run.opts=opts||null;alive=true;
     const SP=opts&&C.SPECIAL[opts.kind];run.maxc=(SP&&SP.max)||200;run.sec=(SP&&SP.sec)||C.TIMER_SEC;run.mw=SP&&SP.weights;
+    const asst=ST.eq('asst');if(asst==='clerk')run.sec+=10;run.gs=C.GUILT_START-(asst==='guard'?5:0);if(asst==='intern')ST.addItem('coffee',1);
+    try{const th=ST.eq('themes');S().stageEl.className=S().stageEl.className.replace(/\bth-\w+/g,'').trim();if(th&&!(opts&&opts.kind==='night'))S().stageEl.classList.add('th-'+th)}catch(e){}
     G.paused=false;ST.data.user_name=name;ST.save();const my=++G._trialId;
     G.ui.clearScreen();resetStage();S().stageEl.classList.toggle('night',!!(opts&&opts.kind==='night'));giveUp=()=>{alive=false;D().abort();tm&&tm.stop();T.exit()};
     buildHud();
@@ -97,9 +106,9 @@ G.scene.trial=(function(){
       const p1=G.script.normalizePhase1(r1.raw,run.history);run.p1=p1;run.facts=p1.facts;run.cards=G.script.makeCards(run.facts);run.sug1=G.ai.suggest({name:run.case_name,history:run.history,facts:run.facts,question:p1.question});if(r1.fallback&&C.AI_URL)G.ui.toast('📜 AI 법정이 붐벼서 이번 재판은 ‘준비된 대본’으로 진행됐어요. (선임비는 차감되지 않았습니다)');else ST.spendFee();
       const first=ST.data.profile.trials===0;run.first=first;run.guide=first&&!ST.data.story_seen;
       if(run.guide&&p1.steps.length>2)p1.steps.splice(2,0,{s:'LAWYER',t:'(작게 속삭이며) 의뢰인님, 첫 재판이시죠? 걱정 마세요. 검사님이 질문하시면 그때 변명하시면 돼요. 위쪽 게이지는 유죄 확률이니까, 100%가 되기 전에 막아 주세요!',c:'',e:'smug',g:0});
-      const end1=G.script.gaugeWalk(p1.steps,C.GUILT_START,20,80);run.guilt=end1;run.g0=C.GUILT_START;run.ls_used=false;run.cut=false;
+      const end1=G.script.gaugeWalk(p1.steps,run.gs,20,80);run.guilt=end1;run.g0=run.gs;run.ls_used=false;run.cut=false;
       /* 1막 */
-      G.ui.hud(hud);gg.set(C.GUILT_START,true);tm.hide();await intro();if(!alive)return;G.ui.hud(hud);gg.set(C.GUILT_START,true);
+      G.ui.hud(hud);gg.set(run.gs,true);tm.hide();await intro();if(!alive)return;G.ui.hud(hud);gg.set(run.gs,true);
       await playActs(p1.steps,{hint:'🚨 태도를 고르고 변명을 제출하세요 ▼'},my);if(!alive)return;
       run.mood1=G.script.rollMood(null,run.mw);
       const e1=await excuseSheet({hint:run.first?'💬 한유리: 쓰기 귀찮으면 ‘빠른 변명’을 탭하세요. 직접 쓰면 보너스가 붙어요!':undefined,title:'1차 변명 · 쓰고 → 태도를 눌러 제출',ph:'1차 변명을 입력하세요 (최대 '+run.maxc+'자)',max:run.maxc,sec:run.sec,stances:true,defStance:'logic',timer:true,sug:run.sug1,cards:run.cards,mood:run.mood1});if(!alive)return;
@@ -108,7 +117,7 @@ G.scene.trial=(function(){
       const r2=await waitScene('p2',G.ai.call('p2',{name:run.case_name,history:run.history,facts:run.facts,tr1:TR(p1.steps),ex1:run.ex1,stance:run.stance1}),KEY(p1.steps));if(!alive)return;
       const p2=G.script.normalizePhase2(r2.raw);let q=p2.quality;q=q==null?G.script.fallbackQuality(run.ex1):q;if(run.ex1.trim().length<10&&!run.timeout1)q=Math.min(q,20);else if(e1.typed&&q>20){q=Math.min(100,q+6);G.ui.toast('✍️ 직접 쓴 변명! 창의성 보너스')}
       const JPB=G.cfg.JUDGE_PROFILE.JUDGE.bonus,hit1=ST.unlocked('cast')&&e1.stance&&e1.stance===run.mood1&&!run.timeout1;if(hit1){ST.readHit(e1.stance);G.ui.toast('🎯 판사 읽기 적중! 게이지가 더 내려가요')}
-      const g0=run.guilt,delta=G.script.gaugeDelta(q,run.stance1,run.timeout1)+(hit1?JPB:0),rs=G.script.reactionSteps(run.stance1,q,run.timeout1);
+      const itf1=itemFx(e1.item,e1.stance),g0=run.guilt,delta=G.script.gaugeDelta(q,run.stance1,run.timeout1)+(hit1?JPB:0)+itf1,rs=G.script.reactionSteps(run.stance1,q,run.timeout1);
       if(rs.length){const half=Math.round(delta/2);rs[0].g=half;if(rs.length>1)rs[1].g=delta-half}
       let cs1=[];if(e1.card){e1.card.used=true;cs1=G.script.cardSteps(e1.card);G.ui.toast('📎 증거 카드 제시!')}
       if(run.guide)p2.steps.unshift({s:'LAWYER',t:'(속삭이며) 방금 변명이 게이지에 반영됐어요. 잘 쓰면 내려가고, 앞뒤가 안 맞으면 올라가요. 한 번만 더 해명하면 판결이에요!',c:'',e:'smug',g:0});
@@ -124,6 +133,7 @@ G.scene.trial=(function(){
       else ex2=await excuseSheet({title:'최후 변명 · 쓰고 → 태도를 눌러 제출',ph:'최후 변명을 입력하세요 (최대 '+run.maxc+'자)',max:run.maxc,sec:run.sec,stances:true,defStance:'logic',timer:true,sug:run.sug2,cards:run.cards,mood:run.mood2});
       if(!alive)return;
       if(ex2.stance&&res2==='end'&&ST.unlocked('cast')&&ex2.stance===run.mood2&&!ex2.timeout){ST.readHit(ex2.stance);run.guilt=G.clamp(run.guilt+G.cfg.JUDGE_PROFILE.JUDGE.bonus,0,100);gg.set(run.guilt);G.ui.toast('🎯 판사 읽기 적중! 게이지가 더 내려가요')}
+      if(ex2.item&&res2==='end'){const f=itemFx(ex2.item,ex2.stance);if(f){run.guilt=G.clamp(run.guilt+f,0,100);gg.set(run.guilt)}}
       if(ex2.card&&res2==='end'){ex2.card.used=true;G.ui.toast('📎 증거 카드 제시!');const cs=G.script.cardSteps(ex2.card);run.guilt=G.script.gaugeWalk(cs,run.guilt,0,100);await playActs(cs,{},my);if(!alive)return}
       run.ex2=ex2.text;run.typed2=!!ex2.typed;run.stance2=ex2.stance;run.timeout2=ex2.timeout;
       /* 판결 */

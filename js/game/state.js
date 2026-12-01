@@ -44,6 +44,30 @@ G.state=(function(){
   X.addFav=(k,n)=>{S.fav=S.fav||{};const b=X.favLv(k);S.fav[k]=(S.fav[k]||0)+n;return X.favLv(k)>b};
   X.epSeen=id=>!!(S.ep||{})[id];
   X.epDone=id=>{S.ep=S.ep||{};if(S.ep[id])return false;S.ep[id]=1;X.addFav(id.split(':')[0],3);X.save();return true};
+  /* 재화·가방·조수·테마 */
+  const SH=()=>G.data.shop;
+  X.coin=()=>S.coin||0;X.gold=()=>S.gold||0;
+  X.addCoin=n=>{S.coin=(S.coin||0)+n;X.save()};
+  X.pay=cost=>{if(cost.coin){if(X.coin()<cost.coin)return false;S.coin-=cost.coin}if(cost.gold){if(X.gold()<cost.gold)return false;S.gold-=cost.gold}X.save();return true};
+  X.canPay=cost=>(!cost.coin||X.coin()>=cost.coin)&&(!cost.gold||X.gold()>=cost.gold);
+  X.addGold=n=>{S.gold=(S.gold||0)+n;X.save()};
+  X.items=()=>S.items=S.items||{};X.itemN=k=>X.items()[k]||0;
+  X.addItem=(k,n)=>{X.items()[k]=X.itemN(k)+(n||1);X.save()};X.useItem=k=>{if(X.itemN(k)<1)return false;S.items[k]--;X.save();return true};
+  X.own=(kind,k)=>!!((S[kind]||{}).own||{})[k];
+  X.grant=(kind,k)=>{S[kind]=S[kind]||{own:{},eq:''};S[kind].own=S[kind].own||{};const dup=!!S[kind].own[k];S[kind].own[k]=1;if(!dup&&!S[kind].eq)S[kind].eq=k;X.save();return !dup};
+  X.equip=(kind,k)=>{S[kind]=S[kind]||{own:{},eq:''};S[kind].eq=(S[kind].eq===k?'':k);X.save()};
+  X.eq=kind=>(S[kind]||{}).eq||'';
+  /* 뽑기: 결과 {type,key,dup,coin,items} 를 돌려준다 */
+  X.pull=function(id){const P=SH().pulls[id];if(!X.pay(P.cost))return null;let pool=P.pool;
+    if(P.pity){S.pity=S.pity||{};const miss=S.pity[id]||0;if(miss>=P.pity-1){const un=pool.filter(e=>(e[0]==='asst'&&!X.own('asst',e[1]))||(e[0]==='theme'&&!X.own('themes',e[1])));if(un.length)pool=un}}
+    const tot=pool.reduce((a,e)=>a+e[2],0);let r=Math.random()*tot,e=pool[pool.length-1];for(const x of pool){r-=x[2];if(r<=0){e=x;break}}
+    const out={type:e[0],key:e[1]};
+    if(e[0]==='item'){X.addItem(e[1],1)}
+    else if(e[0]==='rand3'){const ks=Object.keys(SH().items);out.type='item3';out.key=G.pick(ks);X.addItem(out.key,3)}
+    else if(e[0]==='coin'){out.coin=e[1];X.addCoin(e[1])}
+    else{const kind=e[0]==='asst'?'asst':'themes';const nw=X.grant(kind,e[1]);out.dup=!nw;if(!nw){out.coin=SH().dupCoin;X.addCoin(SH().dupCoin)}}
+    if(P.pity){const fresh=(out.type==='asst'||out.type==='theme')&&!out.dup;S.pity[id]=fresh?0:(S.pity[id]||0)+1;X.save()}
+    return out};
   X.caseDone=()=>S.case_done===today();
   X.finishTrial=function(){const p=S.profile,R=X.run,v=R.verdict,repB=p.rep,rb=C.rankInfo(repB).idx;let bonus=0;
     if(v.ruling==='NOT_GUILTY'){p.streak=(p.streak||0)+1;p.wins++;bonus=Math.min(Math.max(p.streak-1,0)*C.STREAK_BONUS,30)}else p.streak=0;
