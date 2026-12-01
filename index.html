@@ -2691,8 +2691,8 @@ G.state=(function(){
   X.data=S;X.run={};            /* run: 한 판 동안만 쓰는 값(변명·대본·게이지…) */
   X.save=()=>G.store.set(KEY,S);
   /* ---- 점진 해금: 재판 횟수(trials)로 기능이 열린다 ---- */
-  X.unlocked=k=>S.profile.trials>=(C.UNLOCK[k]||0);
-  X.unlockNeed=k=>Math.max(0,(C.UNLOCK[k]||0)-S.profile.trials);
+  X.unlocked=k=>!!S.dev||S.profile.trials>=(C.UNLOCK[k]||0);
+  X.unlockNeed=k=>S.dev?0:Math.max(0,(C.UNLOCK[k]||0)-S.profile.trials);
   X.readHit=function(st){S.jr=S.jr||{};S.jr[st]=(S.jr[st]||0)+1;X.bump('read')};X.readHits=()=>S.jr||{};
   X.newUnlocks=function(){S.ul=S.ul||{};const keys=Object.keys(C.UNLOCK);
     if(!S.ul_init){keys.forEach(k=>{if(X.unlocked(k))S.ul[k]=1});S.ul_init=1;X.save();return []}
@@ -3767,13 +3767,14 @@ G.scene.lobby=(function(){
     b.innerHTML='<div class="rec"><div class="row"><span>🔊 효과음</span>'+seg('sound',[[true,'켜짐'],[false,'꺼짐']])+'</div><div class="row"><span>🎵 배경음악</span>'+seg('bgm',[[true,'켜짐'],[false,'꺼짐']])+'</div><div class="row"><span>📳 진동</span>'+seg('vib',[[true,'켜짐'],[false,'꺼짐']])+'</div><div class="row"><span>⌨️ 대사 속도</span>'+seg('speed',[['느리게','느리게'],['보통','보통'],['빠르게','빠르게']])+'</div>'
      +'<div class="row"><span>📳 화면 흔들림</span>'+seg('shake',[[true,'켜짐'],[false,'줄임']])+'</div><div class="sub">흔들림을 줄이면 멀미가 덜해요.</div></div>'
      +'<div class="rec"><div class="row"><span>🤖 AI 재판관</span><button class="btn sm" id="st_ai">연결 확인</button></div><div class="sub" id="st_ai_t">'+(C.AI_URL?'AI가 대본을 써 줍니다. 안 될 때는 준비된 대본으로 진행돼요.':'지금은 준비된 대본으로 재판이 진행돼요.')+'</div></div>'
-     +'<div class="rec"><div class="row"><span>📄 약관 · 방침</span><span><button class="btn sm" data-lg="privacy">개인정보</button> <button class="btn sm" data-lg="terms">약관</button> <button class="btn sm" data-lg="age">연령</button></span></div><div class="row"><span>📮 문의 · 신고</span><button class="btn sm" id="st_help">열기</button></div><div class="sub">버전 '+C.VERSION+'</div></div>'
+     +'<div class="rec"><div class="row"><span>📄 약관 · 방침</span><span><button class="btn sm" data-lg="privacy">개인정보</button> <button class="btn sm" data-lg="terms">약관</button> <button class="btn sm" data-lg="age">연령</button></span></div><div class="row"><span>📮 문의 · 신고</span><button class="btn sm" id="st_help">열기</button></div><div class="sub" id="st_ver">버전 '+C.VERSION+(ST.data.dev?' · 🛠 개발자':'')+'</div></div>'
      +'<div class="rec"><div class="row"><span>🏠 타이틀 화면</span><button class="btn sm" id="st_title">이동</button></div><div class="row"><span>🧹 기록 초기화</span><button class="btn sm danger" id="st_reset">초기화</button></div></div>'
      +'<div class="sub" style="text-align:center">이불킥 법정 · 웹판 1단계</div>';
     b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;let v=x.dataset.v;if(v==='true')v=true;else if(v==='false')v=false;s[k]=v;A.muted=!s.sound;if(k==='sound'||k==='bgm')A.bgmRefresh();G.engine.dialog.speed=C.SPEED_MS[s.speed]||30;ST.save();x.parentNode.querySelectorAll('.btn').forEach(y=>y.classList.toggle('on',y===x))});
     const ai=b.querySelector('#st_ai'),ait=b.querySelector('#st_ai_t');ai.onclick=async()=>{ai.disabled=true;ai.textContent='확인 중…';const r=await G.ai.ping();ai.disabled=false;ai.textContent='연결 확인';ait.textContent={off:'AI 주소가 아직 설정되지 않았어요. (준비된 대본으로 진행)',ok:'✅ AI 재판관과 연결됐어요!',fail:'⚠️ 연결에 실패했어요. 잠시 뒤 다시 시도하거나 주소를 확인해 주세요. (준비된 대본으로 진행)'}[r]};
     b.querySelector('#st_title').onclick=()=>G.app.title();
     b.querySelectorAll('[data-lg]').forEach(x=>x.onclick=()=>{A.sfx('tap');const d=G.data.legal[x.dataset.lg];const m=G.ui.modal('<h3>'+d.t+'</h3><div class="sub" style="white-space:pre-line;max-height:55vh;overflow:auto;text-align:left;font-size:13px;line-height:1.6">'+G.esc(d.b)+'</div><div class="acts"><button class="btn main" id="lg_ok">닫기</button></div>');m.querySelector('#lg_ok').onclick=()=>G.ui.closeModal()});
+    {let n=0,tm=0;b.querySelector('#st_ver').onclick=()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,1500);if(n>=7){n=0;const S=ST.data;S.dev=!S.dev;if(S.dev){S.coin=Math.max(S.coin||0,9999);S.gold=Math.max(S.gold||0,99);S.fee=C.FEE_MAX}ST.save();G.ui.toast(S.dev?'🛠 개발자 모드 ON: 전부 해금 + 재화 지급':'🛠 개발자 모드 OFF');L.settings()}}}
     b.querySelector('#st_help').onclick=()=>{A.sfx('tap');L.help()};
     const rs=b.querySelector('#st_reset');rs.onclick=()=>{if(!rs.dataset.sure){rs.dataset.sure=1;rs.textContent='정말 지울까요?';return}ST.resetAll();G.ui.toast('🧹 기록이 초기화되었습니다.');L.show()}};
   return L})();
