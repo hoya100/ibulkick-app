@@ -480,7 +480,7 @@ const HD_POSES={
   gavHit:{docs:.5,desk:1,ty:5,lean:6,tilt:2,turn:-6,la:1,lx:HDX-46,ly:150,ra:1,rx:HDX+36,ry:150,gon:1,gv:-62,burst:1},
   write:{docs:.6,desk:.5,ty:14,lean:12,tilt:10,turn:-3,la:1,lx:HDX-40,ly:152,ra:1,rx:HDX+14,ry:150,jit:.35},
   /* 지문(괄호 속 행동)에 맞춘 동작: 손목시계 힐끗 · 눈 비비기 · 차 마시기 · 기지개 */
-  watch:{docs:.6,ty:12,lean:6,tilt:5,turn:-3,la:1,lx:HDX-46,ly:156,ra:1,rx:HDX+8,ry:100},
+  watch:{docs:.6,ty:12,lean:5,tilt:7,turn:-5,la:1,lx:HDX-46,ly:156,ra:1,rx:HDX+14,ry:134},
   rub:{docs:.6,ty:13,lean:6,tilt:-2,turn:-3,la:1,lx:HDX-46,ly:156,ra:1,rx:HDX+4,ry:58,jit:.5},
   sip:{docs:.6,ty:12,lean:2,tilt:4,turn:-3,la:1,lx:HDX-46,ly:156,ra:1,rx:HDX+7,ry:84},
   stretch:{docs:.6,ty:8,lean:-5,tilt:-5,turn:-3,la:1,lx:HDX-54,ly:66,ra:1,rx:HDX+54,ry:66}},
@@ -494,7 +494,7 @@ const HD_POSES={
   cross:{desk:0,turn:3,lean:-2,tilt:-3,ty:3,la:1,lx:HDX+27,ly:142,ra:1,rx:HDX-27,ry:146},
   chin:{desk:0,turn:2,lean:3,tilt:4,ty:3,la:1,lx:HDX-40,ly:158,ra:1,rx:HDX+10,ry:88},
   point:{desk:0,turn:7,lean:2,tilt:-2,ty:3,la:1,lx:HDX-44,ly:112,pl:1,pa:-28,ra:1,rx:HDX+32,ry:150},
-  fist:{desk:0,turn:6,lean:7,tilt:2,ty:5,la:1,lx:HDX-30,ly:142,ra:1,rx:HDX+30,ry:142,jit:.5},
+  fist:{desk:0,turn:6,lean:7,tilt:2,ty:5,la:1,lx:HDX-30,ly:142,ra:1,rx:HDX+30,ry:142,jit:.25},
   slap:{desk:0,turn:4,lean:9,tilt:2,ty:7,la:1,lx:HDX-14,ly:156,ra:1,rx:HDX+14,ry:156,burst:1},
   adjust:{desk:0,turn:2,lean:1,tilt:3,ty:3,la:1,lx:HDX-40,ly:158,ra:1,rx:HDX+6,ry:112},
   away:{desk:0,turn:-8,lean:-1,tilt:6,ty:3,la:1,lx:HDX+27,ly:142,ra:1,rx:HDX-27,ry:146}},
@@ -553,7 +553,7 @@ function hdBust(el,key){const F=hdBuildFigure(key),cvs=document.createElement('c
   if(named||('la' in P))laT=!!P.la;if(named||('ra' in P))raT=!!P.ra;if(o.over)Object.assign(tgt,o.over);
   rate=o.rate||9;if(P.burst)cur.burst=P.burst;tgt.burst=0;if(named)F.poseName=p;
   if(o.snap){for(const n of NUM)cur[n]=tgt[n];if(laT)armL=true;if(raT)armR=true;cur.burst=P.burst||0}kick()};
- F.setJit=v=>{tgt.jit=v;kick()};
+ let jt=0;F.setJit=v=>{tgt.jit=Math.min(v,.4);clearTimeout(jt);if(v>0)jt=setTimeout(()=>{tgt.jit=0;kick()},1300);kick()};
  draw();
  F.setTalking=on=>{if(on&&!talk){let o=false;talk=setInterval(()=>{o=!o;F.state.mouth=o?'open':(F.state.baseMouth||F.defaultMouth);draw()},220)}else if(!on&&talk){clearInterval(talk);talk=null;F.state.mouth=F.state.baseMouth||F.defaultMouth;draw()}};F.redraw=draw;return F}
 
