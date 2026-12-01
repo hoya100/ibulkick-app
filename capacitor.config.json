@@ -1,0 +1,7 @@
+{
+  "appId": "com.hoya.ibulkick",
+  "appName": "이불킥 법정",
+  "webDir": "www",
+  "backgroundColor": "#12080a",
+  "android": { "allowMixedContent": false }
+}
