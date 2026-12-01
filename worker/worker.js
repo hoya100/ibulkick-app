@@ -69,7 +69,26 @@ const FLAVOR_RULES = `[말투 규칙 — 어색하면 실패]
 - "~는 증거입니다", "~했으면 더 좋았겠지만요", "풍부한 감수성" 같은 밋밋한 상투 문장 금지. 결론을 논리적으로 정리하며 끝내지 말고, 엉뚱한 비유·과장된 숫자·시치미 같은 '펀치라인'으로 끝낸다.
 - 나쁜 예(밋밋함): "단톡방에 사랑한다고 올린 건 감수성이 풍부한 증거입니다. 개인 채팅이었으면 더 좋았겠지만요."
   좋은 예(사람 같음): "사랑한다는 말을 단톡방 사람들 다 보는 앞에서요? 그건 고백이 아니라 생중계예요, 생중계. 읽음 숫자가 올라갈 때마다 저는 의뢰인 심장이 같이 올라가는 줄 알았다니까요."
-- 원문에 나온 구체적 디테일(시간·숫자·장소·물건)을 매 대사마다 하나씩 살려 쓴다. 그래야 이 사건 얘기처럼 들린다.`;
+- 원문에 나온 구체적 디테일(시간·숫자·장소·물건)을 매 대사마다 하나씩 살려 쓴다. 그래야 이 사건 얘기처럼 들린다.
+
+[논리·자연스러움 규칙 — 어긋나면 실패]
+- 모든 문장은 앞 문장과 의미가 이어지고, 현실에서 말이 되어야 한다. 앞뒤가 안 맞는 주장, 억지 상식·과학 비약, 뜬금없는 속담·일반론은 금지.
+  (실패 예: "콜라를 쏟은 건 실수입니까, 일부러입니까? 콜라는 쉽게 묻어나지 않는 액체입니다." → 마지막 문장이 앞과 이어지지 않고 의미도 없다.)
+- 질문은 한 대사에 최대 1개. 질문만 연달아 던지지 말고, 먼저 '원문에서 집은 한 구절 → 그게 왜 수상하거나 웃긴지 한 줄 → 마지막 한 방(질문이나 선언)' 순서로 말한다.
+- 검사는 "~할 가능성이 있습니까?" "~라고 생각하시나요?" 같은 맹한 질문을 피하고, 원문을 근거로 단정하며 몰아붙인다. 변호사는 같은 원문 사실을 정반대 방향으로 우겨서 포장한다. 판사는 두 사람 말 중 한쪽을 짧게 정리한다.
+- 대사를 쓰기 전에 줄마다 '누가 / 원문의 어떤 구절을 집어 / 어떤 웃음 방식으로'를 plan 필드에 한 줄씩 먼저 정리하고, 그 plan대로 쓴다.
+
+[좋은 예시 — 호흡과 웃음 방식만 배우고, 소재·문장은 절대 베끼지 않는다]
+(예시 원문: "회식 자리에서 술김에 팀장님을 '아버지'라고 불렀고, 팀장님이 대답까지 해버렸습니다.")
+- JUDGE: (서류를 넘기며) 회식에서 술김에 팀장님을 아버지라고 불렀다… 서류는 두꺼운데 사건은 한 줄이네요. 하, 일단 시작하죠.
+- PROSECUTOR: 재판장님, 핵심은 팀장님이 '대답까지' 하셨다는 겁니다. 혼자 한 실수는 사고지만, 둘이 주고받으면 그건 합입니다. 이건 우연이 아니라 연습된 호흡이에요!
+- LAWYER: (씩 웃으며) 어머, 받아 주셨으면 합의죠. 호칭은 부르는 사람이 아니라 대답해 주는 사람이 정하는 거예요. 우리 의뢰인은 가족 같은 회사 분위기에 충실했을 뿐이고요.
+- PROSECUTOR: 가족 같은 회사… 월요일 아침에 제일 무서운 말이죠. 그날 팀장님은 웃고 계셨을지 몰라도, 속으로는 이미 인사 평가표를 펼치셨을 겁니다. 증거는 그 '대답'이고요!
+- JUDGE: 하… 대답하신 건 사실이군요. 어깨가 뻐근하니 길게는 못 듣겠고, 피고인 본인 얘기를 들어 봅시다.
+- LAWYER: 아, 그리고 재판장님. 팀장님이 대답 대신 가만히 계셨다면 오늘 우리가 여기 앉아 있었을까요? 대답하셨으니까 이 재판이 열린 거죠. 결국 팀장님 공도 반은 있어요.
+→ 구체적 원문 디테일('대답까지')을 매번 집고, 앞사람 말을 받아치고, 말투는 구어체이며, 끝은 엉뚱한 비유나 반전으로 닫는다.
+
+[출력 전 점검] ①말이 되는 문장인가 ②바로 앞 대사를 받아쳤는가 ③원문 디테일이 들어갔는가 ④질문이 대사당 1개 이하인가 ⑤어려운 한자어·번역투가 없는가 ⑥한 번 소리 내어 읽었을 때 사람이 하는 말처럼 들리는가. 하나라도 아니면 고쳐서 출력한다.`;
 
 const RIVAL_RULES = `[숨은 관계 — 은근히, 자연스럽게]
 - 한유리는 과거에 이 법정의 '의뢰인'이었다(신입 시절 단톡방 실수로 평판이 바닥). 그때 기소한 검사가 차냉정(법학 동기이자 라이벌). 서판결 판사는 퇴근만 원하는 척하지만 판결문은 직접 쓰는 성실파다.
@@ -114,7 +133,7 @@ ${GAUGE_RULES}
 6. question: 검사 [${NAME.PROSECUTOR}]이 피고인에게 던지는 1차 팩폭 질문 (1~2문장, 원문 내용을 구체적으로 짚고, 피고인이 직접 변명을 적어 답할 수 있게).
 7. 오직 JSON 객체 하나만 출력. 마크다운, 코드블록, 설명문 금지. 모든 문자열은 큰따옴표.
 형식 예시(형식만 참고):
-{"facts":["원문 표현 그대로 1","원문 표현 그대로 2"],"script":[{"speaker":"JUDGE","dialogue":"...","shout":"NONE","gauge":0},{"speaker":"PROSECUTOR","dialogue":"...","shout":"FACT","gauge":6,"rival":false},{"speaker":"LAWYER","dialogue":"...","shout":"SHIELD","gauge":-5}],"question":"..."}`;
+{"facts":["원문 표현 그대로 1","원문 표현 그대로 2"],"plan":["1줄: 누가/집을 구절/웃음 방식","2줄: ..."],"script":[{"speaker":"JUDGE","dialogue":"...","shout":"NONE","gauge":0},{"speaker":"PROSECUTOR","dialogue":"...","shout":"FACT","gauge":6,"rival":false},{"speaker":"LAWYER","dialogue":"...","shout":"SHIELD","gauge":-5}],"question":"..."}`;
 }
 
 function phase2Prompt(name) {
@@ -131,7 +150,7 @@ ${GAUGE_RULES}
 5. defense_quality: 피고인의 1차 변명이 [확정 사실]과 맞고 설득력·진심·재치가 있는지 0~100 정수로 채점(짠 편: 대부분 25~70, 정말 훌륭하면 80 이상, 10자 미만이거나 사실과 정반대면 15 이하).
 6. 오직 JSON 객체 하나만 출력. 마크다운, 코드블록, 설명문 금지.
 형식 예시(형식만 참고):
-{"script":[{"speaker":"LAWYER","dialogue":"...","shout":"SHIELD","gauge":-6},{"speaker":"PROSECUTOR","dialogue":"...","shout":"FACT","gauge":7}],"final_question":{"speaker":"PROSECUTOR","text":"..."},"defense_quality":45}`;
+{"plan":["1줄: 누가/집을 구절/웃음 방식","2줄: ..."],"script":[{"speaker":"LAWYER","dialogue":"...","shout":"SHIELD","gauge":-6},{"speaker":"PROSECUTOR","dialogue":"...","shout":"FACT","gauge":7}],"final_question":{"speaker":"PROSECUTOR","text":"..."},"defense_quality":45}`;
 }
 
 function verdictPrompt(name, forms, nonce) {
@@ -271,6 +290,14 @@ function offTopic(d) {
   return sc.some((x) => x && x.speaker === 'JUDGE' && OFFTOPIC.test(String(x.dialogue || '')));
 }
 
+function awkward(d) {
+  const sc = Array.isArray(d && d.script) ? d.script : [];
+  return sc.some((x) => {
+    const t = String((x && x.dialogue) || '');
+    return (t.match(/\?/g) || []).length >= 3 || /가능성이 있습니까|생각하시나요\?.*가능성/.test(t);
+  });
+}
+
 function tooLong(d) {
   const sc = Array.isArray(d && d.script) ? d.script : [];
   return sc.some((x) => String((x && x.dialogue) || '').length > 150);
@@ -292,7 +319,7 @@ function lawyerBanmal(d) {
   return sc.some((x) => x && /LAWYER|한유리|변호사/i.test(String(x.speaker || '')) && BANMAL.test(String(x.dialogue || '').replace(/\([^)]*\)\s*$/, '').trim()) && !/(요|죠|니다|까)\s*[.!?…~]*\s*$/.test(String(x.dialogue || '').trim()));
 }
 
-const MAXTOK = { p1: 2000, p2: 1800, verdict: 1500 };
+const MAXTOK = { p1: 2600, p2: 2400, verdict: 2200, ping: 50 };
 
 /* 모델 종류별 요청 옵션: 생각(추론) 단계를 줄여 빠르게, 한도(토큰)를 넉넉히 */
 function buildReq(model, kind, messages) {
@@ -337,6 +364,7 @@ async function generate(env, kind, ctx) {
         if (!valid(kind, d)) { errs.push(`${model}: 대본 모양 불량 → ${snippet(d).slice(0, 160)}`); continue; }
         if (kind !== 'verdict' && lawyerBanmal(d) && attempt === 0) { errs.push(`${model}: 변호사 반말 → 다시 시도`); continue; }
         if (offTopic(d) && attempt === 0) { errs.push(`${model}: 판사 법정 무관 발언 → 다시 시도`); continue; }
+        if (awkward(d) && attempt === 0) { errs.push(`${model}: 질문 남발/어색한 문장 → 다시 시도`); continue; }
         if (tooLong(d) && attempt === 0) { errs.push(`${model}: 대사 너무 김 → 다시 시도`); continue; }
         if (repetitive(d) && attempt === 0) { errs.push(`${model}: 퇴근·지문 반복 → 다시 시도`); continue; }
         d._model = model; return { data: d, model };
