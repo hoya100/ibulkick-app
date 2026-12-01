@@ -82,7 +82,7 @@ const DIR_RULES = `[지문 규칙 — 게임이 지문대로 실제 동작을 �
   · 한유리: (씩 웃으며) (어깨를 으쓱하며) (머리를 쓸어 넘기며) (손을 휘휘 저으며) (턱을 괴며) (검지를 흔들며) (팔짱을 끼고 뒤로 기대며)
 - 대사 내용과 지문이 어울려야 한다(예: 시계 지문이면 시간·약속·기다림 얘기와 연결).`;
 
-const LAZY = ['점심 메뉴', '졸음', '보리차', '서류 더미 두께', '의자 쿠션', '어깨 결림', '손목시계', '주말 계획', '눈 피로', '에어컨 온도', '출출함', '커피 생각', '목 뻐근함', '책상 위 화분', '신발이 낀 느낌', '어젯밤 본 드라마'];
+const LAZY = ['졸음', '서류 더미 두께', '의자 쿠션', '어깨 결림', '손목시계', '눈 피로', '에어컨 온도', '목 뻐근함', '보리차', '하품'];
 const lazyHint = () => LAZY.slice().sort(() => Math.random() - 0.5).slice(0, 3).join(', ');
 
 const BANNED = ['이불킥 100회', '기억 소각형', '흑역사 제조기', '감성 과다', '정체불명'];
@@ -161,7 +161,7 @@ function factsBlock(f) {
   return (Array.isArray(f) ? f : []).slice(0, 6).map((x) => `- ${oneLine(x, 160)}`).join('\n');
 }
 
-const HINT = () => `\n[판사 규칙: 판사 대사의 본문은 반드시 지금 재판 중인 사건(피고인의 행동·변명·검사/변호사 주장)에 대한 말이어야 한다. 딴생각 소재(${lazyHint()} 중 하나)는 문장 끝에 짧은 한 마디로만 곁들이고, 법정과 무관한 말(화분 물주기, 주말에 뭐 하겠다 등)을 독립된 문장으로 말하거나 사건 이야기 대신 하면 안 된다. 전체 대본에서 딴생각은 최대 1번.] 판사 대사에서 '퇴근'이라는 단어는 전체 대본에 한 번 이하.`;
+const HINT = () => `\n[판사 규칙: 판사 대사의 본문은 반드시 지금 재판 중인 사건(피고인의 행동·변명·검사/변호사 주장)에 대한 말이어야 한다. 딴생각 소재(${lazyHint()} 중 하나)는 문장 끝에 짧은 한 마디로만 곁들이고, 법정과 무관한 말(화분, 물 주기, 주말·저녁 계획, 집안일, 식사 메뉴 등)은 어떤 형태로도 절대 말하지 않는다. 판사는 항상 재판관답게 사건 내용에 집중하고, 피곤함은 몸 상태(졸음·눈·어깨)로만 표현한다. 전체 대본에서 딴생각은 최대 1번.] 판사 대사에서 '퇴근'이라는 단어는 전체 대본에 한 번 이하.`;
 function buildMessages(kind, ctx) {
   const name = oneLine(ctx.name, 20) || '피고인';
   const history = cut(ctx.history, 1100);
@@ -258,6 +258,12 @@ function valid(kind, d) {
 }
 
 /* 대사가 너무 길면(읽다 지침) 다시 쓰게 한다 */
+const OFFTOPIC = /화분|물을 주|물 주|주말에|저녁 메뉴|점심 메뉴|드라마|빨래|청소/;
+function offTopic(d) {
+  const sc = Array.isArray(d && d.script) ? d.script : [];
+  return sc.some((x) => x && x.speaker === 'JUDGE' && OFFTOPIC.test(String(x.dialogue || '')));
+}
+
 function tooLong(d) {
   const sc = Array.isArray(d && d.script) ? d.script : [];
   return sc.some((x) => String((x && x.dialogue) || '').length > 150);
@@ -323,6 +329,7 @@ async function generate(env, kind, ctx) {
         if (!clean(d)) { errs.push(`${model}: 외국 글자 섞임 → 다시 시도`); continue; }
         if (!valid(kind, d)) { errs.push(`${model}: 대본 모양 불량 → ${snippet(d).slice(0, 160)}`); continue; }
         if (kind !== 'verdict' && lawyerBanmal(d) && attempt === 0) { errs.push(`${model}: 변호사 반말 → 다시 시도`); continue; }
+        if (offTopic(d) && attempt === 0) { errs.push(`${model}: 판사 법정 무관 발언 → 다시 시도`); continue; }
         if (tooLong(d) && attempt === 0) { errs.push(`${model}: 대사 너무 김 → 다시 시도`); continue; }
         if (repetitive(d) && attempt === 0) { errs.push(`${model}: 퇴근·지문 반복 → 다시 시도`); continue; }
         d._model = model; return { data: d, model };
