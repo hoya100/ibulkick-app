@@ -78,7 +78,7 @@ G.state=(function(){
   X.achProg=a=>Math.min(a.max,a.cur(S,S.profile,X)||0);
   X.achClaim=a=>{S.ach=S.ach||{};if(S.ach[a.id]||X.achProg(a)<a.max)return false;S.ach[a.id]=1;X.addCoin(a.coin);return true};
   X.achGot=a=>!!(S.ach||{})[a.id];
-  X.achReady=()=>G.data.achv.filter(a=>!X.achGot(a)&&X.achProg(a)>=a.max).length+X.quests().filter(q=>!X.qGot(q)&&X.qProg(q)>=q.max).length;
+  X.achReady=()=>G.data.achv.filter(a=>!X.achGot(a)&&X.achProg(a)>=a.max).length;
   X.caseDone=()=>S.case_done===today();
   X.finishTrial=function(){const p=S.profile,R=X.run,v=R.verdict,repB=p.rep,rb=C.rankInfo(repB).idx;let bonus=0;
     if(v.ruling==='NOT_GUILTY'){p.streak=(p.streak||0)+1;p.wins++;bonus=Math.min(Math.max(p.streak-1,0)*C.STREAK_BONUS,30)}else p.streak=0;
