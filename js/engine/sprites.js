@@ -497,6 +497,9 @@ const HD_POSES={
   fist:{desk:0,turn:6,lean:7,tilt:2,ty:5,la:1,lx:HDX-30,ly:142,ra:1,rx:HDX+30,ry:142,jit:.25},
   slap:{desk:0,turn:4,lean:9,tilt:2,ty:7,la:1,lx:HDX-14,ly:156,ra:1,rx:HDX+14,ry:156,burst:1},
   adjust:{desk:0,turn:2,lean:1,tilt:3,ty:3,la:1,lx:HDX-40,ly:158,ra:1,rx:HDX+6,ry:112},
+  front:{desk:0,turn:0,lean:0,tilt:0,ty:3,la:1,lx:HDX+27,ly:142,ra:1,rx:HDX-27,ry:146},
+  sip:{desk:0,turn:0,lean:1,tilt:2,ty:3,la:1,lx:HDX-40,ly:158,ra:1,rx:HDX+10,ry:90},
+  tap:{desk:0,turn:0,lean:3,tilt:3,ty:3,la:1,lx:HDX+2,ly:136,ra:1,rx:HDX+26,ry:140},
   away:{desk:0,turn:-8,lean:-1,tilt:6,ty:3,la:1,lx:HDX+27,ly:142,ra:1,rx:HDX-27,ry:146}},
  LAWYER:{
   smug:{turn:-6,lean:1,tilt:3,la:1,lx:HDX+25,ly:142,ra:1,rx:HDX-24,ry:146},
@@ -506,8 +509,8 @@ const HD_POSES={
   despair:{turn:-3,lean:7,tilt:15,ty:7,la:1,lx:HDX-30,ly:178,ra:1,rx:HDX+30,ry:178},
   stand:{turn:-6,lean:0,tilt:2,ty:1,la:1,lx:HDX-30,ly:176,ra:1,rx:HDX+30,ry:176},
   /* 거만·능글 계열: 팔짱 끼고 상체를 뒤로 젖힘 · 턱 괴기 · 머리 쓸어넘김 · 어깨 으쓱 · 검지 흔들기 · 손 휘휘 */
-  lean:{turn:-8,lean:-8,tilt:-8,ty:-2,la:1,lx:HDX+28,ly:140,ra:1,rx:HDX-28,ry:144},
-  lean2:{turn:-10,lean:-10,tilt:-5,ty:-3,la:1,lx:HDX+30,ly:138,ra:1,rx:HDX-30,ry:142},
+  lean:{turn:-7,lean:-3,tilt:-6,ty:-1,la:1,lx:HDX+28,ly:140,ra:1,rx:HDX-28,ry:144},
+  lean2:{turn:-8,lean:-4,tilt:-4,ty:-1,la:1,lx:HDX+30,ly:138,ra:1,rx:HDX-30,ry:142},
   chin:{turn:-6,lean:2,tilt:9,ty:2,la:1,lx:HDX+20,ly:150,ra:1,rx:HDX-16,ry:88},
   flip:{turn:-7,lean:-2,tilt:-7,ty:0,la:1,lx:HDX-36,ly:66,ra:1,rx:HDX-26,ry:146},
   shrug:{turn:-5,lean:-1,tilt:7,ty:-1,la:1,lx:HDX-52,ly:120,ra:1,rx:HDX+52,ry:120},
@@ -529,7 +532,8 @@ function hdBust(el,key){const F=hdBuildFigure(key),cvs=document.createElement('c
   if(cur.desk>.02){const top=Math.round(200-cur.desk*46),K=F.key==='PROSECUTOR'?['#3a0f0c','#a8402c','#e58a62','#7a2a1d']:['#2a1608','#8f5a30','#e0a86e','#6f4222'];c.fillStyle=K[0];c.fillRect(-2,top-2,180,206-top);c.fillStyle=K[1];c.fillRect(-2,top,180,206-top);c.fillStyle=K[2];c.fillRect(-2,top,180,3);c.fillStyle=K[3];c.fillRect(-2,top+16,180,2)}
   if(cur.gon>.5){const x=hr[0]-CXo,y=hr[1]-CYo;c.save();c.translate(x,y);c.rotate(cur.gv*Math.PI/180);c.fillStyle='#2a1608';c.fillRect(-4,-34,8,38);c.fillStyle='#8a5a2c';c.fillRect(-2.5,-33,5,36);
    c.fillStyle='#2a1608';c.fillRect(-14,-46,28,14);c.fillStyle='#b07a3e';c.fillRect(-12.5,-44.5,25,11);c.fillStyle='#e8c25a';c.fillRect(-9,-44.5,3,11);c.fillRect(6,-44.5,3,11);c.fillStyle='#ffffff55';c.fillRect(-12.5,-44.5,25,3);c.restore()}
-  if(F.poseName==='watch'&&armR){const x=hr[0]-CXo,y=hr[1]-CYo;c.fillStyle='#2a1608';c.fillRect(x-7,y-4,10,8);c.fillStyle='#e8c25a';c.fillRect(x-6,y-3,8,6);c.fillStyle='#fffbe8';c.fillRect(x-4,y-2,4,4);c.fillStyle='#2a1608';c.fillRect(x-3,y-1,1,2);c.fillRect(x-3,y,2,1)}
+  if(F.poseName==='sip'&&armR){const x=hr[0]-CXo,y=hr[1]-CYo;c.fillStyle='#2a1608';c.fillRect(x-6,y-10,12,12);c.fillStyle='#f4efe6';c.fillRect(x-5,y-9,10,10);c.fillStyle='#7a4a22';c.fillRect(x-5,y-9,10,3);c.fillStyle='#2a1608';c.fillRect(x+5,y-7,4,6);c.fillStyle='#f4efe6';c.fillRect(x+6,y-6,2,4);c.fillStyle='#ffffff88';c.fillRect(x-3,y-14,1,3);c.fillRect(x+1,y-15,1,4)}
+  if((F.poseName==='watch'||F.poseName==='tap')&&armR){const x=hr[0]-CXo,y=hr[1]-CYo;c.fillStyle='#2a1608';c.fillRect(x-7,y-4,10,8);c.fillStyle='#e8c25a';c.fillRect(x-6,y-3,8,6);c.fillStyle='#fffbe8';c.fillRect(x-4,y-2,4,4);c.fillStyle='#2a1608';c.fillRect(x-3,y-1,1,2);c.fillRect(x-3,y,2,1)}
  if(cur.pl>.5){const x=hl[0]-CXo,y=hl[1]-CYo,a=cur.pa*Math.PI/180,len=17;c.lineCap='round';c.strokeStyle='#2a1020';c.lineWidth=6;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);c.stroke();c.strokeStyle=rgb(SK.base);c.lineWidth=3.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);c.stroke()}
   if(cur.burst>.03){const pk=F.key==='PROSECUTOR',x=hr[0]-CXo,y=(pk?Math.max(hr[1],162)+3:hr[1])-CYo,b=cur.burst;c.lineCap='butt';for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.3,r0=7+(1-b)*10,r1=r0+8+b*12;c.strokeStyle=i%2?'#fff':'#ffd23f';c.lineWidth=2;c.beginPath();c.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);c.lineTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);c.stroke()}}}
  function draw(){const tn=cur.turn,dT=Math.round(tn*.3),ty=Math.round(cur.ty);let ln=cur.lean,tl=cur.tilt,jx=0,jy=0;
