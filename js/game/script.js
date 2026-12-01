@@ -109,6 +109,11 @@ G.script=(function(){
     if(kind==='p2')return {script:script(G.sample(P2,6),name,h),final_question:{text:G.fmt(G.pick(P2Q),{h})},defense_quality:null};
     const n=String(ctx.ex1||'').trim().length+String(ctx.ex2||'').trim().length,score=n<20?30:(n<70?55:70),tier=score<45?'bad':(score<65?'mid':'good');
     return {script:[{speaker:'JUDGE',dialogue:G.pick(VJ[tier])}],summary_card:{crime_summary:G.pick(CRIMES),final_sentence:G.fmt(G.pick(SENT[tier]),{n:2+Math.floor(Math.random()*19)}),badge:G.pick(BADGES[tier])},defense_score:score,verdict_title:'서판결 법정 판결',contradiction:false}};
+  /* 빠른 변명 예비 후보(AI 실패 시): 원문 사실 한 구절을 끼워 세 가지 태도로 만든다 */
+  X.fallbackSuggest=function(ctx){ctx=ctx||{};let f=String((ctx.facts&&ctx.facts[0])||ctx.history||'그 일').replace(/\s+/g,' ').trim();if(f.length>24){f=f.slice(0,24);const k=f.lastIndexOf(' ');if(k>10)f=f.slice(0,k);f+='…'}
+    return [{stance:'bold',text:'네, “'+f+'” 맞습니다. 그런데 그게 왜 죄죠? 그 순간만큼은 누구보다 진심이었습니다.'},
+      {stance:'tears',text:'…솔직히 “'+f+'” 이후로 매일 이불을 걷어찼습니다. 정말 부끄럽고, 다시는 안 그러겠습니다.'},
+      {stance:'logic',text:'“'+f+'”는 사실입니다. 하지만 고의는 아니었고 바로 후회했다는 점을 먼저 봐 주세요.'}]};
   return X})();
 
 /* AI 호출 어댑터: AI_URL 이 있으면 중계 서버(2단계)로 요청하고, 없거나 실패하면 예비 대본을 돌려준다. 호출 쪽은 어느 쪽인지 신경 쓰지 않는다. */
@@ -118,5 +123,12 @@ G.ai={
       const r=await fetch(G.cfg.AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,ctx}),signal:ctl.signal});clearTimeout(to);
       if(!r.ok)throw new Error('HTTP '+r.status);return {raw:await r.json(),fallback:false}}catch(e){}}
     return {raw:G.script.fallbackRaw(kind,ctx),fallback:true}},
+  /* 빠른 변명 후보 3개: 실패하면 예비 후보. 절대 던지지 않는다 */
+  async suggest(ctx){const fb=()=>G.script.fallbackSuggest(ctx);if(!G.cfg.AI_URL)return fb();
+    try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),30000);
+      const r=await fetch(G.cfg.AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'suggest',ctx}),signal:ctl.signal});clearTimeout(to);
+      if(!r.ok)return fb();const j=await r.json(),ST=['bold','tears','logic'];
+      const o=(j.options||[]).filter(x=>x&&String(x.text||'').trim().length>=12).map(x=>({stance:ST.includes(x.stance)?x.stance:null,text:String(x.text).trim().slice(0,200)}));
+      if(o.length<3)return fb();ST.forEach((k,i)=>{if(!o[i].stance)o[i].stance=k});return o.slice(0,3)}catch(e){return fb()}},
   /* 연결 확인(설정 화면용): 'off'=주소 없음 · 'ok'=연결됨 · 'fail'=주소는 있는데 응답 없음 */
   async ping(){if(!G.cfg.AI_URL)return 'off';try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);const r=await fetch(G.cfg.AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'ping',ctx:{}}),signal:ctl.signal});clearTimeout(to);const j=await r.json();return r.ok&&j.ok?'ok':'fail'}catch(e){return 'fail'}}};

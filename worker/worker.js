@@ -118,6 +118,20 @@ const STANCE_LABEL = { bold: '뻔뻔하게 우기기(당당함)', tears: '눈물
 const HEAD = (name) => `당신은 오리지널 B급 법정 아케이드 게임 '이불킥 법정'의 AI 엔진입니다. 피고인 이름: "${name}".`;
 const COMMON = `${CAST}\n${FACT_RULES}\n${EASY_RULES}\n${FLAVOR_RULES}\n${DIR_RULES}`;
 
+function suggestPrompt(name) {
+  return `${HEAD(name)}
+${FACT_RULES}
+${EASY_RULES}
+[임무] 피고인(유저)이 지금 검사의 질문에 대답할 때 그대로 골라 쓸 수 있는 '빠른 변명' 후보 3개를 만든다. 피고인 본인이 하는 말이므로 1인칭("저는", "제가")으로 쓴다.
+규칙:
+1. 세 후보는 태도가 완전히 달라야 한다. bold = 뻔뻔하게 우기기(당당한 억지, 오히려 큰소리) / tears = 눈물로 호소하기(솔직하고 울먹이는 반성, 말줄임표 사용) / logic = 논리적 팩트체크(원문 사실을 차분히 짚으며 따지기).
+2. 각 text는 1~2문장, 공백 포함 45~100자. 한국 20~30대가 실제로 말하는 자연스러운 구어체 존댓말. 번역투·어려운 한자어 금지.
+3. 검사의 질문에 직접 답하는 내용이어야 하고, 원문에 실제로 있는 구절·사실만 쓴다(새로 지어내지 않는다). 각 후보에 웃음 포인트를 하나씩 넣는다.
+4. 세 후보가 같은 말을 반복하지 않는다.
+5. 오직 JSON 객체 하나만 출력. 마크다운·코드블록·설명문 금지.
+형식: {"options":[{"stance":"bold","text":"..."},{"stance":"tears","text":"..."},{"stance":"logic","text":"..."}]}`;
+}
+
 function phase1Prompt(name) {
   return `${HEAD(name)}
 ${COMMON}
@@ -192,6 +206,12 @@ function buildMessages(kind, ctx) {
   const name = oneLine(ctx.name, 20) || '피고인';
   const history = cut(ctx.history, 1100);
   const facts = factsBlock(ctx.facts);
+  if (kind === 'suggest') {
+    return [
+      { role: 'system', content: suggestPrompt(name) },
+      { role: 'user', content: `[흑역사 원문]\n${history}\n\n[확정 사실]\n${facts || '- (없음)'}\n\n${ctx.ex1 ? `[앞서 피고인이 한 변명]\n${cut(ctx.ex1, 300)}\n\n` : ''}[검사의 질문]\n${cut(ctx.question, 300) || '(질문 없음)'}\n\n빠른 변명 JSON을 작성하세요.` },
+    ];
+  }
   if (kind === 'p1') {
     return [
       { role: 'system', content: phase1Prompt(name) + HINT() },
@@ -278,6 +298,7 @@ function clean(d) {
 function valid(kind, d) {
   if (!d || typeof d !== 'object') return false;
   if (!clean(d)) return false;
+  if (kind === 'suggest') return Array.isArray(d.options) && d.options.filter((o) => o && String(o.text || '').trim().length >= 12).length >= 3;
   if (kind === 'p1') return lines(d.script, 5) && String(d.question || '').trim().length >= 6;
   if (kind === 'p2') return lines(d.script, 4) && !!d.final_question && String(d.final_question.text || '').trim().length >= 6;
   return lines(d.script, 2) && !!d.summary_card && String(d.summary_card.final_sentence || '').trim().length >= 2 && String(d.summary_card.crime_summary || '').trim().length >= 2;
@@ -319,7 +340,7 @@ function lawyerBanmal(d) {
   return sc.some((x) => x && /LAWYER|한유리|변호사/i.test(String(x.speaker || '')) && BANMAL.test(String(x.dialogue || '').replace(/\([^)]*\)\s*$/, '').trim()) && !/(요|죠|니다|까)\s*[.!?…~]*\s*$/.test(String(x.dialogue || '').trim()));
 }
 
-const MAXTOK = { p1: 2600, p2: 2400, verdict: 2200, ping: 50 };
+const MAXTOK = { p1: 2600, p2: 2400, verdict: 2200, suggest: 1100, ping: 50 };
 
 /* 모델 종류별 요청 옵션: 생각(추론) 단계를 줄여 빠르게, 한도(토큰)를 넉넉히 */
 function buildReq(model, kind, messages) {
@@ -426,7 +447,7 @@ export default {
       body = JSON.parse(raw);
     } catch (e) { return json({ error: 'bad_json' }, 400, origin); }
     const kind = body && body.kind, ctx = (body && body.ctx) || {};
-    if (!['p1', 'p2', 'verdict', 'ping'].includes(kind)) return json({ error: 'bad_kind' }, 400, origin);
+    if (!['p1', 'p2', 'verdict', 'suggest', 'ping'].includes(kind)) return json({ error: 'bad_kind' }, 400, origin);
     if (kind === 'ping') return json({ ok: true, hasAI: true }, 200, origin);
     if (!String(ctx.history || '').trim()) return json({ error: 'empty' }, 400, origin);
 

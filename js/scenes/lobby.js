@@ -11,7 +11,8 @@ G.scene.lobby=(function(){
   function tick(fn){clearInterval(iv);iv=setInterval(fn,1000)}
   const TABS=[['home','🏠','홈'],['cast','🎭','편성'],['shop','🛒','상점'],['dex','📚','도감'],['office','🏢','사무소']];
   function nav(active,parent){const n=G.el('nav','nav','',parent);
-    TABS.forEach(([id,ic,t])=>{const b=G.el('button','nv'+(id===active?' on':''),'<span class="ic">'+ic+'</span><span>'+t+'</span>',n);b.onclick=()=>{if(id!==active){A.sfx('tap');L.go(id)}}});return n}
+    TABS.forEach(([id,ic,t])=>{const lk=id!=='home'&&!ST.unlocked(id),b=G.el('button','nv'+(id===active?' on':'')+(lk?' lk':''),'<span class="ic">'+(lk?'🔒':ic)+'</span><span>'+t+'</span>',n);
+      b.onclick=()=>{if(lk){A.sfx('tap');G.ui.toast('🔒 '+G.cfg.UNLOCK_NAME[id]+'은(는) 재판을 '+ST.unlockNeed(id)+'판 더 받으면 열려요!');return}if(id!==active){A.sfx('tap');L.go(id)}}});return n}
   /* 전체 화면 페이지: 위 제목줄(◀ 뒤로 · 제목 · 지갑) / 가운데 본문(스크롤) / 아래 탭(선택) */
   function page(title,o){o=o||{};leave();const scr=G.ui.screen('','pg th-'+(o.theme||'plum'));
     const top=G.el('header','pg-top','',scr);
@@ -24,7 +25,7 @@ G.scene.lobby=(function(){
   L.go=function(id){({home:L.show,cast:L.cast,shop:L.shop,dex:L.dex,office:L.office,profile:L.profile,settings:L.settings})[id]()};
 
   /* ================= 홈 ================= */
-  L.show=function(){leave();ST.regen();const scr=G.ui.screen('','lobby');G.scene.office.mount();
+  L.show=function(){leave();ST.regen();setTimeout(()=>{const nu=ST.newUnlocks();if(nu.length)G.ui.toast('🔓 새 기능 열림: '+nu.map(k=>G.cfg.UNLOCK_NAME[k]).join(', ')+'!')},700);const scr=G.ui.screen('','lobby');G.scene.office.mount();
     const p=ST.data.profile,r=C.rankInfo(p.rep),pct=r.next==null?100:Math.round(Math.min((p.rep-r.cur)/(r.next-r.cur),1)*100);
     const top=G.el('div','hm-top','',scr);
     const card=G.el('button','hm-card','<span class="av">'+r.icon+'</span><span class="tx"><b>'+G.esc(ST.data.user_name)+'</b><small>'+G.esc(r.name)+' · 평판 '+p.rep+(p.streak>=2?' 🔥'+p.streak:'')+'</small><i class="bar2"><i style="width:'+pct+'%"></i></i></span>',top);

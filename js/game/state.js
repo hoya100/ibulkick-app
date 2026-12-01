@@ -7,6 +7,13 @@ G.state=(function(){
   let S=Object.assign(fresh(),G.store.get(KEY,{}));S.profile=Object.assign(fresh().profile,S.profile||{});S.att=Object.assign({n:0,last:''},S.att||{});S.coin=S.coin||0;S.settings=Object.assign(fresh().settings,S.settings||{});
   X.data=S;X.run={};            /* run: 한 판 동안만 쓰는 값(변명·대본·게이지…) */
   X.save=()=>G.store.set(KEY,S);
+  /* ---- 점진 해금: 재판 횟수(trials)로 기능이 열린다 ---- */
+  X.unlocked=k=>S.profile.trials>=(C.UNLOCK[k]||0);
+  X.unlockNeed=k=>Math.max(0,(C.UNLOCK[k]||0)-S.profile.trials);
+  X.newUnlocks=function(){S.ul=S.ul||{};const keys=Object.keys(C.UNLOCK);
+    if(!S.ul_init){keys.forEach(k=>{if(X.unlocked(k))S.ul[k]=1});S.ul_init=1;X.save();return []}
+    const out=keys.filter(k=>X.unlocked(k)&&!S.ul[k]);out.forEach(k=>S.ul[k]=1);if(out.length)X.save();return out};
+  X.tip=function(key,msg){S.tips=S.tips||{};if(S.tips[key])return;S.tips[key]=1;X.save();try{G.ui.toast(msg)}catch(e){}};
   X.resetRun=()=>{X.run={}};
   X.resetAll=()=>{const keep=S.story_seen;S=Object.assign(fresh(),{story_seen:keep});X.data=S;X.save()};
 
