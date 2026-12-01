@@ -37,15 +37,21 @@ G.scene.trial=(function(){
     const sh=G.el('div','sheet','<h3>'+(stOn?o.title:o.title.replace(' → 태도를 눌러 제출',' → 제출'))+'</h3>',w);
     /* 판사 읽기: 판사 표정 단서(5판 이후). 단서에 맞는 태도를 고르면 보너스 */
     if(o.mood&&stOn&&ST.unlocked('cast')){ST.tip('read','🔓 새 기능! 판사 읽기 — 판사의 표정을 보고 알맞은 태도를 고르세요.');const JP=G.cfg.JUDGE_PROFILE.JUDGE;G.el('div','read','🔎 <b>판사 읽기</b> '+G.esc(G.data.cast.JUDGE.name)+': '+JP.tells[o.mood],sh)}
-    /* 증거 카드: 변명과 함께 1장을 내밀 수 있다(3판 이후). 판사 취향에 맞으면 게이지가 크게 내려간다 */
-    const av=(o.cards||[]).filter(c=>!c.used);
-    if(av.length&&ST.unlocked('evidence')){ST.tip('evidence','🔓 새 기능! 증거 카드 — 변명과 함께 카드를 내밀 수 있어요.');
-      const cr=G.el('div','cards','<div class="cd-h">📎 증거 카드 <small>1장 제시 · 판사 취향에 따라 효과가 달라요</small></div>',sh),row=G.el('div','cd-row','',cr);
-      av.forEach(c=>{const b=G.el('button','cd',(G.script.CARD_ICON[c.type]||'📜')+' <b>'+c.type+'</b> '+G.esc(c.text),row);b.onclick=()=>{A.sfx('tap');picked=picked===c?null:c;row.querySelectorAll('.cd').forEach(x=>x.classList.remove('on'));if(picked)b.classList.add('on')}})}
+    /* 증거 카드: 변명칸 옆 동그란 버튼(부채꼴 카드) → 누르면 카드 창. 1장 선택해 변명과 함께 제시(3판 이후) */
+    let picked=null;const allC=o.cards||[];
+    if(allC.length&&ST.unlocked('evidence')){ST.tip('evidence','🔓 새 기능! 오른쪽 위 카드 버튼으로 증거 카드를 낼 수 있어요.');
+      const fab=G.el('button','cd-fab','<span class="fan"><i></i><i></i><i></i></span><em class="n"></em>',sh);
+      const upd=()=>{const left=allC.filter(c=>!c.used).length;fab.classList.toggle('has',!!picked);fab.querySelector('.n').textContent=picked?'✓':left;fab.style.display=left?'':'none'};
+      fab.onclick=()=>{A.sfx('tap');const LBL={'드립':'웃기는 한 방','감정':'마음을 건드리는 한 줄','사실':'팩트 그 자체'};
+        const m=G.ui.modal('<h3>📎 증거 카드</h3><div class="sub">한 번에 1장 제시할 수 있어요. 판사 취향에 따라 효과가 달라져요.</div><div class="cd-list"></div><div class="cd-act"><button class="btn" id="cd_clr">선택 해제</button><button class="btn main" id="cd_ok">닫기</button></div>','cd-pop'),list=m.querySelector('.cd-list');
+        allC.forEach(c=>{const b=G.el('button','cd-item'+(picked===c?' on':'')+(c.used?' used':''),'<span class="ic">'+(G.script.CARD_ICON[c.type]||'📜')+'</span><span class="tx"><b>'+c.type+' 카드 <small>'+LBL[c.type]+'</small></b>'+G.esc(c.fact.length>60?c.fact.slice(0,59)+'…':c.fact)+'</span><i>'+(c.used?'사용함':(picked===c?'✓ 선택됨':'선택'))+'</i>',list);
+          if(!c.used)b.onclick=()=>{A.sfx('tap');picked=picked===c?null:c;upd();G.ui.closeModal()}});
+        m.querySelector('#cd_clr').onclick=()=>{picked=null;upd();G.ui.closeModal()};m.querySelector('#cd_ok').onclick=()=>G.ui.closeModal()};
+      upd()}
     const mode=o.sug?G.el('div','md','<button class="btn md-b" data-m="q"><span>⚡</span>빠른 변명<small>후보 중 탭 한 번</small></button><button class="btn md-b" data-m="t"><span>✍️</span>직접 쓰기<small>창의성 보너스</small></button>',sh):null;
     const pq=G.el('div','pane','',sh),pt=G.el('div','pane','<textarea rows="3" maxlength="'+o.max+'" placeholder="'+o.ph+'"></textarea><div class="cnt">0/'+o.max+'</div>',sh);
-    const ta=pt.querySelector('textarea'),cnt=pt.querySelector('.cnt');let done=false,picked=null;
-    const finish=(text,stance,timeout,extra)=>{if(done)return;done=true;try{D().stopAsk()}catch(e){}tm.stop();tm.hide();res(Object.assign({text,stance,timeout,card:picked},extra||{}))};
+    const ta=pt.querySelector('textarea'),cnt=pt.querySelector('.cnt');let done=false;
+    const finish=(text,stance,timeout,extra)=>{if(done)return;done=true;try{G.ui.closeModal()}catch(e){}try{D().stopAsk()}catch(e){}tm.stop();tm.hide();res(Object.assign({text,stance,timeout,card:picked},extra||{}))};
     const typedOk=t=>t.length>=10;
     let btns=[];
     if(stOn){ST.tip('stance','🔓 새 기능! 이제 태도(뻔뻔·눈물·논리)를 골라 제출할 수 있어요.');const box=G.el('div','stances','',pt);Object.keys(C.STANCES).forEach(k=>{const lab=C.STANCES[k],sp=lab.indexOf(' ');const b=G.el('button','btn','<span style="font-size:18px">'+lab.slice(0,sp)+'</span><br>'+lab.slice(sp+1),box);b.disabled=true;b.onclick=()=>{const t=ta.value.trim().slice(0,o.max);finish(t,k,false,{typed:typedOk(t)})};btns.push(b)})}
@@ -88,8 +94,8 @@ G.scene.trial=(function(){
       /* p1 */
       const r1=await waitScene('p1',G.ai.call('p1',{name:run.case_name,history:run.history}),null);if(!alive)return;
       const p1=G.script.normalizePhase1(r1.raw,run.history);run.p1=p1;run.facts=p1.facts;run.cards=G.script.makeCards(run.facts);run.sug1=G.ai.suggest({name:run.case_name,history:run.history,facts:run.facts,question:p1.question});if(r1.fallback&&C.AI_URL)G.ui.toast('📜 AI 법정이 붐벼서 이번 재판은 ‘준비된 대본’으로 진행됐어요. (선임비는 차감되지 않았습니다)');else ST.spendFee();
-      const first=ST.data.profile.trials===0;run.first=first;
-      if(first&&p1.steps.length>2)p1.steps.splice(2,0,{s:'LAWYER',t:'(작게 속삭이며) 의뢰인님, 첫 재판이시죠? 걱정 마세요. 검사님이 질문하시면 그때 변명하시면 돼요. 위쪽 게이지는 유죄 확률이니까, 100%가 되기 전에 막아 주세요!',c:'',e:'smug',g:0});
+      const first=ST.data.profile.trials===0;run.first=first;run.guide=first&&!ST.data.story_seen;
+      if(run.guide&&p1.steps.length>2)p1.steps.splice(2,0,{s:'LAWYER',t:'(작게 속삭이며) 의뢰인님, 첫 재판이시죠? 걱정 마세요. 검사님이 질문하시면 그때 변명하시면 돼요. 위쪽 게이지는 유죄 확률이니까, 100%가 되기 전에 막아 주세요!',c:'',e:'smug',g:0});
       const end1=G.script.gaugeWalk(p1.steps,C.GUILT_START,20,80);run.guilt=end1;run.g0=C.GUILT_START;run.ls_used=false;run.cut=false;
       /* 1막 */
       G.ui.hud(hud);gg.set(C.GUILT_START,true);tm.hide();await intro();if(!alive)return;G.ui.hud(hud);gg.set(C.GUILT_START,true);
@@ -104,7 +110,7 @@ G.scene.trial=(function(){
       const g0=run.guilt,delta=G.script.gaugeDelta(q,run.stance1,run.timeout1)+(hit1?JPB:0),rs=G.script.reactionSteps(run.stance1,q,run.timeout1);
       if(rs.length){const half=Math.round(delta/2);rs[0].g=half;if(rs.length>1)rs[1].g=delta-half}
       let cs1=[];if(e1.card){e1.card.used=true;cs1=G.script.cardSteps(e1.card);G.ui.toast('📎 증거 카드 제시!')}
-      if(run.first)p2.steps.unshift({s:'LAWYER',t:'(속삭이며) 방금 변명이 게이지에 반영됐어요. 잘 쓰면 내려가고, 앞뒤가 안 맞으면 올라가요. 한 번만 더 해명하면 판결이에요!',c:'',e:'smug',g:0});
+      if(run.guide)p2.steps.unshift({s:'LAWYER',t:'(속삭이며) 방금 변명이 게이지에 반영됐어요. 잘 쓰면 내려가고, 앞뒤가 안 맞으면 올라가요. 한 번만 더 해명하면 판결이에요!',c:'',e:'smug',g:0});
       p2.steps=rs.concat(cs1,p2.steps);const g1=G.script.gaugeWalk(p2.steps,g0,5,100);const hit=p2.steps.findIndex(x=>x.gv>=C.LAST_STAND_AT);
       run.sug2=G.ai.suggest({name:run.case_name,history:run.history,facts:run.facts,ex1:run.ex1,question:p2.question});p2.ls_idx=hit>=0?hit:null;p2.ls_g=hit>=0?p2.steps[hit].gv:g1;run.g0=g0;run.guilt=g1;run.p2=p2;
       /* 2막 */
