@@ -492,3 +492,11 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 /* 변명 방식 고르기: 빠른 변명 / 직접 쓰기 */
 .sheet .md{display:flex;gap:8px;margin:2px 0 8px}.md-b{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border:2px solid #7a5a26;background:#2b1a1e;color:#fff;border-radius:12px;font:800 15px var(--f-family);cursor:pointer;min-height:64px}
 .md-b span{font-size:22px}.md-b small{font-weight:500;font-size:11px;color:#cbbd9a}.md-b.on{border-color:#ffd36a;background:#4a2a16}
+
+/* 증거 카드 */
+.cards{margin:0 0 8px}.cd-h{font-weight:800;font-size:13px;color:#9ad8ff;margin-bottom:5px}.cd-h small{font-weight:500;color:#cbbd9a;margin-left:6px;font-size:11px}
+.cd-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.cd-row::-webkit-scrollbar{display:none}
+.cd{flex:0 0 auto;max-width:46%;text-align:left;border:2px solid #2f6f8f;background:#14232c;color:#fff;border-radius:10px;padding:6px 9px;font:600 12px/1.35 var(--f-family);cursor:pointer;min-height:40px}
+.cd b{color:#9ad8ff}.cd.on{border-color:#ffd36a;background:#3a3016;box-shadow:0 0 0 2px #ffd36a55}
+
+#toast.top{top:calc(58px + var(--safe-t,0px));bottom:auto}

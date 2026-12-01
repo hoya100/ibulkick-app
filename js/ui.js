@@ -5,7 +5,7 @@ G.ui=(function(){
   U.clearScreen=()=>{G.$('screen').innerHTML=''};
   U.modal=function(html,cls){const m=G.$('modal');m.innerHTML='<div class="mbox '+(cls||'')+'">'+html+'</div>';m.classList.add('on');return m.firstChild};
   U.closeModal=()=>{const m=G.$('modal');m.classList.remove('on');m.innerHTML=''};
-  let tt=null;U.toast=function(msg){const t=G.$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)};
+  let tt=null;U.toast=function(msg,top){const t=G.$('toast');t.textContent=msg;t.classList.toggle('top',!!top);t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)};
   /* 하단 영역/상단 영역이 차지하는 높이를 카메라에 알린다 → 구도가 대사창에 가려지지 않는다 */
   U.measure=function(){const d=G.$('dock'),h=G.$('hud');const vh=window.innerHeight;
     U.dockH=d&&d.firstElementChild?Math.min(vh*.5,d.offsetHeight+16):0;U.hudH=h&&h.firstElementChild?h.offsetHeight+10:0;
