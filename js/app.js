@@ -9,10 +9,11 @@ G.app=(function(){
     if(q.has('dev'))X.devPanel(S);
     window.S=S;
     try{const so=G.scene.lobby.summonDecode(location.hash);if(so){G._summon=so;history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+    setTimeout(()=>{try{G.ops.apply()}catch(e){}},2500);
     const go=q.get('go');   /* 개발·시험용: ?go=lobby 처럼 바로 해당 화면으로 */
     if(go==='lobby')G.scene.lobby.show();else if(go==='story')X.story();else G.scene.title.show()};
   X.title=()=>{G.scene.lobby.hide();G.scene.title.show()};
-  X.story=async function(){G.scene.lobby.hide();G.ui.clearScreen();const s=G.engine.Stage;
+  X.story=async function(){G.audio.bgm('story');G.scene.lobby.hide();G.ui.clearScreen();const s=G.engine.Stage;
     s.pose('LAWYER','smug',{snap:true});s.pose('PROSECUTOR','main',{snap:true});s.pose('JUDGE','main',{snap:true});
     await G.scene.flash.play(G.data.flash);await G.scene.story.play();ST.data.story_seen=true;ST.save();G.scene.lobby.show()};
   X.devPanel=function(S){document.body.classList.add('dev');const dev=G.$('dev'),info=G.$('info');

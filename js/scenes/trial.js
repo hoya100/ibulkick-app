@@ -14,7 +14,7 @@ G.scene.trial=(function(){
     gg={el:g,
       set(v,instant){v=G.clamp(Math.round(v),0,100);tgt=v;fill.style.transition=instant?'none':'';fill.style.width=v+'%';g.classList.toggle('danger',v>=C.LAST_STAND_AT);
         if(instant){cur=v;num.textContent=v;return}clearInterval(iv);iv=setInterval(()=>{if(cur===tgt){clearInterval(iv);return}cur+=cur<tgt?1:-1;num.textContent=cur},24)},
-      step(v){v=G.clamp(Math.round(v),0,100);const d=v-tgt;if(!d){return}dd.textContent=(d>0?' ▲ +':' ▼ ')+d;dd.className='d '+(d>0?'up':'dn')+' on';setTimeout(()=>dd.classList.remove('on'),1600);gg.set(v)}};
+      step(v){v=G.clamp(Math.round(v),0,100);const d=v-tgt;if(!d){return}dd.textContent=(d>0?' ▲ +':' ▼ ')+d;dd.className='d '+(d>0?'up':'dn')+' on';setTimeout(()=>dd.classList.remove('on'),1600);const pc=d>0?'hit-up':'hit-dn';g.classList.remove('hit-up','hit-dn');void g.offsetWidth;g.classList.add(pc);setTimeout(()=>g.classList.remove(pc),700);if(Math.abs(d)>=5){if(d>0){A.vib(Math.min(120,Math.abs(d)*8));A.beep(160,.18,.06,'sawtooth')}else{A.beep(880,.08,.05);setTimeout(()=>A.beep(1175,.1,.05),80)}}gg.set(v)}};
     tm={el:hb,t:0,iv:null,cb:null,off:false,
       start(sec,cb){tm.stop();tm.t=sec;tm.cb=cb;tm.off=false;hb.style.display='inline-flex';hb.classList.remove('off','low');draw();tm.iv=setInterval(()=>{if(tm.off||G.paused)return;tm.t--;draw();if(tm.t<=0){const f=tm.cb;tm.stop();tm.hide();if(f)f()}},1000)},
       stop(){clearInterval(tm.iv);tm.iv=null},hide(){hb.style.display='none'},freeze(on){tm.off=!!on;hb.classList.toggle('off',!!on)}};
@@ -93,7 +93,7 @@ G.scene.trial=(function(){
 
   /* ---------- 흐름 ---------- */
   const itemFx=(k,st)=>{if(!k)return 0;const it=G.data.shop.items[k];if(!it||!ST.useItem(k))return 0;ST.bump('item');G.ui.toast(it.ic+' '+it.n+' 사용!');A.sfx('ok');return it.g+(k==='hanky'&&st==='tears'?it.tears:0)};
-  T.start=async function(name,history,opts){const R=ST.data&&ST.run;ST.resetRun();const run=ST.run;run.case_name=name;run.history=history;run.opts=opts||null;alive=true;
+  T.start=async function(name,history,opts){A.bgm('trial');const R=ST.data&&ST.run;ST.resetRun();const run=ST.run;run.case_name=name;run.history=history;run.opts=opts||null;alive=true;
     const SP=opts&&C.SPECIAL[opts.kind];run.maxc=(SP&&SP.max)||200;run.sec=(SP&&SP.sec)||C.TIMER_SEC;run.mw=SP&&SP.weights;
     const asst=ST.eq('asst');if(asst==='clerk')run.sec+=10;run.gs=C.GUILT_START-(asst==='guard'?5:0);if(asst==='intern')ST.addItem('coffee',1);
     try{const th=ST.eq('themes');S().stageEl.className=S().stageEl.className.replace(/\bth-\w+/g,'').trim();if(th&&!(opts&&opts.kind==='night'))S().stageEl.classList.add('th-'+th)}catch(e){}

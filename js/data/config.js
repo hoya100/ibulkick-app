@@ -4,6 +4,7 @@ G.cfg={
   RANKS:[[0,'🔴','인간 흑역사 박물관'],[20,'🟠','이불킥 장인'],[60,'🟡','새벽 감성러'],[120,'🟢','정상인'],[200,'👑','이불킥 청정수']],
   RULING_DELTA:{NOT_GUILTY:30,MITIGATED:10,GUILTY:-20},
   RULING_LABEL:{NOT_GUILTY:'무죄',MITIGATED:'감형',GUILTY:'유죄'},
+  VERSION:'0.7.0', CONTACT_URL:'https://github.com/hoya100/ibulkick-app/issues', REMOTE_CFG:'config.json',
   SHARE_URL:'https://hoya100.github.io/ibulkick-app/', CASE_COIN:80,
   SPECIAL:{night:{icon:'🌙',name:'야간 법정',desc:'밤 10시~새벽 5시에만 열려요. 어두운 법정, 졸린 판사는 더 대담한 변명에 약해요. 합의금 🪙 60',coin:60,from:22,to:5,weights:{bold:.8,tears:.1,logic:.1}},
           chat:{icon:'⚡',name:'빠른 재판',desc:'변명은 80자, 시간은 45초! 짧고 빠르게 끝내는 속전속결 재판. 합의금 🪙 40',coin:40,max:80,sec:45}},

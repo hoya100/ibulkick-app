@@ -25,7 +25,7 @@ G.scene.lobby=(function(){
   L.go=function(id){({home:L.show,quest:L.quest,cast:L.cast,chars:L.chars,shop:L.shop,dex:L.dex,office:L.office,profile:L.profile,settings:L.settings})[id]()};
 
   /* ================= 홈 ================= */
-  L.show=function(){leave();ST.regen();setTimeout(()=>{if(G._summon){const so=G._summon;G._summon=null;L.summonModal(so)}const nu=ST.newUnlocks();if(nu.length)G.ui.toast('🔓 새 기능 열림: '+nu.map(k=>G.cfg.UNLOCK_NAME[k]).join(', ')+'!')},700);const scr=G.ui.screen('','lobby');G.scene.office.mount();
+  L.show=function(){leave();ST.regen();A.bgm('lobby');setTimeout(()=>{if(G._summon){const so=G._summon;G._summon=null;L.summonModal(so)}const nu=ST.newUnlocks();if(nu.length)G.ui.toast('🔓 새 기능 열림: '+nu.map(k=>G.cfg.UNLOCK_NAME[k]).join(', ')+'!')},700);const scr=G.ui.screen('','lobby');G.scene.office.mount();
     const p=ST.data.profile,r=C.rankInfo(p.rep),pct=r.next==null?100:Math.round(Math.min((p.rep-r.cur)/(r.next-r.cur),1)*100);
     const top=G.el('div','hm-top','',scr);
     const card=G.el('button','hm-card','<span class="av">'+r.icon+'</span><span class="tx"><b>'+G.esc(ST.data.user_name)+'</b><small>'+G.esc(r.name)+' · 평판 '+p.rep+(p.streak>=2?' 🔥'+p.streak:'')+'</small><i class="bar2"><i style="width:'+pct+'%"></i></i></span>',top);
@@ -130,7 +130,7 @@ G.scene.lobby=(function(){
     const base=LV[lv-1],pct=nx==null?100:Math.round((pt-base)/(nx-base)*100);
     let h='<div class="cs-slots" id="ch_slots"></div><div class="rec"><b>'+c.ico+' '+G.esc(N[sel].name)+'</b> · '+c.tag+'<div class="fav"><span>💗 호감도 Lv.'+lv+(nx==null?' (MAX)':'')+'</span><div class="fb"><i style="width:'+pct+'%"></i></div><small>'+pt+(nx==null?'':' / '+nx)+'</small></div><div class="sub">재판을 함께할수록 호감도가 올라요. 무죄·유죄·감형 결과마다 더 오르는 캐릭터가 달라요.</div></div>';
     h+='<div class="rec"><b>📖 프로필</b>'+c.bio.map(x=>'<div class="rn">'+(lv>=x[0]?x[1]:'🔒 <small>호감도 Lv.'+x[0]+'에서 공개</small>')+'</div>').join('')+'</div>';
-    h+='<div class="rec"><b>🎬 에피소드</b>'+c.eps.map((e,i)=>{const id=sel+':'+i,ok=lv>=e.lv,seen=ST.epSeen(id);return '<div class="ep-row"><span>'+(ok?(seen?'✅ ':'▶ ')+G.esc(e.title):'🔒 ??? <small>Lv.'+e.lv+'</small>')+'</span>'+(ok?'<button class="btn sm main" data-ep="'+i+'">'+(seen?'다시 보기':'보기')+'</button>':'')+'</div>'}).join('')+'</div>';
+    h+='<div class="rec"><b>🎬 에피소드</b>'+c.eps.map((e,i)=>({e:e,i:i})).sort((a,b)=>a.e.lv-b.e.lv).map(({e,i})=>{const id=sel+':'+i,ok=lv>=e.lv,seen=ST.epSeen(id);return '<div class="ep-row"><span>'+(ok?(seen?'✅ ':'▶ ')+G.esc(e.title):'🔒 ??? <small>Lv.'+e.lv+'</small>')+'</span>'+(ok?'<button class="btn sm main" data-ep="'+i+'">'+(seen?'다시 보기':'보기')+'</button>':'')+'</div>'}).join('')+'</div>';
     h+='<div class="rec"><b>🔗 관계</b>'+G.data.rels.filter(r=>r.a===sel||r.b===sel).map(r=>{const o=r.a===sel?r.b:r.a,ok=ST.favLv(r.a)>=r.need&&ST.favLv(r.b)>=r.need;return '<div class="rn">'+(ok?'<b>'+r.name+'</b> · '+G.esc(N[o].name)+'<br>'+r.t:'🔒 '+G.esc(N[o].name)+'와의 관계 <small>두 사람 모두 Lv.'+r.need+' 필요</small>')+'</div>'}).join('')+'</div>';
     b.innerHTML=h;
     const slots=b.querySelector('#ch_slots');ORD.forEach(k=>{const r=ROLE[k],d=G.el('button','cs-slot'+(k===sel?' sel':''),'<span class="rl" style="background:'+r.c+'">'+r.t+'</span><div class="cp"></div><b>'+G.esc(N[k].name)+'</b><i class="ck">💗 Lv.'+ST.favLv(k)+'</i>',slots);d.style.setProperty('--rc',r.c);bust(d.querySelector('.cp'),k);d.onclick=()=>{if(k!==sel){A.sfx('tap');L.chars(k)}}});
@@ -188,7 +188,10 @@ G.scene.lobby=(function(){
     q('[data-eq]',x=>x.onclick=()=>{const [kd,k]=x.dataset.eq.split(':');if(!k){ST.data.themes=ST.data.themes||{own:{},eq:''};ST.data.themes.eq='';ST.save()}else ST.equip(kd,k);A.sfx('tap');L.shop('bag')});
     q('[data-pull]',x=>x.onclick=()=>{const id=x.dataset.pull,r=ST.pull(id);if(!r){A.sfx('no');G.ui.toast('재화가 부족해요');return}
       const it=r.type==='item'?SH.items[r.key].ic+' '+SH.items[r.key].n:r.type==='item3'?SH.items[r.key].ic+' '+SH.items[r.key].n+' ×3':r.type==='asst'?SH.asst[r.key].ic+' 조수 '+SH.asst[r.key].n:r.type==='theme'?SH.themes[r.key].ic+' '+SH.themes[r.key].n:'🪙 합의금 +'+r.coin;
-      A.sfx(r.type==='asst'||r.type==='theme'?'ok':'tap');const m=G.ui.modal('<h3>🎰 뽑기 결과</h3><div class="pull-res">'+it+'</div><div class="sub">'+(r.dup?'이미 가진 것! 🪙 '+r.coin+'로 바뀌었어요.':(r.type==='asst'||r.type==='theme'?'🎉 새로 얻었어요! 내 가방에서 적용하세요.':''))+'</div><div class="acts"><button class="btn main" id="pl_ok">확인</button></div>');m.querySelector('#pl_ok').onclick=()=>{G.ui.closeModal();L.shop('pull')}});
+      const rar=(r.type==='asst'||r.type==='theme')&&!r.dup?'sr':(r.type==='item3'||r.type==='coin')?'r':'n';
+      const m=G.ui.modal('<div class="gacha '+rar+'"><div class="gc-card"><div class="gc-back">🎴</div><div class="gc-front"><div class="gc-ic">'+it.split(' ')[0]+'</div><b>'+G.esc(it.split(' ').slice(1).join(' ')||it)+'</b><small>'+(rar==='sr'?'★ 신규 획득!':r.dup?'중복 · 🪙 '+r.coin:rar==='r'?'레어':'일반')+'</small></div></div><div class="gc-glow"></div></div><div class="sub gc-sub" style="opacity:0">'+(r.dup?'이미 가진 것! 🪙 '+r.coin+'로 바뀌었어요.':(rar==='sr'?'🎉 내 가방에서 적용하세요.':''))+'</div><div class="acts"><button class="btn main" id="pl_ok" style="opacity:0">확인</button></div>','gacha-box');
+      A.sfx('whoosh');A.vib(30);setTimeout(()=>{if(!m.isConnected)return;m.querySelector('.gacha').classList.add('open');A.sfx(rar==='sr'?'sparkle':'ok');A.vib(rar==='sr'?[40,30,80]:20);if(rar==='sr')A.fanfare();m.querySelector('.gc-sub').style.opacity=1;m.querySelector('#pl_ok').style.opacity=1},1100);
+      m.querySelector('#pl_ok').onclick=()=>{G.ui.closeModal();L.shop('pull')}});
     const sd=b.querySelector('#sp_ad');if(sd)sd.onclick=e=>{const bar=b.querySelector('#sp_bar'),i=bar.querySelector('i');e.target.disabled=true;bar.style.display='block';let t=0;const tv=setInterval(()=>{if(!b.isConnected){clearInterval(tv);return}t++;i.style.width=(t*2.5)+'%';if(t>=40){clearInterval(tv);ST.addFee(1);G.ui.toast('✅ 변호사 선임비가 +1 충전되었습니다!');A.sfx('ok');L.shop('shop')}},100)}};
 
   /* ================= 도감 (칭호 · 흑역사 기록) ================= */
@@ -219,15 +222,22 @@ G.scene.lobby=(function(){
     b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{const a=G.data.achv.find(y=>y.id===x.dataset.a);if(ST.achClaim(a)){A.sfx('ok');G.ui.toast('🏅 '+a.n+' 달성! 🪙 '+a.coin);L.office('ach')}})};
 
   /* ================= 설정 ================= */
+  /* 문의·신고: 깃허브 이슈 페이지로 연결(무료). 오류 기록 복사 가능 */
+  L.help=function(ctx){const logs=G.ops.logs().join('\n'),body=encodeURIComponent((ctx?ctx+'\n\n':'')+'[앱 버전 '+C.VERSION+']\n'+logs),url=C.CONTACT_URL+'/new?title='+encodeURIComponent(ctx?'[신고] AI 대사/판결':'[문의]')+'&body='+body;
+    const m=G.ui.modal('<h3>📮 문의 · 신고</h3><div class="sub">불편한 대사, 오류, 건의를 알려 주세요. 아래 버튼을 누르면 문의 페이지가 열려요.'+(ctx?'<br>신고할 내용이 자동으로 채워져요.':'')+'</div><div class="acts"><button class="btn" id="hp_cp">📋 오류 기록 복사</button><a class="btn main" id="hp_go" href="'+url+'" target="_blank" rel="noopener">문의 페이지 열기</a></div><div class="acts"><button class="btn" id="hp_x">닫기</button></div>');
+    m.querySelector('#hp_x').onclick=()=>G.ui.closeModal();m.querySelector('#hp_cp').onclick=()=>{try{navigator.clipboard.writeText(logs||'(기록 없음)');G.ui.toast('📋 복사했어요')}catch(e){G.ui.toast('복사하지 못했어요')}}};
   L.settings=function(){const b=page('설정',{back:'home',theme:'slate'}),s=ST.data.settings;
     const seg=(k,opts)=>'<div class="seg">'+opts.map(o=>'<button class="btn '+(s[k]===o[0]?'on':'')+'" data-k="'+k+'" data-v="'+o[0]+'">'+o[1]+'</button>').join('')+'</div>';
-    b.innerHTML='<div class="rec"><div class="row"><span>🔊 효과음</span>'+seg('sound',[[true,'켜짐'],[false,'꺼짐']])+'</div><div class="row"><span>⌨️ 대사 속도</span>'+seg('speed',[['느리게','느리게'],['보통','보통'],['빠르게','빠르게']])+'</div>'
+    b.innerHTML='<div class="rec"><div class="row"><span>🔊 효과음</span>'+seg('sound',[[true,'켜짐'],[false,'꺼짐']])+'</div><div class="row"><span>🎵 배경음악</span>'+seg('bgm',[[true,'켜짐'],[false,'꺼짐']])+'</div><div class="row"><span>📳 진동</span>'+seg('vib',[[true,'켜짐'],[false,'꺼짐']])+'</div><div class="row"><span>⌨️ 대사 속도</span>'+seg('speed',[['느리게','느리게'],['보통','보통'],['빠르게','빠르게']])+'</div>'
      +'<div class="row"><span>📳 화면 흔들림</span>'+seg('shake',[[true,'켜짐'],[false,'줄임']])+'</div><div class="sub">흔들림을 줄이면 멀미가 덜해요.</div></div>'
      +'<div class="rec"><div class="row"><span>🤖 AI 재판관</span><button class="btn sm" id="st_ai">연결 확인</button></div><div class="sub" id="st_ai_t">'+(C.AI_URL?'AI가 대본을 써 줍니다. 안 될 때는 준비된 대본으로 진행돼요.':'지금은 준비된 대본으로 재판이 진행돼요.')+'</div></div>'
+     +'<div class="rec"><div class="row"><span>📄 약관 · 방침</span><span><button class="btn sm" data-lg="privacy">개인정보</button> <button class="btn sm" data-lg="terms">약관</button> <button class="btn sm" data-lg="age">연령</button></span></div><div class="row"><span>📮 문의 · 신고</span><button class="btn sm" id="st_help">열기</button></div><div class="sub">버전 '+C.VERSION+'</div></div>'
      +'<div class="rec"><div class="row"><span>🏠 타이틀 화면</span><button class="btn sm" id="st_title">이동</button></div><div class="row"><span>🧹 기록 초기화</span><button class="btn sm danger" id="st_reset">초기화</button></div></div>'
      +'<div class="sub" style="text-align:center">이불킥 법정 · 웹판 1단계</div>';
-    b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;let v=x.dataset.v;if(v==='true')v=true;else if(v==='false')v=false;s[k]=v;A.muted=!s.sound;G.engine.dialog.speed=C.SPEED_MS[s.speed]||30;ST.save();x.parentNode.querySelectorAll('.btn').forEach(y=>y.classList.toggle('on',y===x))});
+    b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;let v=x.dataset.v;if(v==='true')v=true;else if(v==='false')v=false;s[k]=v;A.muted=!s.sound;if(k==='sound'||k==='bgm')A.bgmRefresh();G.engine.dialog.speed=C.SPEED_MS[s.speed]||30;ST.save();x.parentNode.querySelectorAll('.btn').forEach(y=>y.classList.toggle('on',y===x))});
     const ai=b.querySelector('#st_ai'),ait=b.querySelector('#st_ai_t');ai.onclick=async()=>{ai.disabled=true;ai.textContent='확인 중…';const r=await G.ai.ping();ai.disabled=false;ai.textContent='연결 확인';ait.textContent={off:'AI 주소가 아직 설정되지 않았어요. (준비된 대본으로 진행)',ok:'✅ AI 재판관과 연결됐어요!',fail:'⚠️ 연결에 실패했어요. 잠시 뒤 다시 시도하거나 주소를 확인해 주세요. (준비된 대본으로 진행)'}[r]};
     b.querySelector('#st_title').onclick=()=>G.app.title();
+    b.querySelectorAll('[data-lg]').forEach(x=>x.onclick=()=>{A.sfx('tap');const d=G.data.legal[x.dataset.lg];const m=G.ui.modal('<h3>'+d.t+'</h3><div class="sub" style="white-space:pre-line;max-height:55vh;overflow:auto;text-align:left;font-size:13px;line-height:1.6">'+G.esc(d.b)+'</div><div class="acts"><button class="btn main" id="lg_ok">닫기</button></div>');m.querySelector('#lg_ok').onclick=()=>G.ui.closeModal()});
+    b.querySelector('#st_help').onclick=()=>{A.sfx('tap');L.help()};
     const rs=b.querySelector('#st_reset');rs.onclick=()=>{if(!rs.dataset.sure){rs.dataset.sure=1;rs.textContent='정말 지울까요?';return}ST.resetAll();G.ui.toast('🧹 기록이 초기화되었습니다.');L.show()}};
   return L})();
