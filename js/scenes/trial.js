@@ -36,12 +36,12 @@ G.scene.trial=(function(){
     if(o.hint)G.el('div','hint-bar',o.hint,w);
     const sh=G.el('div','sheet','<h3>'+o.title+'</h3><textarea rows="3" maxlength="'+o.max+'" placeholder="'+o.ph+'"></textarea><div class="cnt">0/'+o.max+'</div>',w);
     const ta=sh.querySelector('textarea'),cnt=sh.querySelector('.cnt');let done=false;
-    const finish=(text,stance,timeout)=>{if(done)return;done=true;tm.stop();tm.hide();res({text,stance,timeout})};
+    const finish=(text,stance,timeout)=>{if(done)return;done=true;try{D().stopAsk()}catch(e){}tm.stop();tm.hide();res({text,stance,timeout})};
     let btns=[];
     if(o.stances){const box=G.el('div','stances','',sh);Object.keys(C.STANCES).forEach(k=>{const lab=C.STANCES[k],sp=lab.indexOf(' ');const b=G.el('button','btn','<span style="font-size:18px">'+lab.slice(0,sp)+'</span><br>'+lab.slice(sp+1),box);b.disabled=true;b.onclick=()=>finish(ta.value.trim().slice(0,o.max),k,false);btns.push(b)})}
     else{const b=G.el('button','btn main big','📜 변론 제출',sh);b.style.width='100%';b.disabled=true;b.onclick=()=>finish(ta.value.trim().slice(0,o.max),null,false);btns.push(b)}
     ta.oninput=()=>{cnt.textContent=ta.value.length+'/'+o.max;btns.forEach(b=>b.disabled=!ta.value.trim())};
-    G.ui.dock(w);
+    G.ui.dock(w);try{D().idleAsk()}catch(e){}
     if(o.timer)tm.start(C.TIMER_SEC,()=>{const v=ta.value.trim();if(v)finish(v.slice(0,o.max),null,false);else finish(C.STUTTER,null,true)});else tm.hide();
     setTimeout(()=>{try{ta.focus({preventScroll:true})}catch(e){}},450)})}
 

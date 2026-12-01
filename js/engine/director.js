@@ -53,12 +53,19 @@ G.engine.Director=(function(){
   function clearCH(){CH.forEach(clearTimeout);CH=[];if(RAP){clearInterval(RAP);RAP=null}}
   D.clearCombo=clearCH;
   function beat(role,b){const F=S.figs[role];if(!F)return;
-    if(b.pose)F.pose(b.pose,{rate:b.rate,snap:false});
+    if(b.pose)F.pose(b.pose,{rate:b.rate,snap:false,over:b.over});
     if(b.expr)D.setExpr(role,b.expr);
     if(b.look&&!D.noLook)D.look(b.look);
     if(b.flinch)D.flinch(b.flinch);if(b.thud)A.thud();if(b.sfx)A.sfx(b.sfx);if(b.jit!=null)F.setJit(b.jit);if(b.icon)D.emote(role,b.icon);
     if(b.rapid){let a=false;if(RAP)clearInterval(RAP);RAP=setInterval(()=>{if(!G.engine.dialog.isTyping()){clearInterval(RAP);RAP=null;return}a=!a;F.pose(a?{rx:HDXj()+40,ry:136}:{rx:HDXj()+36,ry:166},{rate:46});D.flinch(.05);A.sfx('cut')},260)}}
   D.runCombo=function(role,name){clearCH();(CD()[name]||[]).forEach(b=>{if(!b.d)beat(role,b);else CH.push(setTimeout(()=>beat(role,b),b.d))})};
+  /* 변명칸이 뜨는 동안: 검사가 정면(유저)을 응시하고, 가끔 커피를 마시거나 손목시계를 톡톡 치며 재촉한다 */
+  let IA=[],IAon=false;
+  D.stopAsk=function(){IAon=false;IA.forEach(clearTimeout);IA=[]};
+  D.idleAsk=function(){D.stopAsk();IAon=true;clearCH();try{D.look('P',{dur:'normal'})}catch(e){}
+    D.runCombo('PROSECUTOR','p_front');let last='';
+    const loop=()=>{if(!IAon)return;const o=['p_sip','p_tap'].filter(x=>x!==last);last=o[Math.floor(Math.random()*o.length)];D.runCombo('PROSECUTOR',last);IA.push(setTimeout(()=>{if(IAon)D.runCombo('PROSECUTOR','p_front')},last==='p_tap'?2600:2800));IA.push(setTimeout(loop,5200+Math.random()*2600))};
+    IA.push(setTimeout(loop,3200))};
   D.basePose=function(except){for(const r in BASEP){if(r===except)continue;const F=S.figs[r];if(F&&!(r==='JUDGE'&&F.poseName==='sleep'))F.pose(BASEP[r],{rate:5})}};
   const heat=(steps,n)=>{let h=0;for(let k=Math.max(0,n-4);k<n;k++){const q=steps[k];if(q&&(q.c==='F'||q.c==='S'||q.c==='O'||/!/.test(q.t||'')))h++}return h};
   /* 같은 동작이 연달아 반복되지 않도록, 후보 중에서 직전과 다른 것을 무작위로 고른다 */

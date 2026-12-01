@@ -29,6 +29,9 @@ G.data.combos={
  j_main:[{d:0,pose:'main',rate:5}],
  j_sigh:[{d:0,pose:'sigh',rate:6,sfx:'sigh'}],
  j_sleep:[{d:0,pose:'sigh',rate:6,sfx:'sigh'},{d:850,pose:'sleep',rate:10,expr:'asleep',look:'JSLEEP',thud:1,flinch:.3}],
+ p_front:[{d:0,pose:'front',rate:5,expr:'stare'}],
+ p_sip:[{d:0,pose:'sip',rate:6,expr:'stare'},{d:2300,pose:'front',rate:5,expr:'stare'}],
+ p_tap:[{d:0,pose:'tap',rate:9,expr:'impatient'},{d:380,pose:'tap',rate:30,expr:'impatient',over:{ly:126}},{d:560,pose:'tap',rate:30,expr:'impatient',over:{ly:137}},{d:740,pose:'tap',rate:30,expr:'impatient',over:{ly:126}},{d:920,pose:'tap',rate:30,expr:'impatient',over:{ly:137}},{d:1100,pose:'tap',rate:30,expr:'impatient',over:{ly:126}},{d:1280,pose:'tap',rate:30,expr:'impatient',over:{ly:137}},{d:2200,pose:'front',rate:5,expr:'stare'}],
  j_watch:[{d:0,pose:'watch',rate:7,expr:'glance'},{d:1900,pose:'main',rate:5,expr:'neutral'}],
  j_yawn:[{d:0,pose:'sigh',rate:7,expr:'yawn',sfx:'sigh'},{d:1700,expr:'neutral'}],
  j_rub:[{d:0,pose:'rub',rate:8,expr:'asleep'},{d:1500,pose:'main',rate:5,expr:'neutral'}],
@@ -43,4 +46,4 @@ G.data.tempo={
 };
 
 /* 지문 전용 표정(시선 내리기·하품) — 표정 표에 덧붙인다 */
-if(G.data.expr){G.data.expr.glance={label:'힐끗',mouth:'flat',brow:0,lid:.45,gx:-3,gy:3,fx:[]};G.data.expr.yawn={label:'하품',mouth:'open',brow:2,lid:1,gx:0,gy:0,fx:[]}}
+if(G.data.expr){G.data.expr.stare={label:'정면',mouth:'flat',brow:1,lid:.05,gx:0,gy:0,fx:[]};G.data.expr.impatient={label:'재촉',mouth:'flat',brow:2,lid:.3,gx:0,gy:0,fx:[]};G.data.expr.glance={label:'힐끗',mouth:'flat',brow:0,lid:.45,gx:-3,gy:3,fx:[]};G.data.expr.yawn={label:'하품',mouth:'open',brow:2,lid:1,gx:0,gy:0,fx:[]}}
