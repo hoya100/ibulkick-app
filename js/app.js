@@ -8,6 +8,7 @@ G.app=(function(){
     S.pose('LAWYER','smug',{snap:true});S.pose('PROSECUTOR','main',{snap:true});S.pose('JUDGE','main',{snap:true});S.shot('WIDE',{dur:'cut'});
     if(q.has('dev'))X.devPanel(S);
     window.S=S;
+    try{const so=G.scene.lobby.summonDecode(location.hash);if(so){G._summon=so;history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
     const go=q.get('go');   /* 개발·시험용: ?go=lobby 처럼 바로 해당 화면으로 */
     if(go==='lobby')G.scene.lobby.show();else if(go==='story')X.story();else G.scene.title.show()};
   X.title=()=>{G.scene.lobby.hide();G.scene.title.show()};

@@ -38,6 +38,7 @@ G.state=(function(){
   X.claimAtt=function(){if(!X.attCanClaim())return null;if(S.att.n>=7)S.att.n=0;const r=C.ATT_REWARDS[S.att.n];
     if(r.fee){S.fee+=r.fee}if(r.coin){S.coin=(S.coin||0)+r.coin}S.att.n++;S.att.last=today();X.save();return r};
   /* ---- 판결 확정 → 평판·연승·랭크·칭호·기록 ---- */
+  X.caseDone=()=>S.case_done===today();
   X.finishTrial=function(){const p=S.profile,R=X.run,v=R.verdict,repB=p.rep,rb=C.rankInfo(repB).idx;let bonus=0;
     if(v.ruling==='NOT_GUILTY'){p.streak=(p.streak||0)+1;p.wins++;bonus=Math.min(Math.max(p.streak-1,0)*C.STREAK_BONUS,30)}else p.streak=0;
     p.rep=Math.max(0,repB+C.RULING_DELTA[v.ruling]+Math.floor(v.score/20)+bonus);p.trials++;
@@ -46,5 +47,8 @@ G.state=(function(){
     const res={delta:p.rep-repB,rep_before:repB,rep_after:p.rep,rank_before:C.rankLabel(repB),rank_after:C.rankLabel(p.rep),dir:(ra>rb)-(ra<rb),streak:p.streak,score:v.score,ruling:C.RULING_LABEL[v.ruling]};
     const d=new Date(),pad=n=>String(n).padStart(2,'0');
     p.records.push({ts:pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()),name:R.case_name,history:R.history,ex1:R.ex1||'',ex2:R.ex2||'',verdict:v,res});
-    p.records=p.records.slice(-20);R.result=res;X.save();return res};
+    p.records=p.records.slice(-20);
+    const op=R.opts;if(op){let c=0;if(op.kind==='daily'){if(!X.caseDone()){c=C.CASE_COIN;S.case_done=today()}}else if(op.kind==='night'||op.kind==='chat')c=C.SPECIAL[op.kind].coin;
+      if(c){S.coin=(S.coin||0)+c;res.reward='🪙 합의금 +'+c}else if(op.kind==='daily')res.reward='오늘의 사건 보상은 이미 받았어요'}
+    R.result=res;X.save();return res};
   return X})();
