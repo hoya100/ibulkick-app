@@ -8,8 +8,8 @@ G.state=(function(){
   X.data=S;X.run={};            /* run: 한 판 동안만 쓰는 값(변명·대본·게이지…) */
   X.save=()=>G.store.set(KEY,S);
   /* ---- 점진 해금: 재판 횟수(trials)로 기능이 열린다 ---- */
-  X.unlocked=k=>S.profile.trials>=(C.UNLOCK[k]||0);
-  X.unlockNeed=k=>Math.max(0,(C.UNLOCK[k]||0)-S.profile.trials);
+  X.unlocked=k=>!!S.dev||S.profile.trials>=(C.UNLOCK[k]||0);
+  X.unlockNeed=k=>S.dev?0:Math.max(0,(C.UNLOCK[k]||0)-S.profile.trials);
   X.readHit=function(st){S.jr=S.jr||{};S.jr[st]=(S.jr[st]||0)+1;X.bump('read')};X.readHits=()=>S.jr||{};
   X.newUnlocks=function(){S.ul=S.ul||{};const keys=Object.keys(C.UNLOCK);
     if(!S.ul_init){keys.forEach(k=>{if(X.unlocked(k))S.ul[k]=1});S.ul_init=1;X.save();return []}
