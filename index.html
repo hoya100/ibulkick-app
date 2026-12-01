@@ -525,6 +525,15 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 
 /* 대사창: 세로 스크롤바 제거(긴 대사는 창이 늘어남) */
 .dlg .txt{overflow:visible!important;max-height:none!important;padding-right:0!important;scrollbar-width:none}.dlg .txt::-webkit-scrollbar{display:none}
+
+/* 점진 해금: 잠긴 하단 탭 */
+.nav .nv.lk{opacity:.45;filter:grayscale(.6)}
+/* 빠른 변명 칩 */
+.qk{margin-top:8px}.qk-h{font-weight:800;font-size:13px;color:#ffd36a;margin-bottom:6px}.qk-h small{font-weight:500;color:#cbbd9a;margin-left:6px;font-size:11px}
+.qk-row{display:flex;flex-direction:column;gap:6px}.qk-load{color:#cbbd9a;font-size:13px;padding:8px 2px}
+.qk-chip{text-align:left;border:2px solid #7a5a26;background:#2b1a1e;color:#fff;border-radius:12px;padding:8px 10px;font:600 13px/1.45 var(--f-family);cursor:pointer;min-height:44px}
+.qk-chip b{display:block;font-size:12px;color:#ffd36a;margin-bottom:2px}.qk-chip:active{transform:scale(.98);background:#3a2428}
+@media (min-aspect-ratio:4/3){.qk-row{flex-direction:row}.qk-chip{flex:1;font-size:12px}}
 </style></head><body>
 <div id="stage">
  <div id="cine"></div>
@@ -592,6 +601,8 @@ G.cfg={
   RULING_DELTA:{NOT_GUILTY:30,MITIGATED:10,GUILTY:-20},
   RULING_LABEL:{NOT_GUILTY:'무죄',MITIGATED:'감형',GUILTY:'유죄'},
   GUILT_START:50, LAST_STAND_AT:90, TIMER_SEC:90,
+  UNLOCK:{stance:1,dex:1,evidence:3,cast:5,shop:7,office:10,daily:12},   /* 기능이 열리는 재판 횟수(설계서 8절) */
+  UNLOCK_NAME:{stance:'태도 선택',dex:'도감',evidence:'증거 카드',cast:'법정 편성·판사 읽기',shop:'상점',office:'사무소',daily:'오늘의 사건'},
   STANCES:{bold:'😏 뻔뻔하게 우기기',tears:'😭 눈물로 호소하기',logic:'🔍 논리적 팩트체크'},
   STANCE_NAME:{bold:'뻔뻔하게 우기기',tears:'눈물로 호소하기',logic:'논리적 팩트체크'},
   STUTTER:'어... 그게... 그러니까...',
@@ -2325,6 +2336,11 @@ G.script=(function(){
     if(kind==='p2')return {script:script(G.sample(P2,6),name,h),final_question:{text:G.fmt(G.pick(P2Q),{h})},defense_quality:null};
     const n=String(ctx.ex1||'').trim().length+String(ctx.ex2||'').trim().length,score=n<20?30:(n<70?55:70),tier=score<45?'bad':(score<65?'mid':'good');
     return {script:[{speaker:'JUDGE',dialogue:G.pick(VJ[tier])}],summary_card:{crime_summary:G.pick(CRIMES),final_sentence:G.fmt(G.pick(SENT[tier]),{n:2+Math.floor(Math.random()*19)}),badge:G.pick(BADGES[tier])},defense_score:score,verdict_title:'서판결 법정 판결',contradiction:false}};
+  /* 빠른 변명 예비 후보(AI 실패 시): 원문 사실 한 구절을 끼워 세 가지 태도로 만든다 */
+  X.fallbackSuggest=function(ctx){ctx=ctx||{};let f=String((ctx.facts&&ctx.facts[0])||ctx.history||'그 일').replace(/\s+/g,' ').trim();if(f.length>24){f=f.slice(0,24);const k=f.lastIndexOf(' ');if(k>10)f=f.slice(0,k);f+='…'}
+    return [{stance:'bold',text:'네, “'+f+'” 맞습니다. 그런데 그게 왜 죄죠? 그 순간만큼은 누구보다 진심이었습니다.'},
+      {stance:'tears',text:'…솔직히 “'+f+'” 이후로 매일 이불을 걷어찼습니다. 정말 부끄럽고, 다시는 안 그러겠습니다.'},
+      {stance:'logic',text:'“'+f+'”는 사실입니다. 하지만 고의는 아니었고 바로 후회했다는 점을 먼저 봐 주세요.'}]};
   return X})();
 
 /* AI 호출 어댑터: AI_URL 이 있으면 중계 서버(2단계)로 요청하고, 없거나 실패하면 예비 대본을 돌려준다. 호출 쪽은 어느 쪽인지 신경 쓰지 않는다. */
@@ -2334,6 +2350,13 @@ G.ai={
       const r=await fetch(G.cfg.AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,ctx}),signal:ctl.signal});clearTimeout(to);
       if(!r.ok)throw new Error('HTTP '+r.status);return {raw:await r.json(),fallback:false}}catch(e){}}
     return {raw:G.script.fallbackRaw(kind,ctx),fallback:true}},
+  /* 빠른 변명 후보 3개: 실패하면 예비 후보. 절대 던지지 않는다 */
+  async suggest(ctx){const fb=()=>G.script.fallbackSuggest(ctx);if(!G.cfg.AI_URL)return fb();
+    try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),30000);
+      const r=await fetch(G.cfg.AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'suggest',ctx}),signal:ctl.signal});clearTimeout(to);
+      if(!r.ok)return fb();const j=await r.json(),ST=['bold','tears','logic'];
+      const o=(j.options||[]).filter(x=>x&&String(x.text||'').trim().length>=12).map(x=>({stance:ST.includes(x.stance)?x.stance:null,text:String(x.text).trim().slice(0,200)}));
+      if(o.length<3)return fb();ST.forEach((k,i)=>{if(!o[i].stance)o[i].stance=k});return o.slice(0,3)}catch(e){return fb()}},
   /* 연결 확인(설정 화면용): 'off'=주소 없음 · 'ok'=연결됨 · 'fail'=주소는 있는데 응답 없음 */
   async ping(){if(!G.cfg.AI_URL)return 'off';try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);const r=await fetch(G.cfg.AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'ping',ctx:{}}),signal:ctl.signal});clearTimeout(to);const j=await r.json();return r.ok&&j.ok?'ok':'fail'}catch(e){return 'fail'}}};
 
@@ -2346,6 +2369,13 @@ G.state=(function(){
   let S=Object.assign(fresh(),G.store.get(KEY,{}));S.profile=Object.assign(fresh().profile,S.profile||{});S.att=Object.assign({n:0,last:''},S.att||{});S.coin=S.coin||0;S.settings=Object.assign(fresh().settings,S.settings||{});
   X.data=S;X.run={};            /* run: 한 판 동안만 쓰는 값(변명·대본·게이지…) */
   X.save=()=>G.store.set(KEY,S);
+  /* ---- 점진 해금: 재판 횟수(trials)로 기능이 열린다 ---- */
+  X.unlocked=k=>S.profile.trials>=(C.UNLOCK[k]||0);
+  X.unlockNeed=k=>Math.max(0,(C.UNLOCK[k]||0)-S.profile.trials);
+  X.newUnlocks=function(){S.ul=S.ul||{};const keys=Object.keys(C.UNLOCK);
+    if(!S.ul_init){keys.forEach(k=>{if(X.unlocked(k))S.ul[k]=1});S.ul_init=1;X.save();return []}
+    const out=keys.filter(k=>X.unlocked(k)&&!S.ul[k]);out.forEach(k=>S.ul[k]=1);if(out.length)X.save();return out};
+  X.tip=function(key,msg){S.tips=S.tips||{};if(S.tips[key])return;S.tips[key]=1;X.save();try{G.ui.toast(msg)}catch(e){}};
   X.resetRun=()=>{X.run={}};
   X.resetAll=()=>{const keep=S.story_seen;S=Object.assign(fresh(),{story_seen:keep});X.data=S;X.save()};
 
@@ -2556,17 +2586,22 @@ G.scene.trial=(function(){
   function setCaption(t){D().caption(t)}
   const sheetWrap=()=>{const w=G.el('div','');return w};
   /* 변명 입력 시트. 태도 버튼을 누르면 제출. 시간이 다 되면 쓴 내용 그대로(없으면 더듬기) 자동 제출 */
-  function excuseSheet(o){return new Promise(res=>{const w=sheetWrap();
+  function excuseSheet(o){return new Promise(res=>{const w=sheetWrap(),stOn=!!o.stances&&ST.unlocked('stance'),defSt=o.defStance||null;
     if(o.hint)G.el('div','hint-bar',o.hint,w);
-    const sh=G.el('div','sheet','<h3>'+o.title+'</h3><textarea rows="3" maxlength="'+o.max+'" placeholder="'+o.ph+'"></textarea><div class="cnt">0/'+o.max+'</div>',w);
+    const sh=G.el('div','sheet','<h3>'+(stOn?o.title:o.title.replace(' → 태도를 눌러 제출',' → 제출'))+'</h3><textarea rows="3" maxlength="'+o.max+'" placeholder="'+o.ph+'"></textarea><div class="cnt">0/'+o.max+'</div>',w);
     const ta=sh.querySelector('textarea'),cnt=sh.querySelector('.cnt');let done=false;
-    const finish=(text,stance,timeout)=>{if(done)return;done=true;try{D().stopAsk()}catch(e){}tm.stop();tm.hide();res({text,stance,timeout})};
+    const finish=(text,stance,timeout,extra)=>{if(done)return;done=true;try{D().stopAsk()}catch(e){}tm.stop();tm.hide();res(Object.assign({text,stance,timeout},extra||{}))};
+    const typedOk=t=>t.length>=10;
     let btns=[];
-    if(o.stances){const box=G.el('div','stances','',sh);Object.keys(C.STANCES).forEach(k=>{const lab=C.STANCES[k],sp=lab.indexOf(' ');const b=G.el('button','btn','<span style="font-size:18px">'+lab.slice(0,sp)+'</span><br>'+lab.slice(sp+1),box);b.disabled=true;b.onclick=()=>finish(ta.value.trim().slice(0,o.max),k,false);btns.push(b)})}
-    else{const b=G.el('button','btn main big','📜 변론 제출',sh);b.style.width='100%';b.disabled=true;b.onclick=()=>finish(ta.value.trim().slice(0,o.max),null,false);btns.push(b)}
+    if(stOn){ST.tip('stance','🔓 새 기능! 이제 태도(뻔뻔·눈물·논리)를 골라 제출할 수 있어요.');const box=G.el('div','stances','',sh);Object.keys(C.STANCES).forEach(k=>{const lab=C.STANCES[k],sp=lab.indexOf(' ');const b=G.el('button','btn','<span style="font-size:18px">'+lab.slice(0,sp)+'</span><br>'+lab.slice(sp+1),box);b.disabled=true;b.onclick=()=>{const t=ta.value.trim().slice(0,o.max);finish(t,k,false,{typed:typedOk(t)})};btns.push(b)})}
+    else{const b=G.el('button','btn main big','📜 변론 제출',sh);b.style.width='100%';b.disabled=true;b.onclick=()=>{const t=ta.value.trim().slice(0,o.max);finish(t,defSt,false,{typed:typedOk(t)})};btns.push(b)}
+    /* 빠른 변명: AI(없으면 예비)가 만든 후보 3개. 탭 한 번으로 바로 제출 */
+    if(o.sug){const qk=G.el('div','qk','<div class="qk-h">⚡ 빠른 변명 <small>탭하면 바로 제출 · 직접 쓰면 창의성 보너스</small></div>',sh),row=G.el('div','qk-row','<div class="qk-load">변명 후보를 찾는 중…</div>',qk);
+      const LB={bold:'😏 뻔뻔하게',tears:'😭 눈물로',logic:'🔍 논리로'};
+      o.sug.then(list=>{if(done)return;row.innerHTML='';list.forEach(x=>{const b=G.el('button','qk-chip',(stOn?'<b>'+LB[x.stance]+'</b>':'')+'<span>'+G.esc(x.text)+'</span>',row);b.onclick=()=>{A.sfx('tap');finish(x.text.slice(0,o.max),stOn?x.stance:defSt,false,{quick:true})}})}).catch(()=>{row.innerHTML=''})}
     ta.oninput=()=>{cnt.textContent=ta.value.length+'/'+o.max;btns.forEach(b=>b.disabled=!ta.value.trim())};
     G.ui.dock(w);try{D().idleAsk()}catch(e){}
-    if(o.timer)tm.start(C.TIMER_SEC,()=>{const v=ta.value.trim();if(v)finish(v.slice(0,o.max),null,false);else finish(C.STUTTER,null,true)});else tm.hide();
+    if(o.timer)tm.start(C.TIMER_SEC,()=>{const v=ta.value.trim();if(v)finish(v.slice(0,o.max),null,false,{typed:typedOk(v)});else finish(C.STUTTER,null,true)});else tm.hide();
     setTimeout(()=>{try{ta.focus({preventScroll:true})}catch(e){}},450)})}
 
   /* ---------- 대기 연출: 판사가 서류를 살피며 고민하는 동안 AI(또는 예비 대본) 응답을 기다린다 ---------- */
@@ -2595,20 +2630,20 @@ G.scene.trial=(function(){
     try{
       /* p1 */
       const r1=await waitScene('p1',G.ai.call('p1',{name:run.case_name,history:run.history}),null);if(!alive)return;
-      const p1=G.script.normalizePhase1(r1.raw,run.history);run.p1=p1;run.facts=p1.facts;if(r1.fallback&&C.AI_URL)G.ui.toast('📜 AI 법정이 붐벼서 이번 재판은 ‘준비된 대본’으로 진행됐어요. (선임비는 차감되지 않았습니다)');else ST.spendFee();
+      const p1=G.script.normalizePhase1(r1.raw,run.history);run.p1=p1;run.facts=p1.facts;run.sug1=G.ai.suggest({name:run.case_name,history:run.history,facts:run.facts,question:p1.question});if(r1.fallback&&C.AI_URL)G.ui.toast('📜 AI 법정이 붐벼서 이번 재판은 ‘준비된 대본’으로 진행됐어요. (선임비는 차감되지 않았습니다)');else ST.spendFee();
       const end1=G.script.gaugeWalk(p1.steps,C.GUILT_START,20,80);run.guilt=end1;run.g0=C.GUILT_START;run.ls_used=false;run.cut=false;
       /* 1막 */
       G.ui.hud(hud);gg.set(C.GUILT_START,true);tm.hide();await intro();if(!alive)return;G.ui.hud(hud);gg.set(C.GUILT_START,true);
       await playActs(p1.steps,{hint:'🚨 태도를 고르고 변명을 제출하세요 ▼'},my);if(!alive)return;
-      const e1=await excuseSheet({title:'1차 변명 · 쓰고 → 태도를 눌러 제출',ph:'1차 변명을 입력하세요 (최대 200자)',max:200,stances:true,timer:true});if(!alive)return;
+      const e1=await excuseSheet({title:'1차 변명 · 쓰고 → 태도를 눌러 제출',ph:'1차 변명을 입력하세요 (최대 200자)',max:200,stances:true,defStance:'logic',timer:true,sug:run.sug1});if(!alive)return;
       run.ex1=e1.text;run.stance1=e1.stance;run.timeout1=e1.timeout;
       /* p2 */
       const r2=await waitScene('p2',G.ai.call('p2',{name:run.case_name,history:run.history,facts:run.facts,tr1:TR(p1.steps),ex1:run.ex1,stance:run.stance1}),KEY(p1.steps));if(!alive)return;
-      const p2=G.script.normalizePhase2(r2.raw);let q=p2.quality;q=q==null?G.script.fallbackQuality(run.ex1):q;if(run.ex1.trim().length<10&&!run.timeout1)q=Math.min(q,20);
+      const p2=G.script.normalizePhase2(r2.raw);let q=p2.quality;q=q==null?G.script.fallbackQuality(run.ex1):q;if(run.ex1.trim().length<10&&!run.timeout1)q=Math.min(q,20);else if(e1.typed&&q>20){q=Math.min(100,q+6);G.ui.toast('✍️ 직접 쓴 변명! 창의성 보너스')}
       const g0=run.guilt,delta=G.script.gaugeDelta(q,run.stance1,run.timeout1),rs=G.script.reactionSteps(run.stance1,q,run.timeout1);
       if(rs.length){const half=Math.round(delta/2);rs[0].g=half;if(rs.length>1)rs[1].g=delta-half}
       p2.steps=rs.concat(p2.steps);const g1=G.script.gaugeWalk(p2.steps,g0,5,100);const hit=p2.steps.findIndex(x=>x.gv>=C.LAST_STAND_AT);
-      p2.ls_idx=hit>=0?hit:null;p2.ls_g=hit>=0?p2.steps[hit].gv:g1;run.g0=g0;run.guilt=g1;run.p2=p2;
+      run.sug2=G.ai.suggest({name:run.case_name,history:run.history,facts:run.facts,ex1:run.ex1,question:p2.question});p2.ls_idx=hit>=0?hit:null;p2.ls_g=hit>=0?p2.steps[hit].gv:g1;run.g0=g0;run.guilt=g1;run.p2=p2;
       /* 2막 */
       G.ui.hud(hud);gg.set(g0,true);
       const steps2=ACT2_OPEN.concat(p2.steps),lsIdx=p2.ls_idx!=null?p2.ls_idx+ACT2_OPEN.length:-1;
@@ -2616,13 +2651,13 @@ G.scene.trial=(function(){
       let ex2;
       if(res2==='ls'){ex2=await lastStand(p2);if(!alive)return}
       else if(res2==='cut'){run.cut=true;run.guilt=p2.ls_g;ex2={text:'(변론할 기회를 얻지 못하고 판결이 내려짐)',stance:null,timeout:false}}
-      else ex2=await excuseSheet({title:'최후 변명 · 쓰고 → 태도를 눌러 제출',ph:'최후 변명을 입력하세요 (최대 200자)',max:200,stances:true,timer:true});
+      else ex2=await excuseSheet({title:'최후 변명 · 쓰고 → 태도를 눌러 제출',ph:'최후 변명을 입력하세요 (최대 200자)',max:200,stances:true,defStance:'logic',timer:true,sug:run.sug2});
       if(!alive)return;
-      run.ex2=ex2.text;run.stance2=ex2.stance;run.timeout2=ex2.timeout;
+      run.ex2=ex2.text;run.typed2=!!ex2.typed;run.stance2=ex2.stance;run.timeout2=ex2.timeout;
       /* 판결 */
       const r3=await waitScene('verdict',G.ai.call('verdict',{name:run.case_name,history:run.history,facts:run.facts,tr1:TR(p1.steps),tr2:TR(run.p2.steps),ls_text:run.ls_text||'',ex1:run.ex1,ex2:run.ex2,guilt:run.guilt,stance1:run.stance1,stance2:run.stance2,timeout2:run.timeout2,ls:!!run.ls_text,cut:run.cut}),KEY(steps2));if(!alive)return;
       const ctx={timeout2:!!run.timeout2,last_stand:!!run.ls_text,cut:!!run.cut,guilt:run.guilt};
-      run.verdict=G.script.normalizeVerdict(r3.raw,run.ex1,run.ex2,ctx);run.verdict.gauge=[run.guilt,run.verdict.final_guilt];
+      run.verdict=G.script.normalizeVerdict(r3.raw,run.ex1,run.ex2,ctx);if(run.typed2&&run.verdict.score!=null)run.verdict.score=Math.min(100,run.verdict.score+5);run.verdict.gauge=[run.guilt,run.verdict.final_guilt];
       const res=ST.finishTrial();
       await verdictScene(run.verdict,res);
     }catch(e){console.error(e);if(alive){G.ui.toast('😴 재판 중 문제가 생겼어요. 로비로 돌아갑니다. (선임비는 차감되지 않았습니다)');T.exit()}}
@@ -3050,7 +3085,8 @@ G.scene.lobby=(function(){
   function tick(fn){clearInterval(iv);iv=setInterval(fn,1000)}
   const TABS=[['home','🏠','홈'],['cast','🎭','편성'],['shop','🛒','상점'],['dex','📚','도감'],['office','🏢','사무소']];
   function nav(active,parent){const n=G.el('nav','nav','',parent);
-    TABS.forEach(([id,ic,t])=>{const b=G.el('button','nv'+(id===active?' on':''),'<span class="ic">'+ic+'</span><span>'+t+'</span>',n);b.onclick=()=>{if(id!==active){A.sfx('tap');L.go(id)}}});return n}
+    TABS.forEach(([id,ic,t])=>{const lk=id!=='home'&&!ST.unlocked(id),b=G.el('button','nv'+(id===active?' on':'')+(lk?' lk':''),'<span class="ic">'+(lk?'🔒':ic)+'</span><span>'+t+'</span>',n);
+      b.onclick=()=>{if(lk){A.sfx('tap');G.ui.toast('🔒 '+G.cfg.UNLOCK_NAME[id]+'은(는) 재판을 '+ST.unlockNeed(id)+'판 더 받으면 열려요!');return}if(id!==active){A.sfx('tap');L.go(id)}}});return n}
   /* 전체 화면 페이지: 위 제목줄(◀ 뒤로 · 제목 · 지갑) / 가운데 본문(스크롤) / 아래 탭(선택) */
   function page(title,o){o=o||{};leave();const scr=G.ui.screen('','pg th-'+(o.theme||'plum'));
     const top=G.el('header','pg-top','',scr);
@@ -3063,7 +3099,7 @@ G.scene.lobby=(function(){
   L.go=function(id){({home:L.show,cast:L.cast,shop:L.shop,dex:L.dex,office:L.office,profile:L.profile,settings:L.settings})[id]()};
 
   /* ================= 홈 ================= */
-  L.show=function(){leave();ST.regen();const scr=G.ui.screen('','lobby');G.scene.office.mount();
+  L.show=function(){leave();ST.regen();setTimeout(()=>{const nu=ST.newUnlocks();if(nu.length)G.ui.toast('🔓 새 기능 열림: '+nu.map(k=>G.cfg.UNLOCK_NAME[k]).join(', ')+'!')},700);const scr=G.ui.screen('','lobby');G.scene.office.mount();
     const p=ST.data.profile,r=C.rankInfo(p.rep),pct=r.next==null?100:Math.round(Math.min((p.rep-r.cur)/(r.next-r.cur),1)*100);
     const top=G.el('div','hm-top','',scr);
     const card=G.el('button','hm-card','<span class="av">'+r.icon+'</span><span class="tx"><b>'+G.esc(ST.data.user_name)+'</b><small>'+G.esc(r.name)+' · 평판 '+p.rep+(p.streak>=2?' 🔥'+p.streak:'')+'</small><i class="bar2"><i style="width:'+pct+'%"></i></i></span>',top);
