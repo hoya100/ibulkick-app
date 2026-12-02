@@ -58,6 +58,9 @@ G.engine.Director=(function(){
   const ICON={anger:{c:{r:'#e23a3a',d:'#7a1010'},m:['.........','.r..r....','..r.r.r..','r..rr.r..','..r..r.r.','.r.r.r.r.','r.r..r...','.r.......','.........']},
    exclaim:{c:{r:'#ffd23f',d:'#a06a00'},m:['....rr...','...rrrr..','...rrrr..','...rrrr..','....rr...','....rr...','.........','....dd...','...dddd..']},
    drop:{c:{r:'#7ec8ff',d:'#2f7fc0',w:'#ffffff'},m:['....r....','....r....','...rrr...','...rwr...','..rrwrr..','..rrrrr..','..rrrrd..','...rdd...','.........']},
+   question:{c:{r:'#ffffff',d:'#8aa0d0'},m:['..rrrr...','.rr..rr..','.....rr..','....rr...','...rr....','...rr....','.........','...dd....','...dd....']},
+   heart:{c:{r:'#ff7aa8',d:'#b83a66'},m:['.........','.rr...rr.','rrrrrrrrr','rrrrrrrrr','rrrrrrrrr','.rrrrrrr.','..rrrrr..','...rrr...','....d....']},
+   dots:{c:{r:'#d8d8ee',d:'#8a8aa8'},m:['.........','.........','.........','.........','rr.rr.rr.','rr.rr.rr.','.........','.........','.........']},
    sparkle:{c:{r:'#fff2a0',d:'#e0a82e'},m:['....r....','....r....','...rrr...','rrrrdrrrr','...rrr...','....r....','....r....','.........','.........']}};
   function iconCanvas(name){const d=ICON[name];if(!d)return null;const c=document.createElement('canvas');c.width=11;c.height=11;c.className='emo';const x=c.getContext('2d');
    [[0,1],[2,1],[1,0],[1,2]].forEach(o=>{x.fillStyle='#2a1020';d.m.forEach((row,y)=>{for(let i=0;i<9;i++)if(row[i]!=='.')x.fillRect(i+o[0],y+o[1],1,1)})});
