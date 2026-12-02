@@ -1507,9 +1507,9 @@ const SP_HAIR={
 /* ---------------- 눈 / 눈썹 / 입 ---------------- */
 /* ---------------- 얼굴형: BEFORE 의 각진 도트 얼굴을 유지하되, 턱 끝만 살짝 좁혀 네모진 느낌을 줄인 3종 ---------------- */
 const SP_FACE={
- jaw_slim:{poly:[[-28,30],[28,30],[29,58],[26,69],[20,77],[12,84],[5,88.5],[-5,88.5],[-12,84],[-20,77],[-26,69],[-29,58]],jaw:[[-24,74],[24,74],[19,79],[11,84],[-11,84],[-19,79]]},     // 변호사: 살짝 샤프
- jaw_clean:{poly:[[-28,30],[28,30],[29,56],[25,68],[18,77],[10,85],[4,90],[-4,90],[-10,85],[-18,77],[-25,68],[-29,56]],jaw:[[-24,74],[24,74],[18,80],[9,85],[-9,85],[-18,80]]},      // 검사: 깔끔한 V 턱
- jaw_tidy:{poly:[[-28,30],[28,30],[29,60],[27,72],[21,80],[14,85],[6,88],[-6,88],[-14,85],[-21,80],[-27,72],[-29,60]],jaw:[[-24,74],[24,74],[17,80],[10,84],[-10,84],[-17,80]]}      // 판사: 턱선만 정리
+ jaw_slim:{poly:[[-28,30],[28,30],[29,58],[26,68],[19,77],[11,85],[4,91],[-4,91],[-11,85],[-19,77],[-26,68],[-29,58]],jaw:[[-24,74],[24,74],[19,79],[11,84],[-11,84],[-19,79]]},     // 변호사: 살짝 샤프
+ jaw_clean:{poly:[[-28,30],[28,30],[29,56],[24,68],[17,78],[9,87],[3,92.5],[-3,92.5],[-9,87],[-17,78],[-24,68],[-29,56]],jaw:[[-24,74],[24,74],[18,80],[9,85],[-9,85],[-18,80]]},      // 검사: 깔끔한 V 턱
+ jaw_tidy:{poly:[[-28,30],[28,30],[29,60],[26,72],[19,81],[11,87],[4,91],[-4,91],[-11,87],[-19,81],[-26,72],[-29,60]],jaw:[[-24,74],[24,74],[17,80],[10,84],[-10,84],[-17,80]]}      // 판사: 턱선만 정리
 };
 const SP_EYE={crescent_smile:{H:10,top:49,lidMin:0,cover:1,flick:1,bag:0},cool_half:{H:8,top:51,lidMin:1.6,cover:0,flick:1,bag:0},sleepy_half:{H:9,top:50,lidMin:3.8,cover:0,flick:0,bag:1}};
 function spEye(F,pal,side,cfg,hl){const h=F.head,cx=side*14,x0=cx-7,top=cfg.top,H=cfg.H,id='spc'+(++SPUID);
@@ -1900,8 +1900,8 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
   const SH={arc:[[[-23,1],[-14,-3],[-6,0]],[[6,0],[14,-3],[23,1]]],flat:[[[-23,1],[-14,1],[-6,1]],[[6,1],[14,1],[23,1]]],v:[[[-23,-5],[-14,-2],[-6,2]],[[6,2],[14,-2],[23,-5]]],w:[[[-23,1],[-14,-2],[-6,-5]],[[6,-5],[14,-2],[23,1]]],up:[[[-23,-5],[-14,-9],[-6,-6]],[[6,-6],[14,-9],[23,-5]]],one:[[[-23,0],[-14,0],[-6,1]],[[6,-5],[14,-8],[23,-4]]]}[k];
   SH.forEach(pts=>{const a=pts.map(q=>[HDX+q[0],y+q[1]]),b=pts.map(q=>[HDX+q[0],y+q[1]+1]),c=pts.map(q=>[HDX+q[0],y+q[1]+2]);hdPolyline(p,c,hi);hdPolyline(p,a,col);hdPolyline(p,b,col)});return ovc[k]=p.canvas()};
  F.setExpr=function(name){const E=(D.expr||{})[name]||(D.expr||{}).neutral||{},S=F.state;S.baseMouth=(E.mouth&&mouths[E.mouth])?E.mouth:md.def;S.mouth=S.baseMouth;S.brow=Math.round((E.brow||0)*1.7);S.ov=name;S.lid=E.lid||0;S.gx=E.gx||0;S.gy=E.gy||0;S.fx=(E.fx||[]).join(',');F.expr=name};
- F.render=function(ctx,o){o=o||{};ctx.imageSmoothingEnabled=false;const cx=o.cx||0,cy=o.cy||0,ty=Math.round(o.ty||0),lean=Math.round(o.lean||0),tilt=o.tilt||0;
-  const tn=o.turn||0,yaw=Math.max(-45,Math.min(45,(o.yaw||0)+tn*2.2)),pit=Math.max(-1,Math.min(1,o.pitch||0)),yr=yaw*Math.PI/180,shX=Math.sin(yr)*22,sX=Math.cos(yr*.8),shY=pit*7,sY=1-Math.abs(pit)*.1,pyo=Math.round(pit*2.5);F._pl=pit>0?pit*.28:0;
+ F.render=function(ctx,o){o=o||{};ctx.imageSmoothingEnabled=false;const cx=o.cx||0,cy=o.cy||0,ty=Math.round(o.ty||0),lean=Math.round((o.lean||0)+Math.max(0,Math.max(-1,Math.min(1,o.pitch||0)))*3),tilt0=o.tilt||0;
+  const tn=o.turn||0,yaw=Math.max(-45,Math.min(45,(o.yaw||0)+tn*2.2)),pit=Math.max(-1,Math.min(1,o.pitch||0)),tilt=tilt0-Math.sign(yaw)*Math.min(1,Math.abs(yaw)/30)*pit*7,yr=yaw*Math.PI/180,shX=Math.sin(yr)*22,sX=Math.cos(yr*.8),shY=pit*7,sY=1-Math.abs(pit)*.1,pyo=Math.round(pit*2.5);F._pl=pit>0?pit*.28:0;
   const dB=Math.max(-3,Math.min(3,Math.round(-shX*.2))),dT=Math.round(tn*.3),dF=Math.round(shX*.18),dH=Math.round(shX*.5);   /* 3/4 반측면: 머리·얼굴·앞머리·몸을 서로 다른 양만큼 밀어 시차로 '고개 돌림' 입체감을 낸다 */
   const HK=.86,hs=(fn)=>{ctx.save();const py=ty+lean-cy+96;ctx.translate(HDX-cx,py);ctx.scale(HK,HK);ctx.translate(-(HDX-cx),-py);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';fn();ctx.restore()};
   hs(()=>ctx.drawImage(cv.back,-cx+dB,ty+Math.round(lean*.85)-cy));ctx.drawImage(cv.torso,-cx+dT,ty-cy);F.composeHead(Math.round(tn*.6));
@@ -1911,7 +1911,7 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
   else{/* 고개 돌림·숙임·듦: 얼굴을 타원체로 보고 실제로 회전시킨다. 얼굴 윤곽(턱 포함)·이목구비·귀가 함께 돌아가고 앞머리는 얼굴보다 덜 움직인다 */
    const G=F._geo||(F._geo=hdFaceGeo(cv.face)),yD=yaw,pD=pit*(pit>0?34:36),x0=G.x0,y0=G.y0,gw=G.w,gh=G.h,cxs=HDX,cys=G.cy;
    /* 두개골 볼륨: 얼굴 뒤·옆을 머리카락 덩어리로 채워서 '판'처럼 떠 보이지 않게 한다. 정면에 가까울수록 얼굴 뒤로 숨는다 */
-   {const k=Math.min(1,(Math.abs(yaw)+Math.abs(pit)*25)/26),sa=G.a*(.8+.2*k)+1,sb=G.b*.95+3,scx=HDX+Math.round(Math.sin(yD*Math.PI/180)*-5),scy=Math.round(G.cy-10),hh=R.hair;tfx.clearRect(0,0,W,H);
+   {const k=Math.min(1,(Math.abs(yaw)+Math.abs(pit)*25)/26),sa=G.a*(.8+.2*k)+1,sb=G.b*.95+3+Math.max(0,pit)*3,scx=HDX+Math.round(Math.sin(yD*Math.PI/180)*-5),scy=Math.round(G.cy-10-Math.max(0,pit)*3),hh=R.hair;tfx.clearRect(0,0,W,H);
     const bx0=Math.floor(scx-sa-2),by0=Math.floor(scy-sb-2),bw=Math.ceil(sa*2+4),bh=Math.ceil(sb*2+4),im=tfx.createImageData(bw,bh),dt=im.data;
     for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const nx=(x+bx0-scx)/sa,ny=(y+by0-scy)/sb,r2=nx*nx+ny*ny;if(r2>1)continue;const nz=Math.sqrt(1-r2),lum=nz*.7-nx*.3-ny*.25;let c=lum>.62?hh.lt:lum>.3?hh.base:lum>.12?hh.sh:hh.deep;if(r2>.86)c=hh.deep;const i=(y*bw+x)*4;dt[i]=c[0];dt[i+1]=c[1];dt[i+2]=c[2];dt[i+3]=255}
     tfx.putImageData(im,bx0,by0);dh(tfC,0,0)}
