@@ -18,7 +18,7 @@ G.data.combos={
  p_main:[{d:0,pose:'main',rate:6}],
  p_cross:[{d:0,pose:'cross',rate:6}],
  p_chin:[{d:0,pose:'chin',rate:5}],
- p_point:[{d:0,pose:'point',rate:12,sfx:'whoosh',expr:'angry'},{d:700,jit:.25},{d:1500,jit:0}],
+ p_point:[{d:0,pose:'point',rate:12,sfx:'whoosh',expr:'angry'}],
  p_fist:[{d:0,pose:'fist',rate:10,expr:'angry'},{d:900,jit:0}],
  p_slap:[{d:0,pose:'windup',rate:15,sfx:'whoosh'},{d:200,pose:'slap',rate:40,flinch:.3,thud:1,expr:'angry'}],
  p_adjust:[{d:0,pose:'adjust',rate:6}],
@@ -29,6 +29,8 @@ G.data.combos={
  j_main:[{d:0,pose:'main',rate:5}],
  j_sigh:[{d:0,pose:'sigh',rate:6,sfx:'sigh'}],
  j_sleep:[{d:0,pose:'sigh',rate:6,sfx:'sigh'},{d:850,pose:'sleep',rate:10,expr:'asleep',look:'JSLEEP',thud:1,flinch:.3}],
+ p_rush:[{d:0,pose:'ask',rate:5}],
+ p_calm:[{d:0,expr:'steady',jit:0},{d:260,pose:'adjust',rate:6,sfx:'sigh'}],
  p_front:[{d:0,pose:'front',rate:5,expr:'stare'}],
  p_sip:[{d:0,pose:'sip',rate:6,expr:'stare'},{d:2300,pose:'front',rate:5,expr:'stare'}],
  p_tap:[{d:0,pose:'tap',rate:9,expr:'impatient'},{d:380,pose:'tap',rate:30,expr:'impatient',over:{ly:126}},{d:560,pose:'tap',rate:30,expr:'impatient',over:{ly:137}},{d:740,pose:'tap',rate:30,expr:'impatient',over:{ly:126}},{d:920,pose:'tap',rate:30,expr:'impatient',over:{ly:137}},{d:1100,pose:'tap',rate:30,expr:'impatient',over:{ly:126}},{d:1280,pose:'tap',rate:30,expr:'impatient',over:{ly:137}},{d:2200,pose:'front',rate:5,expr:'stare'}],
@@ -42,8 +44,8 @@ G.data.combos={
 /* 말하는 속도: 검사=빠르고 날카롭게 / 변호사=여유 / 판사=느리고 무겁게. m=글자 간격 배수, p=쉼표·마침표 뒤 멈춤 배수, gap=말 시작 전 뜸(ms) */
 G.data.tempo={
  base:{P:{m:.85,p:.6,gap:90},L:{m:1,p:1,gap:200},J:{m:1.3,p:1.5,gap:380}},
- combo:{l_despair:{m:1.8,gap:0},j_write:{m:1.35,p:1.5,gap:0},p_slam:{m:.5,p:.25,gap:50},p_ask:{m:.95,p:1.1,gap:140},p_panic:{m:1.15,p:1.4,gap:220},l_cross:{m:1.12,p:1.2,gap:260},l_panic:{m:1.2,p:1.5,gap:240},j_sleep:{m:1.7,p:1.8,gap:520},j_sigh:{m:1.5,p:1.7,gap:460},j_gavel:{m:.95,p:1,gap:160}}
+ combo:{l_despair:{m:1.8,gap:0},j_write:{m:1.35,p:1.5,gap:0},p_slam:{m:.5,p:.25,gap:50},p_ask:{m:.95,p:1.1,gap:140},p_rush:{m:1,p:.8,gap:140},p_panic:{m:1.15,p:1.4,gap:220},l_cross:{m:1.12,p:1.2,gap:260},l_panic:{m:1.2,p:1.5,gap:240},j_sleep:{m:1.7,p:1.8,gap:520},j_sigh:{m:1.5,p:1.7,gap:460},j_gavel:{m:.95,p:1,gap:160}}
 };
 
 /* 지문 전용 표정(시선 내리기·하품) — 표정 표에 덧붙인다 */
-if(G.data.expr){G.data.expr.stare={label:'정면',mouth:'flat',brow:1,lid:.05,gx:0,gy:0,fx:[]};G.data.expr.impatient={label:'재촉',mouth:'flat',brow:2,lid:.3,gx:0,gy:0,fx:[]};G.data.expr.glance={label:'힐끗',mouth:'flat',brow:0,lid:.45,gx:-3,gy:3,fx:[]};G.data.expr.yawn={label:'하품',mouth:'open',brow:2,lid:1,gx:0,gy:0,fx:[]}}
+if(G.data.expr){G.data.expr.stare={label:'정면',mouth:'flat',brow:1,lid:.05,gx:0,gy:0,fx:[]};G.data.expr.impatient={label:'재촉',mouth:'flat',brow:2,lid:.3,gx:0,gy:0,fx:[]};G.data.expr.glance={label:'힐끗',mouth:'flat',brow:0,lid:.45,gx:-3,gy:3,fx:[]};G.data.expr.steady={label:'숨 고르기',mouth:'flat',brow:2,lid:1,gx:0,gy:0,fx:[]};G.data.expr.yawn={label:'하품',mouth:'open',brow:2,lid:1,gx:0,gy:0,fx:[]}}

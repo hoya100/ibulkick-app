@@ -101,22 +101,34 @@ G.engine.Director=(function(){
     if(!TD().combo[pk]){const ex=(t.match(/!/g)||[]).length,el=(t.match(/…|\.\.\./g)||[]).length;if(ex>=2)b.m*=.88;if(el>=2)b.m*=1.15}
     if(typeof st.tempo==='number')b.m*=st.tempo;if(st.rv)b.m*=1.3;return b};
 
+  /* ---- 차냉정 말 가속 → 눈 질끈 → 한숨 → 진정 ---- */
+  let RUSHN=-9;
+  const pickCut=t=>{const L=t.length;if(L<38)return 0;let best=0;for(let i=Math.floor(L*.3);i<Math.floor(L*.75);i++){if(/[.!?…]/.test(t[i])&&!/[.!?…]/.test(t[i+1]||'')){best=i+1;break}}
+    if(!best)for(let i=Math.floor(L*.35);i<Math.floor(L*.7);i++){if(/[,，]/.test(t[i])){best=i+1;break}}return best};
+  D.rushFor=function(role,st,n,pk0,steps){if(role!=='PROSECUTOR'||st.rush===false||st.c)return null;
+    if(st.pose&&CD()[st.pose])return null;if(dirCombo(st,'P'))return null;if(pk0==='p_panic'||pk0==='p_slam')return null;
+    if(st.rush!==true&&(n-RUSHN<4||Math.random()>.55))return null;
+    const cut=pickCut(String(st.t||''));if(!cut)return null;RUSHN=n;const F=S.figs[role];
+    return {cut:cut,hold:1500,from:2,to:.38,after:1.4,
+      beats:[{k:Math.max(2,Math.round(cut*.55)),fn:()=>{D.setExpr(role,'angry');F.pose({lean:8,ty:5,turn:5},{rate:5});F.setJit(.14)}}],
+      onCut:()=>{D.talk(role,false);D.runCombo(role,'p_calm')},
+      onResume:()=>{D.setExpr(role,exprFor(st));F.pose('main',{rate:5});D.talk(role,true)}}};
   /* ---- 한 줄 실행 ---- */
   async function showStep(st,n,steps,o){const my=token,role=st.s&&st.s!=='N'?st.s:null,dl=G.engine.dialog;
     dl.setName(role?G.data.cast[role].name:'—',!role);dl.clear();
-    let lk=0,pk=null;
+    let lk=0,pk=null,rush=null;
     if(role){curRole=role;
       if(st.cam!==false)lk=D.look(st.cam||KEY[role]);
       applyExpr(role,st);if(o.mode==='verdict'&&o.card){const gr=o.card.ruling==='유죄';if(S.figs.LAWYER&&role!=='LAWYER')D.setExpr('LAWYER',gr?'tears':(o.card.ruling==='무죄'?'smirk':'neutral'));if(gr&&role==='PROSECUTOR')D.setExpr('PROSECUTOR','neutral')}S.stageEl.classList.toggle('rv',!!st.rv);const v=G.$('vig');if(v&&!(o&&o.keepVig)){v.style.transition='opacity .9s';v.style.opacity=st.rv?.4:0}
-      clearCH();D.basePose(role);pk=D.chooseCombo(st,n,steps,o.mode,o.card);
+      clearCH();D.basePose(role);pk=D.chooseCombo(st,n,steps,o.mode,o.card);rush=D.rushFor(role,st,n,pk,steps);if(rush)pk='p_rush';
       if(st.k==='act2'){D.hit();D.actTitle('제 2 막','변명 공방 & 최후 심문')}}
-    const tp=D.tempoFor(role||'JUDGE',pk,st),prev=n>0?(steps[n-1].t||''):'',slow=/…\s*$/.test(prev)?1.5:1,gap=Math.round(tp.gap*slow);
+    const tp=D.tempoFor(role||'JUDGE',pk,st);if(rush)tp.rush=rush;const prev=n>0?(steps[n-1].t||''):'',slow=/…\s*$/.test(prev)?1.5:1,gap=Math.round(tp.gap*slow);
     const changedCam=lk>0&&role!==o._last;o._last=role;
     await G.sleep(changedCam?Math.min(lk,900)+Math.round(gap*.6):gap);if(my!==token)return 'aborted';
     if(role){D.runCombo(role,pk);if(st.c&&G.data.cast[role].shout){await D.shout(st.c);if(my!==token)return 'aborted'}}
     if(st.gv!=null&&o.onGauge)o.onGauge(st.gv,st);
     if(role){D.talk(role,true);D.emote(role,(EXPR()[exprFor(st)]||{}).icon)}
-    await dl.type(st.t,tp);D.talk(role,false);if(my!==token)return 'aborted';return 'ok'}
+    await dl.type(st.t,tp);D.talk(role,false);if(rush&&my===token){const F=S.figs[role];D.setExpr(role,exprFor(st));if(F)F.setJit(0)}if(my!==token)return 'aborted';return 'ok'}
   D.showStep=showStep;
 
   /* ---- 대사 목록 재생 ---- */
