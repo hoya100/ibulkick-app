@@ -1855,7 +1855,7 @@ function hdPaintArm(px,S,E,Hh,sl,R,pt){const w=px.w,h=px.h,wU=sl.w,wF=sl.w-1.5;l
 /* ----- 캐릭터 조립: 레이어(뒤머리·몸·얼굴·앞머리)를 한 번만 칠해 두고, 표정(눈·눈썹·입)만 상태에 따라 바꿔 합성한다 ----- */
 /* ----- 표정 효과(볼터치·땀·눈물·분노 마크): 얼굴 위에 한 번 칠해 두고 표정이 바뀔 때만 꺼내 쓴다 ----- */
 function hdPaintFx(px,R,st,n){const yt=st.eye_top,yb=yt+st.eye_h,sk=R.skin,WT=[236,246,255],BL=[150,205,250],B2=[104,168,228];
- if(n==='arcs'){[-1,1].forEach(s=>{const cx=HDX+s*14,cy=Math.round(yt+(yb-yt)*.55);for(let dx=-8;dx<=8;dx++)for(let dy=-6;dy<=5;dy++)px.put(cx+dx,cy+dy+1,sk.base);const dk=hdMix(R.ol,[30,16,22],.4);for(let dx=-6;dx<=6;dx++){const y=cy-Math.round(4*Math.cos(dx/6*Math.PI/2)*1)+3;px.put(cx+dx,y,dk);px.put(cx+dx,y+1,dk);if(Math.abs(dx)>3)px.put(cx+dx,y+2,dk)}})}
+ if(n==='arcs'){[-1,1].forEach(s=>{const cx=HDX+s*14,cy=Math.round(yt+(yb-yt)*.55);for(let dx=-13;dx<=13;dx++)for(let dy=-9;dy<=8;dy++)px.put(cx+dx,cy+dy+1,sk.base);const dk=hdMix(R.ol,[30,16,22],.4);for(let dx=-5;dx<=5;dx++){const y=cy+3-Math.round(3*Math.cos(dx/5*Math.PI/2));px.put(cx+dx,y,dk);if(Math.abs(dx)<4)px.put(cx+dx,y+1,dk)}})}
  if(n==='blush')[-1,1].forEach(s=>{const cx=HDX+s*19,cy=yb+5,c=hdMix(sk.base,[244,110,128],.55);for(let k=0;k<3;k++)for(let j=0;j<3;j++)px.put(cx-4+k*3+j,cy+2-j,c)});
  if(n==='tears')[-1,1].forEach(s=>{const x=HDX+s*17;for(let dx=-5;dx<=5;dx++)px.put(HDX+s*14+dx,yb-1,[190,226,255]);for(let y=yb;y<yb+10;y++){px.put(x,y,BL);px.put(x+s,y,y%3===0?WT:[190,226,255])}px.put(x,yb+2,WT);px.put(x-s,yb+10,B2);px.put(x,yb+10,BL);px.put(x,yb+11,B2);px.put(x-s,yb+11,BL)});
  if(n==='sweat'){const x=HDX+28,y=yt-6;px.put(x,y,B2);[[x-1,y+1],[x,y+1],[x+1,y+1],[x-1,y+2],[x,y+2],[x+1,y+2],[x-1,y+3],[x,y+3],[x+1,y+3],[x,y+4]].forEach(q=>px.put(q[0],q[1],BL));px.put(x-1,y+2,WT);px.put(x,y+4,B2)}
@@ -1909,9 +1909,12 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
   const dh=(img,dx,dy)=>{dy=dy||0;if(Math.abs(tilt)<0.6)bx.drawImage(img,dx+20,dy);else{const t=Math.tan(tilt*Math.PI/180);for(let y=0;y<104;y++)bx.drawImage(img,0,y,W,1,dx+20+Math.round((96-y)*t),y+dy,W,1);bx.drawImage(img,0,104,W,H-104,dx+20,104+dy,W,H-104)}};
   if(Math.abs(yaw)<1.5&&Math.abs(pit)<.04){dh(headC,dF);dh(cv.hairF,dH);{const ov=F.ovFor(F.state.ov);if(ov)dh(ov,dF)}}
   else{/* 고개 돌림·숙임·듦: 윤곽은 거의 그대로 두고 이목구비만 곡면을 따라 밀고 좁히며, 앞머리는 얼굴보다 덜 움직여 입체감을 낸다 */
-   dh(cv.face,dF,pyo);tfx.clearRect(0,0,W,H);tfx.save();tfx.translate(HDX+shX,68+shY);tfx.scale(sX,sY);tfx.translate(-HDX,-68);tfx.drawImage(featC,0,0);{const ov=F.ovFor(F.state.ov);if(ov)tfx.drawImage(ov,0,0)}tfx.restore();dh(tfC,dF,pyo);
+   const shF=shX*.62,shHr=shX*.5,sH=(1+sX)/2,fc=Math.round(st.eye_top)+12;
+   if(Math.abs(yaw)>9){const sg=yaw>0?-1:1,ex=Math.round(HDX+shF+sg*27*sX)-(sg>0?1:-1)*0,ey=fc-4,ol=R.ol,sk=R.skin;tfx.clearRect(0,0,W,H);const P=(x,y,w,h,c)=>{tfx.fillStyle='rgb('+c.join(',')+')';tfx.fillRect(x,y,w,h)};const d=sg;P(ex-2*d-(d>0?0:3)+(d>0?0:0),ey,5,9,ol);P(ex-1*d-(d>0?0:2),ey+1,3,7,sk.base);P(ex-(d>0?0:1)-(d>0?-1:0),ey+3,1,3,sk.sh);dh(tfC,0,pyo)}
+   tfx.clearRect(0,0,W,H);tfx.save();tfx.translate(HDX+shF,68);tfx.scale(sX,1);tfx.translate(-HDX,-68);tfx.drawImage(cv.face,0,0);tfx.restore();dh(tfC,dF,pyo);
+   tfx.clearRect(0,0,W,H);tfx.save();tfx.translate(HDX+shX,68+shY);tfx.scale(sX,sY);tfx.translate(-HDX,-68);tfx.drawImage(featC,0,0);{const ov=F.ovFor(F.state.ov);if(ov)tfx.drawImage(ov,0,0)}tfx.restore();dh(tfC,dF,pyo);
    if(Math.abs(yaw)>12){const nx=HDX+Math.round(shX*1.15);tfx.clearRect(0,0,W,H);const nc=hdMix(R.skin.sh,R.ol,.35);tfx.fillStyle='rgb('+nc.join(',')+')';tfx.fillRect(nx,70,1,3);tfx.fillRect(nx+(yaw>0?1:-1),73,1,1);dh(tfC,dF,pyo)}
-   dh(cv.hairF,dH,Math.round(pit*2.5)+(pit>0?Math.round(pit*2):0))}
+   tfx.clearRect(0,0,W,H);tfx.save();tfx.translate(HDX+shHr,68);tfx.scale(sH,1);tfx.translate(-HDX,-68);tfx.drawImage(cv.hairF,0,0);tfx.restore();dh(tfC,0,Math.round(pit*2.5)+(pit>0?Math.round(pit*2):0))}
   {const py=ty+lean-cy+96;ctx.save();ctx.translate(HDX-cx,py);ctx.scale(HK,HK);ctx.translate(-(HDX-cx),-py);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(hb,-cx-20,ty+lean-cy);ctx.restore();ctx.imageSmoothingEnabled=false}
   if(o.arms){const cw=o.cw||W,ch=o.ch||H;F._arc=F._arc||{};
    ['L','R'].forEach(k=>{const a=o.arms[k];if(!a)return;const pts=[a.S,a.E,a.H].map(q=>[q[0]-cx,q[1]-cy]),xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),
