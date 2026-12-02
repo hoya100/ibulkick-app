@@ -409,8 +409,6 @@ function hdPaintFx(px,R,st,n){const yt=st.eye_top,yb=yt+st.eye_h,sk=R.skin,WT=[2
  if(n==='blush')[-1,1].forEach(s=>{const cx=HDX+s*19,cy=yb+5,c=hdMix(sk.base,[244,110,128],.55);for(let k=0;k<3;k++)for(let j=0;j<3;j++)px.put(cx-4+k*3+j,cy+2-j,c)});
  if(n==='tears')[-1,1].forEach(s=>{const x=HDX+s*17;for(let dx=-5;dx<=5;dx++)px.put(HDX+s*14+dx,yb-1,[190,226,255]);for(let y=yb;y<yb+10;y++){px.put(x,y,BL);px.put(x+s,y,y%3===0?WT:[190,226,255])}px.put(x,yb+2,WT);px.put(x-s,yb+10,B2);px.put(x,yb+10,BL);px.put(x,yb+11,B2);px.put(x-s,yb+11,BL)});
  if(n==='sweat'){const x=HDX+28,y=yt-6;px.put(x,y,B2);[[x-1,y+1],[x,y+1],[x+1,y+1],[x-1,y+2],[x,y+2],[x+1,y+2],[x-1,y+3],[x,y+3],[x+1,y+3],[x,y+4]].forEach(q=>px.put(q[0],q[1],BL));px.put(x-1,y+2,WT);px.put(x,y+4,B2)}
- if(n==='shade'){const c=[52,38,72],cy=(yt+yb)/2+4,ry=(yb-yt)/2+9,rx=24;for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++){const t=(y-cy)/ry;if(Math.abs(t)>1)continue;const hw=rx*Math.sqrt(1-t*t);for(let x=Math.ceil(HDX-hw);x<=HDX+hw;x++){const d=hw-Math.abs(x-HDX);if(d<6&&(x+y)%2)continue;if(d<3&&(x+y)%4)continue;px.put(x,y,c)}}}
- if(n==='bite'){for(let x=HDX-4;x<=HDX+4;x++){px.put(x,75,[250,248,244]);px.put(x,76,[236,232,228])}for(let x=HDX-5;x<=HDX+5;x++){px.put(x,77,hdMix(R.mouth,[235,120,130],.5));px.put(x,78,R.mouth)}}
  if(n==='vein'){const x=HDX-24,y=yt-13,c=[214,48,60],d=hdMix(c,R.ol,.4);[[0,0],[1,0],[2,0],[0,1],[0,2],[1,1],[3,1],[4,1],[4,2],[3,2],[3,3],[1,3],[2,4],[3,4],[4,4]].forEach(q=>px.put(x+q[0],y+q[1],q[0]+q[1]===2?d:c))}}
 
 /* ----- 입체감 보정: 광원은 왼쪽 위. 몸통은 오른쪽 면을 단계별로 어둡게, 왼쪽 가장자리는 살짝 밝게 ----- */
@@ -547,14 +545,14 @@ function hdBust(el,key){const F=hdBuildFigure(key),cvs=document.createElement('c
    c.fillStyle='#2a1608';c.fillRect(-14,-46,28,14);c.fillStyle='#b07a3e';c.fillRect(-12.5,-44.5,25,11);c.fillStyle='#e8c25a';c.fillRect(-9,-44.5,3,11);c.fillRect(6,-44.5,3,11);c.fillStyle='#ffffff55';c.fillRect(-12.5,-44.5,25,3);c.restore()}
   if(F.poseName==='sip'&&armR){const x=hr[0]-CXo,y=hr[1]-CYo;c.fillStyle='#2a1608';c.fillRect(x-6,y-10,12,12);c.fillStyle='#f4efe6';c.fillRect(x-5,y-9,10,10);c.fillStyle='#7a4a22';c.fillRect(x-5,y-9,10,3);c.fillStyle='#2a1608';c.fillRect(x+5,y-7,4,6);c.fillStyle='#f4efe6';c.fillRect(x+6,y-6,2,4);c.fillStyle='#ffffff88';c.fillRect(x-3,y-14,1,3);c.fillRect(x+1,y-15,1,4)}
   if((F.poseName==='watch'||F.poseName==='tap')&&armR){const x=hr[0]-CXo,y=hr[1]-CYo;c.fillStyle='#2a1608';c.fillRect(x-7,y-4,10,8);c.fillStyle='#e8c25a';c.fillRect(x-6,y-3,8,6);c.fillStyle='#fffbe8';c.fillRect(x-4,y-2,4,4);c.fillStyle='#2a1608';c.fillRect(x-3,y-1,1,2);c.fillRect(x-3,y,2,1)}
- if(cur.pl>.5){const x=hl[0]-CXo,y=hl[1]-CYo,a=cur.pa*Math.PI/180,len=17;c.lineCap='round';c.strokeStyle='#2a1020';c.lineWidth=6;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);c.stroke();c.strokeStyle=rgb(SK.base);c.lineWidth=3.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);c.stroke()}
+ if(false&&cur.pl>.5){const x=hl[0]-CXo,y=hl[1]-CYo,a=cur.pa*Math.PI/180,len=17;c.lineCap='round';c.strokeStyle='#2a1020';c.lineWidth=6;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);c.stroke();c.strokeStyle=rgb(SK.base);c.lineWidth=3.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);c.stroke()}
 
   if(cur.burst>.03){const pk=F.key==='PROSECUTOR',x=hr[0]-CXo,y=(pk?Math.max(hr[1],162)+3:hr[1])-CYo,b=cur.burst;c.lineCap='butt';for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.3,r0=7+(1-b)*10,r1=r0+8+b*12;c.strokeStyle=i%2?'#fff':'#ffd23f';c.lineWidth=2;c.beginPath();c.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);c.lineTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);c.stroke()}}}
  function draw(){const tn=cur.turn,dT=Math.round(tn*.3),ty=Math.round(cur.ty);let ln=cur.lean,tl=cur.tilt,jx=0,jy=0;
   if(cur.doze>.02){ln+=Math.sin(t*1.5)*cur.doze;tl+=Math.sin(t*1.1)*cur.doze*.6}
   if(cur.jit>.02){jx=(Math.random()-.5)*cur.jit*2;jy=(Math.random()-.5)*cur.jit*2;tl+=(Math.random()-.5)*cur.jit}
   tctx.clearRect(0,0,tmp.width,tmp.height);const arms={};
-  if(armL){const S=[SLx+dT,SYo+ty],r=ik2(S,[cur.lx+jx,cur.ly+jy]);arms.L={S:S,E:[r.ex,r.ey],H:[r.hx,r.hy]};hl=[r.hx,r.hy]}
+  if(armL){const S=[SLx+dT,SYo+ty],r=ik2(S,[cur.lx+jx,cur.ly+jy]);arms.L={S:S,E:[r.ex,r.ey],H:[r.hx,r.hy],pt:cur.pl>.5?cur.pa*Math.PI/180:null};hl=[r.hx,r.hy]}
   if(armR){const S=[SRx+dT,SYo+ty],r=ik2(S,[cur.rx-jx,cur.ry+jy]);arms.R={S:S,E:[r.ex,r.ey],H:[r.hx,r.hy],pt:cur.pr>.5?cur.pa*Math.PI/180:null};hr=[r.hx,r.hy];er=[r.ex,r.ey]}
   F.render(tctx,{cx:CXo,cy:CYo,tilt:tl,lean:Math.round(ln),ty:ty,turn:tn,arms:(armL||armR)?arms:null});props();hdEnhance(tmp,cvs)}
  function tick(ts){raf=0;const dt=Math.min(.06,(ts-lastTs)/1000||.016);lastTs=ts;t+=dt;const k=1-Math.exp(-rate*dt);let mv=0;

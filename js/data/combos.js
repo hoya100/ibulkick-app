@@ -29,7 +29,7 @@ G.data.combos={
  j_main:[{d:0,pose:'main',rate:5}],
  l_fluster:[{d:0,pose:'stand',rate:14,expr:'panic'},{d:380,jit:.12}],
  l_recover:[{d:0,pose:'flip',rate:9,expr:'smirk',sfx:'sparkle',jit:0},{d:1400,pose:'smug',rate:5}],
- l_block:[{d:0,pose:'stand',rate:7,expr:'blocked'},{d:1500,expr:'blocked2',jit:0}],
+ l_block:[{d:0,pose:'stand',rate:7,expr:'blocked'}],
  j_absorb:[{d:0,pose:'immerse',rate:4,expr:'absorbed'}],
  j_aware:[{d:0,pose:'main',rate:16,expr:'aware',sfx:'gasp'}],
  j_awk:[{d:0,pose:'sip',rate:6,expr:'awkward'},{d:1900,pose:'main',rate:5}],
@@ -56,4 +56,4 @@ G.data.tempo={
 };
 
 /* 지문 전용 표정(시선 내리기·하품) — 표정 표에 덧붙인다 */
-if(G.data.expr){G.data.expr.stare={label:'정면',mouth:'flat',brow:1,lid:.05,gx:0,gy:0,fx:[]};G.data.expr.impatient={label:'재촉',mouth:'flat',brow:2,lid:.3,gx:0,gy:0,fx:[]};G.data.expr.glance={label:'힐끗',mouth:'flat',brow:0,lid:.45,gx:-3,gy:3,fx:[]};G.data.expr.suppress={label:'웃음 참기',mouth:'smile',brow:1,lid:.3,gx:3,gy:1,fx:['blush']};G.data.expr.absorbed={label:'몰입',mouth:'hmm',brow:1,lid:.2,gx:0,gy:2,fx:[]};G.data.expr.aware={label:'눈치챔',mouth:'hmm',brow:-2,lid:0,gx:0,gy:0,fx:['sweat']};G.data.expr.awkward={label:'뻘쭘',mouth:'flat',brow:1,lid:.1,gx:-3,gy:1,fx:['blush','sweat']};G.data.expr.blocked={label:'말 막힘',mouth:'open',brow:-2,lid:.1,gx:0,gy:2,fx:['sweat']};G.data.expr.blocked2={label:'입술 깨묾',mouth:'flat',brow:1,lid:0,gx:0,gy:2,fx:['shade','bite']};G.data.expr.steady={label:'숨 고르기',mouth:'flat',brow:2,lid:1,gx:0,gy:0,fx:[]};G.data.expr.yawn={label:'하품',mouth:'open',brow:2,lid:1,gx:0,gy:0,fx:[]}}
+if(G.data.expr){G.data.expr.stare={label:'정면',mouth:'flat',brow:1,lid:.05,gx:0,gy:0,fx:[]};G.data.expr.impatient={label:'재촉',mouth:'flat',brow:2,lid:.3,gx:0,gy:0,fx:[]};G.data.expr.glance={label:'힐끗',mouth:'flat',brow:0,lid:.45,gx:-3,gy:3,fx:[]};G.data.expr.suppress={label:'웃음 참기',mouth:'smile',brow:1,lid:.3,gx:3,gy:1,fx:['blush']};G.data.expr.absorbed={label:'몰입',mouth:'hmm',brow:1,lid:.2,gx:0,gy:2,fx:[]};G.data.expr.aware={label:'눈치챔',mouth:'hmm',brow:-2,lid:0,gx:0,gy:0,fx:['sweat']};G.data.expr.awkward={label:'뻘쭘',mouth:'flat',brow:1,lid:.1,gx:-3,gy:1,fx:['blush','sweat']};G.data.expr.blocked={label:'말 막힘',mouth:'open',brow:-2,lid:.1,gx:0,gy:2,fx:['sweat']};G.data.expr.steady={label:'숨 고르기',mouth:'flat',brow:2,lid:1,gx:0,gy:0,fx:[]};G.data.expr.yawn={label:'하품',mouth:'open',brow:2,lid:1,gx:0,gy:0,fx:[]}}
