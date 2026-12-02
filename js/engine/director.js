@@ -25,10 +25,36 @@ G.engine.Director=(function(){
 
   /* ---- 표정·감정 아이콘·타격감 ---- */
   const EXPR=()=>G.data.expr;
-  const exprFor=st=>{if(st.e&&EXPR()[st.e])return st.e;return ({F:'smirk',S:'aggrieved',O:'angry'})[st.c]||'neutral'};
-  const listenExpr=(role,cur,st)=>{if(!st.rv||role===cur)return 'neutral';return (role!=='JUDGE'&&cur!=='JUDGE')?'soft':'neutral'};
+  const exprFor=st=>{if(st.e&&EXPR()[st.e])return st.e;const sh=({F:'smirk',S:'aggrieved',O:'angry'})[st.c];if(sh)return sh;if(st._x&&EXPR()[st._x])return st._x;return 'neutral'};
+  /* ---- 대사·상황에 맞는 표정 자동 선택(표정 레퍼런스 기준). 대본이 e 를 직접 주면 그게 우선 ---- */
+  const X={shock:/설마|세상에|맙소사|헉|뭐라고|말도 안|어떻게 그런|충격|깜짝/,laugh:/ㅋ|ㅎㅎ|하하|웃음|웃기|농담|웃겨/,shy:/죄송|미안|부끄|민망|창피|이불킥|쑥스/,sad:/눈물|울었|슬프|슬픔|안타깝|돌아가|그립|외로|서러|속상|아프/,
+    accuse:/거짓|변명|모순|책임|잘못|고의|발뺌|핑계|인정하십|증거|기록|명백|분명|정확히/,ask:/\?|겠습니까|입니까|인가요|일까요|아닙니까|있습니까|맞습니까/,sure:/물론|당연|문제없|걱정 ?마|맡겨|보시죠|간단|뻔/,
+    tired:/점심|졸|하품|보리차|피곤|퇴근|귀찮|지치|서류|시계|하아|하…/,think:/가능성|추정|아마|글쎄|흠|음…|생각해|보자/,thanks:/감사|고맙|좋습니다|훌륭|인정합니다|맞는 말/};
+  const T=(re,t)=>re.test(t);
+  function autoExpr(role,st,n,steps){if(st.e||st.c)return null;const t=String(st.t||'').replace(/^\([^)]*\)\s*/,''),g=st.g||0,odd=n%2===1,pick=a=>a[n%a.length];
+    if(role==='LAWYER'){
+      if(g<=-4)return 'delight';if(g<=-2)return odd?'triumph':'happy';if(g>=4)return 'flustered';if(g>=2)return odd?'concern':'bashful';
+      if(T(X.shock,t))return 'shock';if(T(X.laugh,t))return 'laugh';if(T(X.shy,t))return 'bashful';if(T(X.sad,t))return 'moved';if(T(X.sure,t))return pick(['smug','mischief','triumph']);
+      if(T(X.ask,t))return 'curious';if(T(X.think,t))return 'amused';if(T(X.thanks,t))return 'happy';
+      return pick(['content','smug','amused','happy','content','mischief'])}
+    if(role==='PROSECUTOR'){
+      if(g>=3)return odd?'smug':'determined';if(g<=-3)return odd?'displeased':'skeptical';
+      if(T(X.shock,t))return 'skeptical';if(T(X.laugh,t))return 'stern';if(T(X.sad,t))return 'stern';if(T(X.shy,t))return 'skeptical';
+      if(T(X.accuse,t))return odd?'determined':'stern';if(T(X.ask,t))return odd?'skeptical':'determined';if(T(X.think,t))return 'skeptical';
+      return pick(['neutral','stern','determined','neutral'])}
+    if(T(X.tired,t))return /하품/.test(t)?'yawn':'bored';if(T(X.sad,t))return 'concern';if(T(X.laugh,t))return 'amused';if(T(X.shock,t))return 'attentive';if(T(X.ask,t))return 'curious';if(T(X.thanks,t))return 'content';if(T(X.accuse,t))return 'attentive';
+    return pick(['neutral','bored','attentive','neutral'])}
+  /* 듣는 사람의 반응: 말하는 사람·내용·게이지에 따라 표정이 달라진다 */
+  function listenExpr(role,cur,st,n,steps){if(st.rv&&role!==cur)return (role!=='JUDGE'&&cur!=='JUDGE')?'soft':'neutral';if(role===cur)return 'neutral';
+    const t=String(st.t||''),g=st.g||0,odd=n%2===1;
+    if(role==='LAWYER'){if(cur==='PROSECUTOR'){if(g>=2)return odd?'concern':'flustered';if(g<=-2)return 'smug';if(T(X.sad,t))return 'pity';return odd?'attentive':'content'}
+      return T(X.laugh,t)?'amused':'attentive'}
+    if(role==='PROSECUTOR'){if(cur==='LAWYER'){if(T(X.laugh,t)||T(X.sure,t))return 'skeptical';if(g<=-2)return 'displeased';if(T(X.shy,t)||T(X.sad,t))return 'stern';return odd?'stern':'skeptical'}
+      return 'neutral'}
+    if(cur==='PROSECUTOR'||cur==='LAWYER'){if(T(X.sad,t)||T(X.shy,t))return 'attentive';if(T(X.laugh,t))return 'amused';return odd?'bored':'neutral'}
+    return 'neutral'}
   D.setExpr=function(role,e){const F=S.figs[role];if(F&&F.setExpr){F.setExpr(e);F.redraw()}};
-  function applyExpr(cur,st){for(const r in S.figs)D.setExpr(r,r===cur?exprFor(st):listenExpr(r,cur,st))}
+  function applyExpr(cur,st,n,steps){if(st._x===undefined)st._x=autoExpr(cur,st,n||0,steps||[])||null;for(const r in S.figs)D.setExpr(r,r===cur?exprFor(st):listenExpr(r,cur,st,n||0,steps||[]))}
   const ICON={anger:{c:{r:'#e23a3a',d:'#7a1010'},m:['.........','.r..r....','..r.r.r..','r..rr.r..','..r..r.r.','.r.r.r.r.','r.r..r...','.r.......','.........']},
    exclaim:{c:{r:'#ffd23f',d:'#a06a00'},m:['....rr...','...rrrr..','...rrrr..','...rrrr..','....rr...','....rr...','.........','....dd...','...dddd..']},
    drop:{c:{r:'#7ec8ff',d:'#2f7fc0',w:'#ffffff'},m:['....r....','....r....','...rrr...','...rwr...','..rrwrr..','..rrrrr..','..rrrrd..','...rdd...','.........']},
@@ -80,11 +106,12 @@ G.engine.Director=(function(){
     if(st.pose&&CD()[st.pose])return r;
     {const dc=dirCombo(st,c);if(dc){LASTC[c]=dc;return dc}}
     if(mode==='debate'||!mode){
-      if(r==='p_slam')return vary('P',['p_slam','p_point','p_fist','p_slap','p_slam']);
-      if(r==='p_ask')return vary('P',['p_ask','p_ask','p_point','p_chin','p_adjust']);
-      if(r==='p_main')return vary('P',['p_main','p_cross','p_chin','p_adjust','p_away','p_main']);
-      if(r==='l_smug')return vary('L',['l_smug','l_lean','l_chin','l_flip','l_shrug','l_wave']);
-      if(r==='l_cross')return vary('L',['l_cross','l_lean','l_point','l_wave','l_cross','l_shrug'])}
+      const t=String(st.t||''),acc=/당신|피고인|변명|거짓|모순|책임|잘못|고의|인정|증거|기록/.test(t),thk=/가능성|추정|아마|글쎄|흠|음…|생각/.test(t),sh=/어쩔|뭐 어때|그럴 수도|별일 아|괜찮|모르겠/.test(t);
+      if(r==='p_slam')return acc?vary('P',['p_slam','p_point','p_slam']):'p_slam';
+      if(r==='p_ask')return thk?vary('P',['p_chin','p_ask']):(acc?vary('P',['p_point','p_ask','p_ask']):'p_ask');
+      if(r==='p_main')return thk?vary('P',['p_chin','p_main']):vary('P',['p_main','p_cross','p_main']);
+      if(r==='l_smug')return thk?vary('L',['l_chin','l_smug']):(sh?'l_shrug':vary('L',['l_smug','l_lean','l_smug']));
+      if(r==='l_cross')return thk?'l_chin':(sh?'l_shrug':vary('L',['l_cross','l_lean','l_cross']))}
     return r};
   D._choose=function(st,n,steps,mode,card){
     if(st.pose&&CD()[st.pose])return st.pose;
@@ -161,7 +188,7 @@ G.engine.Director=(function(){
     let lk=0,pk=null,rush=null,laugh=false,imm=null,stum=false;
     if(role){curRole=role;
       if(st.cam!==false)lk=D.look(st.cam||KEY[role]);
-      applyExpr(role,st);if(o.mode==='verdict'&&o.card){const gr=o.card.ruling==='유죄';if(S.figs.LAWYER&&role!=='LAWYER')D.setExpr('LAWYER',gr?'tears':(o.card.ruling==='무죄'?'smirk':'neutral'));if(gr&&role==='PROSECUTOR')D.setExpr('PROSECUTOR','neutral')}S.stageEl.classList.toggle('rv',!!st.rv);const v=G.$('vig');if(v&&!(o&&o.keepVig)){v.style.transition='opacity .9s';v.style.opacity=st.rv?.4:0}
+      applyExpr(role,st,n,steps);if(o.mode==='verdict'&&o.card){const gr=o.card.ruling==='유죄';if(S.figs.LAWYER&&role!=='LAWYER')D.setExpr('LAWYER',gr?'tears':(o.card.ruling==='무죄'?'smirk':'neutral'));if(gr&&role==='PROSECUTOR')D.setExpr('PROSECUTOR','neutral')}S.stageEl.classList.toggle('rv',!!st.rv);const v=G.$('vig');if(v&&!(o&&o.keepVig)){v.style.transition='opacity .9s';v.style.opacity=st.rv?.4:0}
       clearCH();D.basePose(role);pk=D.chooseCombo(st,n,steps,o.mode,o.card);rush=D.rushFor(role,st,n,pk,steps);if(rush)pk='p_rush';laugh=D.laughFor(role,st,n,steps,pk,rush);stum=D.stumbleFor(role,st,n,steps,pk);if(role==='LAWYER'&&st.block)pk='l_block';imm=D.immerseFor(role,st,n,steps,pk);
       if(st.k==='act2'){D.hit();D.actTitle('제 2 막','변명 공방 & 최후 심문')}}
     const tp=D.tempoFor(role||'JUDGE',pk,st);if(rush)tp.rush=rush;if(imm)tp.mut=imm;if(role==='LAWYER'&&st.block){tp.m*=2.4;tp.p=1.6}const prev=n>0?(steps[n-1].t||''):'',slow=/…\s*$/.test(prev)?1.5:1,gap=Math.round(tp.gap*slow);

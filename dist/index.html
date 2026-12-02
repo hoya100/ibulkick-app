@@ -1388,11 +1388,11 @@ G.data.storySteps=function(){const C=G.data.cast,NJ=C.JUDGE.name,NP=C.PROSECUTOR
    d = 시작 후 ms, pose = HD_POSES 자세, rate = 속도, look = 카메라 이름(director.js LOOK), flinch = 흔들림 세기. 한 줄 추가하면 새 연계 동작이 생긴다. */
 G.data.combos={
  l_smug:[{d:0,pose:'smug',rate:6}],
- l_cross:[{d:0,pose:'smug',rate:6},{d:380,pose:'lean',rate:5,expr:'smug',look:'LCROSS',sfx:'sparkle'}],
- l_lean:[{d:0,pose:'smug',rate:6},{d:420,pose:'lean2',rate:4,expr:'smug'}],
- l_chin:[{d:0,pose:'chin',rate:5,expr:'smug'}],
+ l_cross:[{d:0,pose:'smug',rate:6},{d:380,pose:'lean',rate:5,look:'LCROSS',sfx:'sparkle'}],
+ l_lean:[{d:0,pose:'smug',rate:6},{d:420,pose:'lean2',rate:4}],
+ l_chin:[{d:0,pose:'chin',rate:5}],
  l_flip:[{d:0,pose:'flip',rate:7,expr:'smirk',sfx:'sparkle'},{d:1500,pose:'smug',rate:5}],
- l_shrug:[{d:0,pose:'shrug',rate:9,expr:'smug'},{d:1400,pose:'smug',rate:5}],
+ l_shrug:[{d:0,pose:'shrug',rate:9},{d:1400,pose:'smug',rate:5}],
  l_point:[{d:0,pose:'point',rate:9,expr:'smirk'}],
  l_wave:[{d:0,pose:'wave',rate:8,expr:'smirk'},{d:1400,jit:0}],
  l_plead:[{d:0,pose:'plead',rate:12,expr:'aggrieved'}],
@@ -1442,7 +1442,7 @@ G.data.tempo={
 };
 
 /* 지문 전용 표정(시선 내리기·하품) — 표정 표에 덧붙인다 */
-if(G.data.expr){G.data.expr.stare={label:'정면',mouth:'flat',brow:1,lid:.05,gx:0,gy:0,fx:[]};G.data.expr.impatient={label:'재촉',mouth:'flat',brow:2,lid:.3,gx:0,gy:0,fx:[]};G.data.expr.glance={label:'힐끗',mouth:'flat',brow:0,lid:.45,gx:-3,gy:3,fx:[]};G.data.expr.suppress={label:'웃음 참기',mouth:'smile',brow:1,lid:.3,gx:3,gy:1,fx:['blush']};G.data.expr.absorbed={label:'몰입',mouth:'hmm',brow:1,lid:.2,gx:0,gy:2,fx:[]};G.data.expr.aware={label:'눈치챔',mouth:'hmm',brow:-2,lid:0,gx:0,gy:0,fx:['sweat']};G.data.expr.awkward={label:'뻘쭘',mouth:'flat',brow:1,lid:.1,gx:-3,gy:1,fx:['blush','sweat']};G.data.expr.blocked={label:'말 막힘',mouth:'open',brow:-2,lid:.1,gx:0,gy:2,fx:['sweat']};G.data.expr.steady={label:'숨 고르기',mouth:'flat',brow:2,lid:1,gx:0,gy:0,fx:[]};G.data.expr.yawn={label:'하품',mouth:'open',brow:2,lid:1,gx:0,gy:0,fx:[]}}
+if(G.data.expr){G.data.expr.stare={label:'정면',mouth:'flat',brow:1,lid:.05,gx:0,gy:0,fx:[]};G.data.expr.impatient={label:'재촉',mouth:'flat',brow:2,lid:.3,gx:0,gy:0,fx:[]};G.data.expr.glance={label:'힐끗',mouth:'flat',brow:0,lid:.45,gx:-3,gy:3,fx:[]};G.data.expr.suppress={label:'웃음 참기',mouth:'smile',brow:1,lid:.3,gx:3,gy:1,fx:['blush']};G.data.expr.absorbed={label:'몰입',mouth:'hmm',brow:1,lid:.2,gx:0,gy:2,fx:[]};G.data.expr.aware={label:'눈치챔',mouth:'hmm',brow:-2,lid:0,gx:0,gy:0,fx:['sweat']};G.data.expr.awkward={label:'뻘쭘',mouth:'flat',brow:1,lid:.1,gx:-3,gy:1,fx:['blush','sweat']};G.data.expr.blocked={label:'말 막힘',mouth:'open',brow:-2,lid:.1,gx:0,gy:2,fx:['sweat']};G.data.expr.attentive={label:'경청',mouth:'flat',brow:-1,lid:0,gx:0,gy:0,fx:[]};G.data.expr.content={label:'흡족',mouth:'smile',brow:0,lid:.25,gx:0,gy:0,fx:[]};G.data.expr.happy={label:'기쁨',mouth:'smile',brow:-1,lid:0,gx:0,gy:0,fx:['blush']};G.data.expr.delight={label:'환호',mouth:'grin',brow:-1,lid:1,gx:0,gy:0,fx:['blush']};G.data.expr.laugh={label:'웃음',mouth:'grin',brow:-1,lid:1,gx:0,gy:0,fx:['blush']};G.data.expr.bashful={label:'쑥스러움',mouth:'smile',brow:1,lid:0,gx:-3,gy:1,fx:['blush','sweat']};G.data.expr.flustered={label:'허둥',mouth:'wavy',brow:-2,lid:0,gx:-2,gy:1,fx:['blush','sweat']};G.data.expr.curious={label:'궁금',mouth:'hmm',brow:-2,lid:0,gx:2,gy:-1,fx:[]};G.data.expr.clueless={label:'멍함',mouth:'hmm',brow:-1,lid:0,gx:0,gy:0,fx:[]};G.data.expr.concern={label:'걱정',mouth:'frown',brow:2,lid:.15,gx:0,gy:1,fx:[]};G.data.expr.pity={label:'안쓰러움',mouth:'frown',brow:2,lid:.3,gx:0,gy:1,fx:[]};G.data.expr.moved={label:'뭉클',mouth:'wavy',brow:2,lid:.3,gx:0,gy:1,fx:['blush']};G.data.expr.determined={label:'결연',mouth:'flat',brow:3,lid:.2,gx:0,gy:0,fx:[]};G.data.expr.stern={label:'엄격',mouth:'flat',brow:2,lid:.25,gx:0,gy:0,fx:[]};G.data.expr.brave={label:'각오',mouth:'flat',brow:3,lid:0,gx:0,gy:0,fx:['sweat']};G.data.expr.displeased={label:'불쾌',mouth:'frown',brow:3,lid:.3,gx:0,gy:0,fx:[]};G.data.expr.triumph={label:'의기양양',mouth:'grin',brow:-2,lid:.1,gx:0,gy:0,fx:[]};G.data.expr.amused={label:'재미있음',mouth:'smile',brow:-1,lid:.3,gx:1,gy:0,fx:[]};G.data.expr.mischief={label:'장난기',mouth:'grin',brow:-1,lid:.35,gx:2,gy:0,fx:[]};G.data.expr.skeptical={label:'의심',mouth:'flat',brow:-2,lid:.35,gx:2,gy:0,fx:[]};G.data.expr.bored={label:'지루함',mouth:'flat',brow:1,lid:.55,gx:0,gy:1,fx:[]};G.data.expr.fond={label:'애틋',mouth:'smile',brow:1,lid:.4,gx:0,gy:1,fx:['blush']};G.data.expr.dreamy={label:'몽롱',mouth:'smile',brow:0,lid:.45,gx:0,gy:2,fx:[]};G.data.expr.steady={label:'숨 고르기',mouth:'flat',brow:2,lid:1,gx:0,gy:0,fx:[]};G.data.expr.yawn={label:'하품',mouth:'open',brow:2,lid:1,gx:0,gy:0,fx:[]}}
 
 /* 도트 캐릭터 엔진(pixel_hd). 원본 templates.py 의 SPRITES_JS. 전역 D(캐릭터 데이터)를 읽는다. */
 const D=G.data;
@@ -1706,6 +1706,9 @@ const HD_BROW={
 function hdPaintBrows(R,st){const px=new HdPx(HDW,70),b=HD_BROW[st.brows],c=hdMix(R.hair.base,R.hair.sh,.3),top=st.eye_top-8-20,fix=o=>({c:o.c.map(q=>[q[0],q[1]+st.eye_top-6-top]),w:o.w});
  [b.L,b.R].forEach(o=>{const g=hdLockGeom(fix(o).c,o.w),m=hdPoly(HDW,70,g.poly);hdPaint(px,m,c);hdPaint(px,hdAnd(m,hdEdge(m,HDW,70,0,-1)),hdMix(c,R.hair.lt,.35))});
  return {c:px.canvas(),ox:0,oy:top}}
+const HD_MOUTH_X={
+ frown:(px,R)=>{hdPolyline(px,[[HDX-5,78.4],[HDX-2.5,76.4],[HDX+2.5,76.4],[HDX+5,78.4]],R.mouth);hdPolyline(px,[[HDX-3,77.6],[HDX,76.8],[HDX+3,77.6]],hdMix(R.mouth,R.skin.base,.55))},
+ wavy:(px,R)=>{hdPolyline(px,[[HDX-6,77],[HDX-3,75.4],[HDX,77.2],[HDX+3,75.4],[HDX+6,77]],R.mouth)}};
 const HD_MOUTH={
  smirk:{def:'smile',
   grin:(px,R)=>{const w=px.w,h=px.h,m=hdPoly(w,h,[[HDX-8,74],[HDX,76],[HDX+9,72.5],[HDX+6.5,79.5],[HDX,83],[HDX-6.5,79.5]]);hdPaint(px,m,R.mouth);hdPaint(px,hdPoly(w,h,[[HDX-6.5,75],[HDX,77],[HDX+7.2,74],[HDX+5.5,77.2],[HDX,79],[HDX-5.5,77.2]]),HD_WHITE);hdPaint(px,hdAnd(m,hdEll(w,h,HDX,81.4,3.4,1.8)),R.tongue);hdPolyline(px,[[HDX-8,74],[HDX,76],[HDX+9,72.5]],hdMix(R.mouth,R.ol,.5));px.put(HDX+10,71.5,hdMix(R.skin.sh,R.ol,.3))},
@@ -1875,6 +1878,8 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
  const hm=new Uint8Array(W*H);for(let i=0;i<hm.length;i++)hm[i]=hairF.d[i*4+3]?1:0;hdPaintFace(face,R,st,hm);hdBrowShade(face,hm,R);{const sk=R.skin;[[0,62],[0,63],[0,64]].forEach(q=>face.put(HDX+q[0],q[1],hdMix(sk.base,sk.hi,.55)));[[1,65],[2,66],[1,66],[2,65]].forEach((q,i)=>face.put(HDX+q[0],q[1],i<2?hdMix(sk.base,sk.deep,.45):hdMix(sk.base,sk.sh,.5)));face.put(HDX-1,66,hdMix(sk.base,sk.sh,.4));face.put(HDX+3,67,hdMix(sk.base,sk.deep,.25))}
  const cv={back:back.canvas(),torso:torso.canvas(),face:face.canvas(),hairF:hairF.canvas()},rs=C.render||{},hl=rs.eye_highlight_px||2,cfgEye=HD_EYE[st.eyes],brow=hdPaintBrows(R,st),md=HD_MOUTH[st.mouth],mouths={};
  ['grin','smile','open','flat','hmm'].forEach(n=>{const p=new HdPx(W,H);md[n](p,R);mouths[n]=p.canvas()});
+ /* 공통 추가 입: 시무룩(frown)·울렁(wavy) — 캐릭터 스타일과 상관없이 같은 모양 */
+ ['frown','wavy'].forEach(n=>{const p=new HdPx(W,H);HD_MOUTH_X[n](p,R);mouths[n]=p.canvas()});
  const eyeCache={},eyeAt=(side,rows,gx,gy)=>{const k=side+'|'+rows+'|'+gx+'|'+gy;return eyeCache[k]||(eyeCache[k]=hdEyeSprite(R,st,cfgEye,side,rows,gx,gy,hl))};
  const headC=document.createElement('canvas');headC.width=W;headC.height=H;const hx=headC.getContext('2d');hx.imageSmoothingEnabled=false;
  const F={key:key,pal:pal,style:st,R:R,sleeve:{base:sl.base,lt:sl.lt,sh:sl.sh,w:sl.w},state:{lid:0,gx:0,gy:0,brow:0,mouth:md.def,baseMouth:md.def,fx:''},defaultMouth:md.def};
@@ -1887,7 +1892,7 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
   hx.drawImage(brow.c,brow.ox+fs,brow.oy+Math.round(s.brow));if(mouths[s.mouth])hx.drawImage(mouths[s.mouth],fs,0);if(s.fx)hx.drawImage(fxCanvas(s.fx),fs,0)};
  /* 표정 적용: characters.py 의 EXPRESSIONS 표(D.expr)에 적힌 값(입·눈썹·눈꺼풀·시선·효과)을 한 번에 바꾼다 */
  /* 표정 눈썹: 앞머리 위에 따로 얹는 또렷한 눈썹(화남=V, 억울=八, 놀람=치켜올림, 비웃음=한쪽만 올림) */
- const BSHAPE={angry:'v',aggrieved:'w',tears:'w',shock:'up',panic:'up',smirk:'one',smug:'one'},ovc={};
+ const BSHAPE={angry:'v',aggrieved:'w',tears:'w',shock:'up',panic:'up',smirk:'one',smug:'one',concern:'w',pity:'w',moved:'w',flustered:'w',bashful:'w',worried:'w',determined:'v',brave:'v',displeased:'v',stern:'v',curious:'up',attentive:'up',clueless:'up',amused:'one',mischief:'one',skeptical:'one',triumph:'one'},ovc={};
  F.ovFor=function(name){const k=BSHAPE[name];if(!k)return null;if(ovc[k])return ovc[k];const p=new HdPx(W,H),y=st.eye_top-4,col=hdMix(R.hair.sh,[10,8,12],.55),hi=hdMix(R.skin.base,[255,255,255],.3);
   const SH={v:[[[-23,-5],[-14,-2],[-6,2]],[[6,2],[14,-2],[23,-5]]],w:[[[-23,1],[-14,-2],[-6,-5]],[[6,-5],[14,-2],[23,1]]],up:[[[-23,-5],[-14,-9],[-6,-6]],[[6,-6],[14,-9],[23,-5]]],one:[[[-23,0],[-14,0],[-6,1]],[[6,-5],[14,-8],[23,-4]]]}[k];
   SH.forEach(pts=>{const a=pts.map(q=>[HDX+q[0],y+q[1]]),b=pts.map(q=>[HDX+q[0],y+q[1]+1]),c=pts.map(q=>[HDX+q[0],y+q[1]+2]);hdPolyline(p,c,hi);hdPolyline(p,a,col);hdPolyline(p,b,col)});return ovc[k]=p.canvas()};
@@ -2643,10 +2648,36 @@ G.engine.Director=(function(){
 
   /* ---- 표정·감정 아이콘·타격감 ---- */
   const EXPR=()=>G.data.expr;
-  const exprFor=st=>{if(st.e&&EXPR()[st.e])return st.e;return ({F:'smirk',S:'aggrieved',O:'angry'})[st.c]||'neutral'};
-  const listenExpr=(role,cur,st)=>{if(!st.rv||role===cur)return 'neutral';return (role!=='JUDGE'&&cur!=='JUDGE')?'soft':'neutral'};
+  const exprFor=st=>{if(st.e&&EXPR()[st.e])return st.e;const sh=({F:'smirk',S:'aggrieved',O:'angry'})[st.c];if(sh)return sh;if(st._x&&EXPR()[st._x])return st._x;return 'neutral'};
+  /* ---- 대사·상황에 맞는 표정 자동 선택(표정 레퍼런스 기준). 대본이 e 를 직접 주면 그게 우선 ---- */
+  const X={shock:/설마|세상에|맙소사|헉|뭐라고|말도 안|어떻게 그런|충격|깜짝/,laugh:/ㅋ|ㅎㅎ|하하|웃음|웃기|농담|웃겨/,shy:/죄송|미안|부끄|민망|창피|이불킥|쑥스/,sad:/눈물|울었|슬프|슬픔|안타깝|돌아가|그립|외로|서러|속상|아프/,
+    accuse:/거짓|변명|모순|책임|잘못|고의|발뺌|핑계|인정하십|증거|기록|명백|분명|정확히/,ask:/\?|겠습니까|입니까|인가요|일까요|아닙니까|있습니까|맞습니까/,sure:/물론|당연|문제없|걱정 ?마|맡겨|보시죠|간단|뻔/,
+    tired:/점심|졸|하품|보리차|피곤|퇴근|귀찮|지치|서류|시계|하아|하…/,think:/가능성|추정|아마|글쎄|흠|음…|생각해|보자/,thanks:/감사|고맙|좋습니다|훌륭|인정합니다|맞는 말/};
+  const T=(re,t)=>re.test(t);
+  function autoExpr(role,st,n,steps){if(st.e||st.c)return null;const t=String(st.t||'').replace(/^\([^)]*\)\s*/,''),g=st.g||0,odd=n%2===1,pick=a=>a[n%a.length];
+    if(role==='LAWYER'){
+      if(g<=-4)return 'delight';if(g<=-2)return odd?'triumph':'happy';if(g>=4)return 'flustered';if(g>=2)return odd?'concern':'bashful';
+      if(T(X.shock,t))return 'shock';if(T(X.laugh,t))return 'laugh';if(T(X.shy,t))return 'bashful';if(T(X.sad,t))return 'moved';if(T(X.sure,t))return pick(['smug','mischief','triumph']);
+      if(T(X.ask,t))return 'curious';if(T(X.think,t))return 'amused';if(T(X.thanks,t))return 'happy';
+      return pick(['content','smug','amused','happy','content','mischief'])}
+    if(role==='PROSECUTOR'){
+      if(g>=3)return odd?'smug':'determined';if(g<=-3)return odd?'displeased':'skeptical';
+      if(T(X.shock,t))return 'skeptical';if(T(X.laugh,t))return 'stern';if(T(X.sad,t))return 'stern';if(T(X.shy,t))return 'skeptical';
+      if(T(X.accuse,t))return odd?'determined':'stern';if(T(X.ask,t))return odd?'skeptical':'determined';if(T(X.think,t))return 'skeptical';
+      return pick(['neutral','stern','determined','neutral'])}
+    if(T(X.tired,t))return /하품/.test(t)?'yawn':'bored';if(T(X.sad,t))return 'concern';if(T(X.laugh,t))return 'amused';if(T(X.shock,t))return 'attentive';if(T(X.ask,t))return 'curious';if(T(X.thanks,t))return 'content';if(T(X.accuse,t))return 'attentive';
+    return pick(['neutral','bored','attentive','neutral'])}
+  /* 듣는 사람의 반응: 말하는 사람·내용·게이지에 따라 표정이 달라진다 */
+  function listenExpr(role,cur,st,n,steps){if(st.rv&&role!==cur)return (role!=='JUDGE'&&cur!=='JUDGE')?'soft':'neutral';if(role===cur)return 'neutral';
+    const t=String(st.t||''),g=st.g||0,odd=n%2===1;
+    if(role==='LAWYER'){if(cur==='PROSECUTOR'){if(g>=2)return odd?'concern':'flustered';if(g<=-2)return 'smug';if(T(X.sad,t))return 'pity';return odd?'attentive':'content'}
+      return T(X.laugh,t)?'amused':'attentive'}
+    if(role==='PROSECUTOR'){if(cur==='LAWYER'){if(T(X.laugh,t)||T(X.sure,t))return 'skeptical';if(g<=-2)return 'displeased';if(T(X.shy,t)||T(X.sad,t))return 'stern';return odd?'stern':'skeptical'}
+      return 'neutral'}
+    if(cur==='PROSECUTOR'||cur==='LAWYER'){if(T(X.sad,t)||T(X.shy,t))return 'attentive';if(T(X.laugh,t))return 'amused';return odd?'bored':'neutral'}
+    return 'neutral'}
   D.setExpr=function(role,e){const F=S.figs[role];if(F&&F.setExpr){F.setExpr(e);F.redraw()}};
-  function applyExpr(cur,st){for(const r in S.figs)D.setExpr(r,r===cur?exprFor(st):listenExpr(r,cur,st))}
+  function applyExpr(cur,st,n,steps){if(st._x===undefined)st._x=autoExpr(cur,st,n||0,steps||[])||null;for(const r in S.figs)D.setExpr(r,r===cur?exprFor(st):listenExpr(r,cur,st,n||0,steps||[]))}
   const ICON={anger:{c:{r:'#e23a3a',d:'#7a1010'},m:['.........','.r..r....','..r.r.r..','r..rr.r..','..r..r.r.','.r.r.r.r.','r.r..r...','.r.......','.........']},
    exclaim:{c:{r:'#ffd23f',d:'#a06a00'},m:['....rr...','...rrrr..','...rrrr..','...rrrr..','....rr...','....rr...','.........','....dd...','...dddd..']},
    drop:{c:{r:'#7ec8ff',d:'#2f7fc0',w:'#ffffff'},m:['....r....','....r....','...rrr...','...rwr...','..rrwrr..','..rrrrr..','..rrrrd..','...rdd...','.........']},
@@ -2698,11 +2729,12 @@ G.engine.Director=(function(){
     if(st.pose&&CD()[st.pose])return r;
     {const dc=dirCombo(st,c);if(dc){LASTC[c]=dc;return dc}}
     if(mode==='debate'||!mode){
-      if(r==='p_slam')return vary('P',['p_slam','p_point','p_fist','p_slap','p_slam']);
-      if(r==='p_ask')return vary('P',['p_ask','p_ask','p_point','p_chin','p_adjust']);
-      if(r==='p_main')return vary('P',['p_main','p_cross','p_chin','p_adjust','p_away','p_main']);
-      if(r==='l_smug')return vary('L',['l_smug','l_lean','l_chin','l_flip','l_shrug','l_wave']);
-      if(r==='l_cross')return vary('L',['l_cross','l_lean','l_point','l_wave','l_cross','l_shrug'])}
+      const t=String(st.t||''),acc=/당신|피고인|변명|거짓|모순|책임|잘못|고의|인정|증거|기록/.test(t),thk=/가능성|추정|아마|글쎄|흠|음…|생각/.test(t),sh=/어쩔|뭐 어때|그럴 수도|별일 아|괜찮|모르겠/.test(t);
+      if(r==='p_slam')return acc?vary('P',['p_slam','p_point','p_slam']):'p_slam';
+      if(r==='p_ask')return thk?vary('P',['p_chin','p_ask']):(acc?vary('P',['p_point','p_ask','p_ask']):'p_ask');
+      if(r==='p_main')return thk?vary('P',['p_chin','p_main']):vary('P',['p_main','p_cross','p_main']);
+      if(r==='l_smug')return thk?vary('L',['l_chin','l_smug']):(sh?'l_shrug':vary('L',['l_smug','l_lean','l_smug']));
+      if(r==='l_cross')return thk?'l_chin':(sh?'l_shrug':vary('L',['l_cross','l_lean','l_cross']))}
     return r};
   D._choose=function(st,n,steps,mode,card){
     if(st.pose&&CD()[st.pose])return st.pose;
@@ -2779,7 +2811,7 @@ G.engine.Director=(function(){
     let lk=0,pk=null,rush=null,laugh=false,imm=null,stum=false;
     if(role){curRole=role;
       if(st.cam!==false)lk=D.look(st.cam||KEY[role]);
-      applyExpr(role,st);if(o.mode==='verdict'&&o.card){const gr=o.card.ruling==='유죄';if(S.figs.LAWYER&&role!=='LAWYER')D.setExpr('LAWYER',gr?'tears':(o.card.ruling==='무죄'?'smirk':'neutral'));if(gr&&role==='PROSECUTOR')D.setExpr('PROSECUTOR','neutral')}S.stageEl.classList.toggle('rv',!!st.rv);const v=G.$('vig');if(v&&!(o&&o.keepVig)){v.style.transition='opacity .9s';v.style.opacity=st.rv?.4:0}
+      applyExpr(role,st,n,steps);if(o.mode==='verdict'&&o.card){const gr=o.card.ruling==='유죄';if(S.figs.LAWYER&&role!=='LAWYER')D.setExpr('LAWYER',gr?'tears':(o.card.ruling==='무죄'?'smirk':'neutral'));if(gr&&role==='PROSECUTOR')D.setExpr('PROSECUTOR','neutral')}S.stageEl.classList.toggle('rv',!!st.rv);const v=G.$('vig');if(v&&!(o&&o.keepVig)){v.style.transition='opacity .9s';v.style.opacity=st.rv?.4:0}
       clearCH();D.basePose(role);pk=D.chooseCombo(st,n,steps,o.mode,o.card);rush=D.rushFor(role,st,n,pk,steps);if(rush)pk='p_rush';laugh=D.laughFor(role,st,n,steps,pk,rush);stum=D.stumbleFor(role,st,n,steps,pk);if(role==='LAWYER'&&st.block)pk='l_block';imm=D.immerseFor(role,st,n,steps,pk);
       if(st.k==='act2'){D.hit();D.actTitle('제 2 막','변명 공방 & 최후 심문')}}
     const tp=D.tempoFor(role||'JUDGE',pk,st);if(rush)tp.rush=rush;if(imm)tp.mut=imm;if(role==='LAWYER'&&st.block){tp.m*=2.4;tp.p=1.6}const prev=n>0?(steps[n-1].t||''):'',slow=/…\s*$/.test(prev)?1.5:1,gap=Math.round(tp.gap*slow);
@@ -2924,6 +2956,8 @@ G.script=(function(){
     const cut=(f,n)=>{f=String(f).replace(/^["“”'\s]+|["“”'\s]+$/g,'');return f.length>n?f.slice(0,n-1)+'…':f};
     const l=(facts||[]).slice(0,3).map((f,i)=>({id:i+1,fact:String(f),title:'증거 제'+(i+1)+'호',text:cut(f,18),type:i===0?'사실':EM.test(f)?'감정':'드립',used:false}));
     return l};
+  /* 판사 읽기: 이번 변명 때 판사의 기분(= 약한 태도)을 뽑는다 */
+  X.rollMood=function(judge,wo){const w=wo||(C.JUDGE_PROFILE[judge||'JUDGE']||{}).weights||{bold:.34,tears:.33,logic:.33};let r=Math.random(),acc=0;for(const k in w){acc+=w[k];if(r<=acc)return k}return 'bold'};
   X.CARD_ICON={'사실':'📜','감정':'💗','드립':'🤡'};
   /* 카드를 내밀었을 때 이어지는 세 줄(변호사 제시 → 판사 반응 → 검사 반응). 판사 줄의 g 가 게이지를 움직인다 */
   X.cardSteps=function(card,judge){const eff=C.CARD_EFFECT[judge||'JUDGE']||{},d=eff[card.type]!=null?eff[card.type]:-5,grade=d<=-10?'great':(d<=-6?'ok':'weak'),q=card.fact.length>34?card.fact.slice(0,33)+'…':card.fact;

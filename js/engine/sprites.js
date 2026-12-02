@@ -260,6 +260,9 @@ const HD_BROW={
 function hdPaintBrows(R,st){const px=new HdPx(HDW,70),b=HD_BROW[st.brows],c=hdMix(R.hair.base,R.hair.sh,.3),top=st.eye_top-8-20,fix=o=>({c:o.c.map(q=>[q[0],q[1]+st.eye_top-6-top]),w:o.w});
  [b.L,b.R].forEach(o=>{const g=hdLockGeom(fix(o).c,o.w),m=hdPoly(HDW,70,g.poly);hdPaint(px,m,c);hdPaint(px,hdAnd(m,hdEdge(m,HDW,70,0,-1)),hdMix(c,R.hair.lt,.35))});
  return {c:px.canvas(),ox:0,oy:top}}
+const HD_MOUTH_X={
+ frown:(px,R)=>{hdPolyline(px,[[HDX-5,78.4],[HDX-2.5,76.4],[HDX+2.5,76.4],[HDX+5,78.4]],R.mouth);hdPolyline(px,[[HDX-3,77.6],[HDX,76.8],[HDX+3,77.6]],hdMix(R.mouth,R.skin.base,.55))},
+ wavy:(px,R)=>{hdPolyline(px,[[HDX-6,77],[HDX-3,75.4],[HDX,77.2],[HDX+3,75.4],[HDX+6,77]],R.mouth)}};
 const HD_MOUTH={
  smirk:{def:'smile',
   grin:(px,R)=>{const w=px.w,h=px.h,m=hdPoly(w,h,[[HDX-8,74],[HDX,76],[HDX+9,72.5],[HDX+6.5,79.5],[HDX,83],[HDX-6.5,79.5]]);hdPaint(px,m,R.mouth);hdPaint(px,hdPoly(w,h,[[HDX-6.5,75],[HDX,77],[HDX+7.2,74],[HDX+5.5,77.2],[HDX,79],[HDX-5.5,77.2]]),HD_WHITE);hdPaint(px,hdAnd(m,hdEll(w,h,HDX,81.4,3.4,1.8)),R.tongue);hdPolyline(px,[[HDX-8,74],[HDX,76],[HDX+9,72.5]],hdMix(R.mouth,R.ol,.5));px.put(HDX+10,71.5,hdMix(R.skin.sh,R.ol,.3))},
@@ -429,6 +432,8 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
  const hm=new Uint8Array(W*H);for(let i=0;i<hm.length;i++)hm[i]=hairF.d[i*4+3]?1:0;hdPaintFace(face,R,st,hm);hdBrowShade(face,hm,R);{const sk=R.skin;[[0,62],[0,63],[0,64]].forEach(q=>face.put(HDX+q[0],q[1],hdMix(sk.base,sk.hi,.55)));[[1,65],[2,66],[1,66],[2,65]].forEach((q,i)=>face.put(HDX+q[0],q[1],i<2?hdMix(sk.base,sk.deep,.45):hdMix(sk.base,sk.sh,.5)));face.put(HDX-1,66,hdMix(sk.base,sk.sh,.4));face.put(HDX+3,67,hdMix(sk.base,sk.deep,.25))}
  const cv={back:back.canvas(),torso:torso.canvas(),face:face.canvas(),hairF:hairF.canvas()},rs=C.render||{},hl=rs.eye_highlight_px||2,cfgEye=HD_EYE[st.eyes],brow=hdPaintBrows(R,st),md=HD_MOUTH[st.mouth],mouths={};
  ['grin','smile','open','flat','hmm'].forEach(n=>{const p=new HdPx(W,H);md[n](p,R);mouths[n]=p.canvas()});
+ /* 공통 추가 입: 시무룩(frown)·울렁(wavy) — 캐릭터 스타일과 상관없이 같은 모양 */
+ ['frown','wavy'].forEach(n=>{const p=new HdPx(W,H);HD_MOUTH_X[n](p,R);mouths[n]=p.canvas()});
  const eyeCache={},eyeAt=(side,rows,gx,gy)=>{const k=side+'|'+rows+'|'+gx+'|'+gy;return eyeCache[k]||(eyeCache[k]=hdEyeSprite(R,st,cfgEye,side,rows,gx,gy,hl))};
  const headC=document.createElement('canvas');headC.width=W;headC.height=H;const hx=headC.getContext('2d');hx.imageSmoothingEnabled=false;
  const F={key:key,pal:pal,style:st,R:R,sleeve:{base:sl.base,lt:sl.lt,sh:sl.sh,w:sl.w},state:{lid:0,gx:0,gy:0,brow:0,mouth:md.def,baseMouth:md.def,fx:''},defaultMouth:md.def};
@@ -441,7 +446,7 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
   hx.drawImage(brow.c,brow.ox+fs,brow.oy+Math.round(s.brow));if(mouths[s.mouth])hx.drawImage(mouths[s.mouth],fs,0);if(s.fx)hx.drawImage(fxCanvas(s.fx),fs,0)};
  /* 표정 적용: characters.py 의 EXPRESSIONS 표(D.expr)에 적힌 값(입·눈썹·눈꺼풀·시선·효과)을 한 번에 바꾼다 */
  /* 표정 눈썹: 앞머리 위에 따로 얹는 또렷한 눈썹(화남=V, 억울=八, 놀람=치켜올림, 비웃음=한쪽만 올림) */
- const BSHAPE={angry:'v',aggrieved:'w',tears:'w',shock:'up',panic:'up',smirk:'one',smug:'one'},ovc={};
+ const BSHAPE={angry:'v',aggrieved:'w',tears:'w',shock:'up',panic:'up',smirk:'one',smug:'one',concern:'w',pity:'w',moved:'w',flustered:'w',bashful:'w',worried:'w',determined:'v',brave:'v',displeased:'v',stern:'v',curious:'up',attentive:'up',clueless:'up',amused:'one',mischief:'one',skeptical:'one',triumph:'one'},ovc={};
  F.ovFor=function(name){const k=BSHAPE[name];if(!k)return null;if(ovc[k])return ovc[k];const p=new HdPx(W,H),y=st.eye_top-4,col=hdMix(R.hair.sh,[10,8,12],.55),hi=hdMix(R.skin.base,[255,255,255],.3);
   const SH={v:[[[-23,-5],[-14,-2],[-6,2]],[[6,2],[14,-2],[23,-5]]],w:[[[-23,1],[-14,-2],[-6,-5]],[[6,-5],[14,-2],[23,1]]],up:[[[-23,-5],[-14,-9],[-6,-6]],[[6,-6],[14,-9],[23,-5]]],one:[[[-23,0],[-14,0],[-6,1]],[[6,-5],[14,-8],[23,-4]]]}[k];
   SH.forEach(pts=>{const a=pts.map(q=>[HDX+q[0],y+q[1]]),b=pts.map(q=>[HDX+q[0],y+q[1]+1]),c=pts.map(q=>[HDX+q[0],y+q[1]+2]);hdPolyline(p,c,hi);hdPolyline(p,a,col);hdPolyline(p,b,col)});return ovc[k]=p.canvas()};
