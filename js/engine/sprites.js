@@ -379,14 +379,24 @@ function hdSeg(px,a,b,w){const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,
 function hdLimb(px,a,b,ws,tt){const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,L=[],Rr=[];
  ws.forEach((wd,i)=>{const t=tt[i],cx=a[0]+dx*t,cy=a[1]+dy*t;L.push([cx+nx*wd/2,cy+ny*wd/2]);Rr.push([cx-nx*wd/2,cy-ny*wd/2])});
  return hdPoly(px.w,px.h,L.concat(Rr.reverse()))}
-function hdPaintArm(px,S,E,Hh,sl,R){const w=px.w,h=px.h,wU=sl.w,wF=sl.w-1.5;let m=hdOr(hdLimb(px,S,E,[wU*.98,wU*1.04,wU*.96,wU*.84],[0,.22,.6,1]),hdEll(w,h,S[0],S[1],wU*.58,wU*.56));m=hdOr(m,hdEll(w,h,E[0],E[1],wU*.44,wU*.44));m=hdOr(m,hdLimb(px,E,Hh,[wU*.84,wU*.9,wU*.74,wU*.56],[0,.22,.62,1]));hdPaint(px,m,sl.base);
+function hdPaintArm(px,S,E,Hh,sl,R,pt){const w=px.w,h=px.h,wU=sl.w,wF=sl.w-1.5;let m=hdOr(hdLimb(px,S,E,[wU*.98,wU*1.04,wU*.96,wU*.84],[0,.22,.6,1]),hdEll(w,h,S[0],S[1],wU*.58,wU*.56));m=hdOr(m,hdEll(w,h,E[0],E[1],wU*.44,wU*.44));m=hdOr(m,hdLimb(px,E,Hh,[wU*.84,wU*.9,wU*.74,wU*.56],[0,.22,.62,1]));hdPaint(px,m,sl.base);
  const sh=hdEdge(m,w,h,2,2),lt=hdEdge(m,w,h,-1,-1);hdPaint(px,hdSub(sh,lt),sl.sh);hdPaint(px,hdSub(lt,sh),sl.lt);
  {const dx=Hh[0]-E[0],dy=Hh[1]-E[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
   for(let k=-1;k<=1;k++){const o=k*2.2;hdLine(px,E[0]+nx*(-wU*.42)+dx/L*o-1,E[1]+ny*(-wU*.42)+dy/L*o,E[0]+nx*(wU*.1)+dx/L*o+1,E[1]+ny*(wU*.1)+dy/L*o+1.4,k===0?sl.sh:hdMix(sl.sh,sl.base,.5),m)}
   const ux=E[0]-S[0],uy=E[1]-S[1],UL=Math.hypot(ux,uy)||1;hdLine(px,S[0]+ux*.32+nx*wU*.3,S[1]+uy*.32+ny*wU*.3,S[0]+ux*.62+nx*wU*.2,S[1]+uy*.62+ny*wU*.2,sl.lt,m)}
  const c0=[E[0]+(Hh[0]-E[0])*0.72,E[1]+(Hh[1]-E[1])*0.72],c1=[E[0]+(Hh[0]-E[0])*0.9,E[1]+(Hh[1]-E[1])*0.9],cf=hdSeg(px,c0,c1,wU*.6+1.2);hdPaint(px,cf,R.shirt.base);hdPaint(px,hdAnd(cf,hdEdge(cf,w,h,2,2)),R.shirt.sh);
  const hc=[Hh[0]+(Hh[0]-E[0])*0.06,Hh[1]+(Hh[1]-E[1])*0.06];
- {const dx=Hh[0]-E[0],dy=Hh[1]-E[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,K=R.skin;
+ {const dx=Hh[0]-E[0],dy=Hh[1]-E[1],L=Math.hypot(dx,dy)||1,ux=pt!=null?Math.cos(pt):dx/L,uy=pt!=null?Math.sin(pt):dy/L,nx=-uy,ny=ux,K=R.skin;
+  if(pt!=null){/* 검지만 편 손: 같은 손 파츠(손바닥·손가락·엄지)를 같은 색·음영으로 칠한다 */
+   const palm=hdEll(w,h,hc[0]+ux*1.4,hc[1]+uy*1.4,3.7,3.4);let hm=palm;
+   const ix=hc[0]+ux*3.2-nx*1.6,iy=hc[1]+uy*3.2-ny*1.6,tx=hc[0]+ux*10.4-nx*1.6,ty=hc[1]+uy*10.4-ny*1.6;
+   hm=hdOr(hm,hdOr(hdSeg(px,[ix,iy],[tx,ty],2.1),hdEll(w,h,tx,ty,1.15,1.15)));
+   for(let i=0;i<3;i++){const o=-.3+i*1.7,bx=hc[0]+ux*3.2+nx*o,by=hc[1]+uy*3.2+ny*o;hm=hdOr(hm,hdEll(w,h,bx+ux*.4,by+uy*.4,1.3,1.3))}
+   const th=hdEll(w,h,hc[0]+ux*2.8-nx*3.4,hc[1]+uy*2.8-ny*3.4,1.5,1.2);hm=hdOr(hm,th);
+   hdPaint(px,hm,K.base);hdPaint(px,hdSub(hdEdge(hm,w,h,2,2),hdEdge(hm,w,h,-1,-1)),K.sh);
+   hdLine(px,hc[0]+ux*4.2+nx*.4,hc[1]+uy*4.2+ny*.4,hc[0]+ux*4.2+nx*3,hc[1]+uy*4.2+ny*3,hdMix(K.sh,K.deep,.5),hm);
+   hdLine(px,hc[0]+ux*5.4+nx*.4,hc[1]+uy*5.4+ny*.4,hc[0]+ux*5.4+nx*2.6,hc[1]+uy*5.4+ny*2.6,K.sh,hm);
+   hdPaint(px,hdAnd(palm,hdEll(w,h,hc[0]-1.2,hc[1]-1.4,1.6,1.2)),K.hi);return}
   const palm=hdEll(w,h,hc[0]+ux*1.2,hc[1]+uy*1.2,3.6,3.3);let hm=palm;
   const fin=[];for(let i=-1.5;i<=1.5;i+=1){const len=5.2-Math.abs(i)*.7,bx=hc[0]+ux*3+nx*i*1.9,by=hc[1]+uy*3+ny*i*1.9,ex=hc[0]+ux*(3+len)+nx*i*2.2,ey=hc[1]+uy*(3+len)+ny*i*2.2;const f=hdOr(hdSeg(px,[bx,by],[ex,ey],1.9),hdEll(w,h,ex,ey,1.05,1.05));fin.push([f,bx,by,ex,ey]);hm=hdOr(hm,f)}
   const th=hdOr(hdSeg(px,[hc[0]-nx*2.6,hc[1]-ny*2.6],[hc[0]-nx*4.3+ux*3.4,hc[1]-ny*4.3+uy*3.4],2.1),hdEll(w,h,hc[0]-nx*4.3+ux*3.4,hc[1]-ny*4.3+uy*3.4,1.2,1.2));hm=hdOr(hm,th);
@@ -447,7 +457,7 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
   if(o.arms){const cw=o.cw||W,ch=o.ch||H;F._arc=F._arc||{};
    ['L','R'].forEach(k=>{const a=o.arms[k];if(!a)return;const pts=[a.S,a.E,a.H].map(q=>[q[0]-cx,q[1]-cy]),xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),
     x0=Math.max(0,Math.floor(Math.min.apply(null,xs))-12),y0=Math.max(0,Math.floor(Math.min.apply(null,ys))-12),x1=Math.min(cw,Math.ceil(Math.max.apply(null,xs))+12),y1=Math.min(ch,Math.ceil(Math.max.apply(null,ys))+12),bw=x1-x0,bh=y1-y0;if(bw<=0||bh<=0)return;
-    const px=new HdPx(bw,bh),q=pts.map(p=>[p[0]-x0,p[1]-y0]);hdPaintArm(px,q[0],q[1],q[2],F.sleeve,R);hdOutline(px,R.ol,0.7);
+    const px=new HdPx(bw,bh),q=pts.map(p=>[p[0]-x0,p[1]-y0]);hdPaintArm(px,q[0],q[1],q[2],F.sleeve,R,a.pt);hdOutline(px,R.ol,0.7);
     const c=F._arc[k]||(F._arc[k]=document.createElement('canvas'));if(c.width<bw||c.height<bh){c.width=Math.max(c.width,bw);c.height=Math.max(c.height,bh)}
     const cx2=c.getContext('2d');cx2.clearRect(0,0,c.width,c.height);cx2.putImageData(new ImageData(px.d,bw,bh),0,0);ctx.drawImage(c,0,0,bw,bh,x0,y0,bw,bh)})}};
  return F}
@@ -473,41 +483,41 @@ function hdEnhance(src,dst){const w=src.width,h=src.height,sd=src.getContext('2d
    새 자세를 만들려면 이 표에 한 줄만 추가하세요. */
 const HD_POSES={
  JUDGE:{
-  main:{docs:.6,ty:12,lean:3,tilt:4,turn:-3,doze:2.4,la:1,lx:HDX-46,ly:156,ra:1,rx:HDX+46,ry:156},
-  sigh:{docs:.6,ty:14,lean:7,tilt:7,turn:-3,doze:.9,la:1,lx:HDX-46,ly:156,ra:1,rx:HDX+20,ry:64},
+  main:{docs:.6,ty:12,lean:3,tilt:4,turn:-3,doze:2.4,la:1,lx:HDX-38,ly:190,ra:1,rx:HDX+38,ry:190},
+  sigh:{docs:.6,ty:14,lean:7,tilt:7,turn:-3,doze:.9,la:1,lx:HDX-38,ly:190,ra:1,rx:HDX+20,ry:64},
   sleep:{docs:1,desk:1,ty:22,lean:70,tilt:8,turn:-2,la:1,lx:HDX-30,ly:166,ra:1,rx:HDX+30,ry:166},
   gavUp:{docs:.5,desk:1,ty:0,lean:-3,tilt:-3,turn:-4,la:1,lx:HDX-46,ly:150,ra:1,rx:HDX+56,ry:78,gon:1,gv:24},
   gavHit:{docs:.5,desk:1,ty:5,lean:6,tilt:2,turn:-6,la:1,lx:HDX-46,ly:150,ra:1,rx:HDX+36,ry:150,gon:1,gv:-62,burst:1},
   write:{docs:.6,desk:.5,ty:14,lean:12,tilt:10,turn:-3,la:1,lx:HDX-40,ly:152,ra:1,rx:HDX+14,ry:150,jit:.35},
   /* 지문(괄호 속 행동)에 맞춘 동작: 손목시계 힐끗 · 눈 비비기 · 차 마시기 · 기지개 */
-  watch:{docs:.6,ty:12,lean:5,tilt:7,turn:-5,la:1,lx:HDX-46,ly:156,ra:1,rx:HDX+14,ry:134},
-  rub:{docs:.6,ty:13,lean:6,tilt:-2,turn:-3,la:1,lx:HDX-46,ly:156,ra:1,rx:HDX+4,ry:58,jit:.5},
-  sip:{docs:.6,ty:12,lean:2,tilt:4,turn:-3,la:1,lx:HDX-46,ly:156,ra:1,rx:HDX+22,ry:112},
+  watch:{docs:.6,ty:12,lean:5,tilt:7,turn:-5,la:1,lx:HDX-38,ly:190,ra:1,rx:HDX+14,ry:134},
+  rub:{docs:.6,ty:13,lean:6,tilt:-2,turn:-3,la:1,lx:HDX-38,ly:190,ra:1,rx:HDX+4,ry:58,jit:.5},
+  sip:{docs:.6,ty:12,lean:2,tilt:4,turn:-3,la:1,lx:HDX-38,ly:190,ra:1,rx:HDX+22,ry:112},
   stretch:{docs:.6,ty:8,lean:-5,tilt:-5,turn:-3,la:1,lx:HDX-54,ly:66,ra:1,rx:HDX+54,ry:66}},
  PROSECUTOR:{
   main:{desk:0,ty:3,turn:3,la:1,lx:HDX+26,ly:146,ra:1,rx:HDX-26,ry:150},
-  windup:{desk:0,turn:5,lean:-5,tilt:2,ty:0,la:1,lx:HDX-40,ly:164,ra:1,rx:HDX+40,ry:86},
+  windup:{desk:0,turn:5,lean:-5,tilt:2,ty:0,la:1,lx:HDX-34,ly:188,ra:1,rx:HDX+46,ry:74},
   slam:{desk:0,turn:10,lean:10,tilt:3,ty:8,la:1,lx:HDX-40,ly:164,ra:1,rx:HDX+36,ry:166,burst:1},
-  ask:{desk:0,turn:0,lean:5,tilt:0,ty:4,la:1,lx:HDX-40,ly:164,ra:1,rx:HDX+40,ry:164},
-  panic:{desk:0,turn:4,lean:-3,tilt:3,ty:4,la:1,lx:HDX-40,ly:164,ra:1,rx:HDX+40,ry:164},
+  ask:{desk:0,turn:0,lean:5,tilt:0,ty:4,la:1,lx:HDX-34,ly:188,ra:1,rx:HDX+34,ry:188},
+  panic:{desk:0,turn:4,lean:-3,tilt:3,ty:4,la:1,lx:HDX-20,ly:140,ra:1,rx:HDX+20,ry:140},
   /* 다양한 동작: 팔짱 · 턱 짚기 · 삿대질 · 주먹 · 서류 탕 · 넥타이 매만짐 · 고개 돌림 */
   cross:{desk:0,turn:3,lean:-2,tilt:-3,ty:3,la:1,lx:HDX+27,ly:142,ra:1,rx:HDX-27,ry:146},
-  chin:{desk:0,turn:2,lean:3,tilt:4,ty:3,la:1,lx:HDX-40,ly:158,ra:1,rx:HDX+10,ry:88},
-  point:{desk:0,turn:7,lean:3,tilt:-2,ty:3,la:1,lx:HDX-40,ly:158,pr:1,pa:-32,ra:1,rx:HDX+68,ry:92},
+  chin:{desk:0,turn:2,lean:3,tilt:4,ty:3,la:1,lx:HDX-34,ly:188,ra:1,rx:HDX+10,ry:88},
+  point:{desk:0,turn:7,lean:3,tilt:-2,ty:3,la:1,lx:HDX-34,ly:188,pr:1,pa:-32,ra:1,rx:HDX+68,ry:92},
   fist:{desk:0,turn:6,lean:7,tilt:2,ty:5,la:1,lx:HDX-30,ly:142,ra:1,rx:HDX+30,ry:142,jit:.25},
   slap:{desk:0,turn:4,lean:9,tilt:2,ty:7,la:1,lx:HDX-14,ly:156,ra:1,rx:HDX+14,ry:156,burst:1},
-  adjust:{desk:0,turn:2,lean:1,tilt:3,ty:3,la:1,lx:HDX-40,ly:158,ra:1,rx:HDX+6,ry:112},
+  adjust:{desk:0,turn:2,lean:1,tilt:3,ty:3,la:1,lx:HDX-34,ly:188,ra:1,rx:HDX+6,ry:112},
   front:{desk:0,turn:0,lean:0,tilt:0,ty:3,la:1,lx:HDX+27,ly:142,ra:1,rx:HDX-27,ry:146},
-  sip:{desk:0,turn:0,lean:1,tilt:2,ty:3,la:1,lx:HDX-40,ly:158,ra:1,rx:HDX+22,ry:110},
+  sip:{desk:0,turn:0,lean:1,tilt:2,ty:3,la:1,lx:HDX-34,ly:188,ra:1,rx:HDX+22,ry:110},
   tap:{desk:0,turn:0,lean:3,tilt:3,ty:3,la:1,lx:HDX+2,ly:136,ra:1,rx:HDX+26,ry:140},
   away:{desk:0,turn:-8,lean:-1,tilt:6,ty:3,la:1,lx:HDX+27,ly:142,ra:1,rx:HDX-27,ry:146}},
  LAWYER:{
   smug:{turn:-6,lean:1,tilt:3,la:1,lx:HDX+25,ly:142,ra:1,rx:HDX-24,ry:146},
   cross:{turn:-9,lean:-3,tilt:-5,la:1,lx:HDX+26,ly:138,ra:1,rx:HDX-25,ry:144},
-  panic:{turn:-4,lean:4,tilt:5,ty:2,la:1,lx:HDX-30,ly:176,ra:1,rx:HDX+17,ry:44},
+  panic:{turn:-4,lean:4,tilt:5,ty:2,la:1,lx:HDX-28,ly:192,ra:1,rx:HDX+17,ry:44},
   plead:{turn:-5,lean:-2,tilt:-3,ty:0,la:1,lx:HDX+32,ly:118,ra:1,rx:HDX-30,ry:122},
-  despair:{turn:-3,lean:7,tilt:15,ty:7,la:1,lx:HDX-30,ly:178,ra:1,rx:HDX+30,ry:178},
-  stand:{turn:-6,lean:0,tilt:2,ty:1,la:1,lx:HDX-30,ly:176,ra:1,rx:HDX+30,ry:176},
+  despair:{turn:-3,lean:7,tilt:15,ty:7,la:1,lx:HDX-28,ly:192,ra:1,rx:HDX+28,ry:192},
+  stand:{turn:-6,lean:0,tilt:2,ty:1,la:1,lx:HDX-28,ly:192,ra:1,rx:HDX+28,ry:192},
   /* 거만·능글 계열: 팔짱 끼고 상체를 뒤로 젖힘 · 턱 괴기 · 머리 쓸어넘김 · 어깨 으쓱 · 검지 흔들기 · 손 휘휘 */
   lean:{turn:-7,lean:-3,tilt:-6,ty:-1,la:1,lx:HDX+28,ly:140,ra:1,rx:HDX-28,ry:144},
   lean2:{turn:-8,lean:-4,tilt:-4,ty:-1,la:1,lx:HDX+30,ly:138,ra:1,rx:HDX-30,ry:142},
@@ -535,20 +545,14 @@ function hdBust(el,key){const F=hdBuildFigure(key),cvs=document.createElement('c
   if(F.poseName==='sip'&&armR){const x=hr[0]-CXo,y=hr[1]-CYo;c.fillStyle='#2a1608';c.fillRect(x-6,y-10,12,12);c.fillStyle='#f4efe6';c.fillRect(x-5,y-9,10,10);c.fillStyle='#7a4a22';c.fillRect(x-5,y-9,10,3);c.fillStyle='#2a1608';c.fillRect(x+5,y-7,4,6);c.fillStyle='#f4efe6';c.fillRect(x+6,y-6,2,4);c.fillStyle='#ffffff88';c.fillRect(x-3,y-14,1,3);c.fillRect(x+1,y-15,1,4)}
   if((F.poseName==='watch'||F.poseName==='tap')&&armR){const x=hr[0]-CXo,y=hr[1]-CYo;c.fillStyle='#2a1608';c.fillRect(x-7,y-4,10,8);c.fillStyle='#e8c25a';c.fillRect(x-6,y-3,8,6);c.fillStyle='#fffbe8';c.fillRect(x-4,y-2,4,4);c.fillStyle='#2a1608';c.fillRect(x-3,y-1,1,2);c.fillRect(x-3,y,2,1)}
  if(cur.pl>.5){const x=hl[0]-CXo,y=hl[1]-CYo,a=cur.pa*Math.PI/180,len=17;c.lineCap='round';c.strokeStyle='#2a1020';c.lineWidth=6;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);c.stroke();c.strokeStyle=rgb(SK.base);c.lineWidth=3.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);c.stroke()}
-  if(cur.pr>.5&&armR){const x=hr[0]-CXo,y=hr[1]-CYo,K='#2a1020',B=rgb(SK.base),D=rgb(SK.sh||SK.base);c.save();c.translate(x,y);c.rotate(cur.pa*Math.PI/180);
-   /* 검지만 편 주먹: 외곽선 → 손등 → 말아 쥔 손가락 → 엄지 → 곧게 편 검지 (앞쪽이 +x) */
-   c.fillStyle=K;c.fillRect(-5,-4.4,9.4,9);c.fillRect(3.4,-3.8,10.2,3.6);c.fillRect(-2.6,-6,6,2.4);
-   c.fillStyle=B;c.fillRect(-4,-3.4,7.4,7);c.fillRect(-1.6,-5,4,2);c.fillRect(2,-2.8,10.6,2);
-   c.fillRect(3,-3.2,2.2,2.8);c.fillRect(-1.6,-3.8,4,1.6);   /* 이음매는 피부색으로 덮어 손과 한 덩어리로 */
-   c.fillStyle=D;c.fillRect(2.4,0,1.2,1.2);c.fillRect(2.4,1.6,1.2,1.2);c.fillRect(2.4,3,1.2,.8);c.fillRect(-4,2.8,7.4,.8);c.fillRect(5,-1,7,.5);
-   c.restore()}
+
   if(cur.burst>.03){const pk=F.key==='PROSECUTOR',x=hr[0]-CXo,y=(pk?Math.max(hr[1],162)+3:hr[1])-CYo,b=cur.burst;c.lineCap='butt';for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.3,r0=7+(1-b)*10,r1=r0+8+b*12;c.strokeStyle=i%2?'#fff':'#ffd23f';c.lineWidth=2;c.beginPath();c.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);c.lineTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);c.stroke()}}}
  function draw(){const tn=cur.turn,dT=Math.round(tn*.3),ty=Math.round(cur.ty);let ln=cur.lean,tl=cur.tilt,jx=0,jy=0;
   if(cur.doze>.02){ln+=Math.sin(t*1.5)*cur.doze;tl+=Math.sin(t*1.1)*cur.doze*.6}
   if(cur.jit>.02){jx=(Math.random()-.5)*cur.jit*2;jy=(Math.random()-.5)*cur.jit*2;tl+=(Math.random()-.5)*cur.jit}
   tctx.clearRect(0,0,tmp.width,tmp.height);const arms={};
   if(armL){const S=[SLx+dT,SYo+ty],r=ik2(S,[cur.lx+jx,cur.ly+jy]);arms.L={S:S,E:[r.ex,r.ey],H:[r.hx,r.hy]};hl=[r.hx,r.hy]}
-  if(armR){const S=[SRx+dT,SYo+ty],r=ik2(S,[cur.rx-jx,cur.ry+jy]);arms.R={S:S,E:[r.ex,r.ey],H:[r.hx,r.hy]};hr=[r.hx,r.hy];er=[r.ex,r.ey]}
+  if(armR){const S=[SRx+dT,SYo+ty],r=ik2(S,[cur.rx-jx,cur.ry+jy]);arms.R={S:S,E:[r.ex,r.ey],H:[r.hx,r.hy],pt:cur.pr>.5?cur.pa*Math.PI/180:null};hr=[r.hx,r.hy];er=[r.ex,r.ey]}
   F.render(tctx,{cx:CXo,cy:CYo,tilt:tl,lean:Math.round(ln),ty:ty,turn:tn,arms:(armL||armR)?arms:null});props();hdEnhance(tmp,cvs)}
  function tick(ts){raf=0;const dt=Math.min(.06,(ts-lastTs)/1000||.016);lastTs=ts;t+=dt;const k=1-Math.exp(-rate*dt);let mv=0;
   for(const n of NUM){const d=tgt[n]-cur[n];cur[n]+=d*k;mv=Math.max(mv,Math.abs(d))}
