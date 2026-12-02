@@ -103,7 +103,7 @@ G.scene.trial=(function(){
     try{
       /* p1 */
       const r1=await waitScene('p1',G.ai.call('p1',{name:run.case_name,history:run.history}),null);if(!alive)return;
-      const p1=G.script.normalizePhase1(r1.raw,run.history);run.p1=p1;run.facts=p1.facts;run.cards=G.script.makeCards(run.facts,p1.cards);run.sug1=G.ai.suggest({name:run.case_name,history:run.history,facts:run.facts,question:p1.question});if(r1.fallback&&C.AI_URL)G.ui.toast('📜 AI 법정이 붐벼서 이번 재판은 ‘준비된 대본’으로 진행됐어요. (선임비는 차감되지 않았습니다)');else ST.spendFee();
+      const c1={name:run.case_name,history:run.history};let p1;try{p1=G.script.normalizePhase1(r1.raw,run.history)}catch(e){console.warn('p1 대본 형식 오류, 예비 대본 사용',e);r1.fallback=true;p1=G.script.normalizePhase1(G.script.fallbackRaw('p1',c1),run.history)}run.p1=p1;run.facts=p1.facts;run.cards=G.script.makeCards(run.facts,p1.cards);run.sug1=G.ai.suggest({name:run.case_name,history:run.history,facts:run.facts,question:p1.question});if(r1.fallback&&C.AI_URL)G.ui.toast('📜 AI 법정이 붐벼서 이번 재판은 ‘준비된 대본’으로 진행됐어요. (선임비는 차감되지 않았습니다)');else ST.spendFee();
       const first=ST.data.profile.trials===0;run.first=first;run.guide=first&&!ST.data.story_seen;
       if(run.guide&&p1.steps.length>2)p1.steps.splice(2,0,{s:'LAWYER',t:'(작게 속삭이며) 의뢰인님, 첫 재판이시죠? 걱정 마세요. 검사님이 질문하시면 그때 변명하시면 돼요. 위쪽 게이지는 유죄 확률이니까, 100%가 되기 전에 막아 주세요!',c:'',e:'smug',g:0});
       const end1=G.script.gaugeWalk(p1.steps,run.gs,20,80);run.guilt=end1;run.g0=run.gs;run.ls_used=false;run.cut=false;
@@ -115,7 +115,7 @@ G.scene.trial=(function(){
       run.ex1=e1.text;run.stance1=e1.stance;run.timeout1=e1.timeout;
       /* p2 */
       const r2=await waitScene('p2',G.ai.call('p2',{name:run.case_name,history:run.history,facts:run.facts,tr1:TR(p1.steps),ex1:run.ex1,stance:run.stance1}),KEY(p1.steps));if(!alive)return;
-      const p2=G.script.normalizePhase2(r2.raw);let q=p2.quality;q=q==null?G.script.fallbackQuality(run.ex1):q;if(run.ex1.trim().length<10&&!run.timeout1)q=Math.min(q,20);else if(e1.typed&&q>20){q=Math.min(100,q+6);G.ui.toast('✍️ 직접 쓴 변명! 창의성 보너스')}
+      let p2;try{p2=G.script.normalizePhase2(r2.raw)}catch(e){console.warn('p2 대본 형식 오류, 예비 대본 사용',e);p2=G.script.normalizePhase2(G.script.fallbackRaw('p2',{name:run.case_name,history:run.history,facts:run.facts,tr1:TR(p1.steps),ex1:run.ex1,stance:run.stance1}))}let q=p2.quality;q=q==null?G.script.fallbackQuality(run.ex1):q;if(run.ex1.trim().length<10&&!run.timeout1)q=Math.min(q,20);else if(e1.typed&&q>20){q=Math.min(100,q+6);G.ui.toast('✍️ 직접 쓴 변명! 창의성 보너스')}
       const JPB=G.cfg.JUDGE_PROFILE.JUDGE.bonus,hit1=ST.unlocked('cast')&&e1.stance&&e1.stance===run.mood1&&!run.timeout1;if(hit1){ST.readHit(e1.stance);G.ui.toast('🎯 판사 읽기 적중! 게이지가 더 내려가요')}
       const itf1=itemFx(e1.item,e1.stance),g0=run.guilt,delta=G.script.gaugeDelta(q,run.stance1,run.timeout1)+(hit1?JPB:0)+itf1,rs=G.script.reactionSteps(run.stance1,q,run.timeout1);
       if(rs.length){const half=Math.round(delta/2);rs[0].g=half;if(rs.length>1)rs[1].g=delta-half}
@@ -139,10 +139,10 @@ G.scene.trial=(function(){
       /* 판결 */
       const r3=await waitScene('verdict',G.ai.call('verdict',{name:run.case_name,history:run.history,facts:run.facts,tr1:TR(p1.steps),tr2:TR(run.p2.steps),ls_text:run.ls_text||'',ex1:run.ex1,ex2:run.ex2,guilt:run.guilt,stance1:run.stance1,stance2:run.stance2,timeout2:run.timeout2,ls:!!run.ls_text,cut:run.cut}),KEY(steps2));if(!alive)return;
       const ctx={timeout2:!!run.timeout2,last_stand:!!run.ls_text,cut:!!run.cut,guilt:run.guilt};
-      run.verdict=G.script.normalizeVerdict(r3.raw,run.ex1,run.ex2,ctx);if(run.typed2&&run.verdict.score!=null)run.verdict.score=Math.min(100,run.verdict.score+5);run.verdict.gauge=[run.guilt,run.verdict.final_guilt];
+      const vctx={name:run.case_name,history:run.history,facts:run.facts,tr1:TR(p1.steps),tr2:TR(run.p2.steps),ls_text:run.ls_text||'',ex1:run.ex1,ex2:run.ex2,guilt:run.guilt,stance1:run.stance1,stance2:run.stance2,timeout2:run.timeout2,ls:!!run.ls_text,cut:run.cut};try{run.verdict=G.script.normalizeVerdict(r3.raw,run.ex1,run.ex2,ctx)}catch(e){console.warn('판결 형식 오류, 예비 판결 사용',e);run.verdict=G.script.normalizeVerdict(G.script.fallbackRaw('verdict',vctx),run.ex1,run.ex2,ctx)}run.verdict=run.verdict;if(run.typed2&&run.verdict.score!=null)run.verdict.score=Math.min(100,run.verdict.score+5);run.verdict.gauge=[run.guilt,run.verdict.final_guilt];
       const res=ST.finishTrial();
       await verdictScene(run.verdict,res);
-    }catch(e){console.error(e);if(alive){G.ui.toast('😴 재판 중 문제가 생겼어요. 로비로 돌아갑니다. (선임비는 차감되지 않았습니다)');T.exit()}}
+    }catch(e){console.error(e);if(alive){G.lastErr=String(e&&e.stack||e);try{localStorage.setItem('ibk_last_err',G.lastErr.slice(0,800))}catch(_){}G.ui.toast('😴 재판 중 문제가 생겼어요: '+String(e&&e.message||e).slice(0,60)+' · 로비로 돌아갑니다. (선임비는 차감되지 않았습니다)');T.exit()}}
   };
   const TR=steps=>(steps||[]).map(x=>({s:x.s,t:x.t}));
   const KEY=steps=>{const l=steps[steps.length-1];return l?({JUDGE:'JUDGE',PROSECUTOR:'P',LAWYER:'L'})[l.s]||'JUDGE':'JUDGE'};
