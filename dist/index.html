@@ -1908,13 +1908,22 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
   const hb=F._hb||(F._hb=document.createElement('canvas'));if(hb.width!==W+40){hb.width=W+40;hb.height=H}const bx=hb.getContext('2d');bx.imageSmoothingEnabled=false;bx.clearRect(0,0,hb.width,hb.height);
   const dh=(img,dx,dy)=>{dy=dy||0;if(Math.abs(tilt)<0.6)bx.drawImage(img,dx+20,dy);else{const t=Math.tan(tilt*Math.PI/180);for(let y=0;y<104;y++)bx.drawImage(img,0,y,W,1,dx+20+Math.round((96-y)*t),y+dy,W,1);bx.drawImage(img,0,104,W,H-104,dx+20,104+dy,W,H-104)}};
   if(Math.abs(yaw)<1.5&&Math.abs(pit)<.04){dh(headC,dF);dh(cv.hairF,dH);{const ov=F.ovFor(F.state.ov);if(ov)dh(ov,dF)}}
-  else{/* 고개 돌림·숙임·듦: 윤곽은 거의 그대로 두고 이목구비만 곡면을 따라 밀고 좁히며, 앞머리는 얼굴보다 덜 움직여 입체감을 낸다 */
-   const shF=shX*.62,shHr=shX*.5,sH=(1+sX)/2,fc=Math.round(st.eye_top)+12;
-   if(Math.abs(yaw)>9){const sg=yaw>0?-1:1,ex=Math.round(HDX+shF+sg*27*sX)-(sg>0?1:-1)*0,ey=fc-4,ol=R.ol,sk=R.skin;tfx.clearRect(0,0,W,H);const P=(x,y,w,h,c)=>{tfx.fillStyle='rgb('+c.join(',')+')';tfx.fillRect(x,y,w,h)};const d=sg;P(ex-2*d-(d>0?0:3)+(d>0?0:0),ey,5,9,ol);P(ex-1*d-(d>0?0:2),ey+1,3,7,sk.base);P(ex-(d>0?0:1)-(d>0?-1:0),ey+3,1,3,sk.sh);dh(tfC,0,pyo)}
-   tfx.clearRect(0,0,W,H);tfx.save();tfx.translate(HDX+shF,68);tfx.scale(sX,1);tfx.translate(-HDX,-68);tfx.drawImage(cv.face,0,0);tfx.restore();dh(tfC,dF,pyo);
-   tfx.clearRect(0,0,W,H);tfx.save();tfx.translate(HDX+shX,68+shY);tfx.scale(sX,sY);tfx.translate(-HDX,-68);tfx.drawImage(featC,0,0);{const ov=F.ovFor(F.state.ov);if(ov)tfx.drawImage(ov,0,0)}tfx.restore();dh(tfC,dF,pyo);
-   if(Math.abs(yaw)>12){const nx=HDX+Math.round(shX*1.15);tfx.clearRect(0,0,W,H);const nc=hdMix(R.skin.sh,R.ol,.35);tfx.fillStyle='rgb('+nc.join(',')+')';tfx.fillRect(nx,70,1,3);tfx.fillRect(nx+(yaw>0?1:-1),73,1,1);dh(tfC,dF,pyo)}
-   tfx.clearRect(0,0,W,H);tfx.save();tfx.translate(HDX+shHr,68);tfx.scale(sH,1);tfx.translate(-HDX,-68);tfx.drawImage(cv.hairF,0,0);tfx.restore();dh(tfC,0,Math.round(pit*2.5)+(pit>0?Math.round(pit*2):0))}
+  else{/* 고개 돌림·숙임·듦: 얼굴을 타원체로 보고 실제로 회전시킨다. 얼굴 윤곽(턱 포함)·이목구비·귀가 함께 돌아가고 앞머리는 얼굴보다 덜 움직인다 */
+   const G=F._geo||(F._geo=hdFaceGeo(cv.face)),yD=yaw,pD=pit*(pit>0?30:22),x0=G.x0,y0=G.y0,gw=G.w,gh=G.h,cxs=HDX,cys=G.cy;
+   /* 귀: 돌아간 반대쪽 뺨에 보인다. 얼굴 뒤에 먼저 깐다 */
+   {tfx.clearRect(0,0,W,H);const r=Math.PI/180,cY=Math.cos(yD*r),sY=Math.sin(yD*r),cP=Math.cos(pD*r),sP=Math.sin(pD*r);let any=false;
+    [-1,1].forEach(sd=>{const nx0=sd*1.0,ny0=.12,y1=ny0,z0=0,xr=nx0*cY+z0*sY,zr=-nx0*sY+z0*cY,yr2=y1*cP+zr*sP,zr2=-y1*sP+zr*cP;if(zr2<.08)return;any=true;
+     const ex=Math.round(cxs+xr*G.a+sd*1),ey=Math.round(cys+yr2*G.b-3),w=Math.max(2,Math.round(4*Math.abs(zr2)+1)),dd=sd;
+     tfx.fillStyle='rgb('+R.ol.join(',')+')';tfx.fillRect(ex-(dd>0?0:w),ey,w+1,9);tfx.fillStyle='rgb('+R.skin.base.join(',')+')';tfx.fillRect(ex-(dd>0?0:w-1),ey+1,Math.max(1,w-1),7);tfx.fillStyle='rgb('+R.skin.sh.join(',')+')';tfx.fillRect(ex-(dd>0?0:w-1),ey+3,1,3)});
+    if(any)dh(tfC,0,0)}
+   const fI=F._faceImg||(F._faceImg=cv.face.getContext('2d').getImageData(x0,y0,gw,gh)),oI=tfx.createImageData(gw,gh);
+   hdWarp(fI,oI,x0,y0,gw,gh,cxs,cys,G.a,G.b,yD,pD);tfx.clearRect(0,0,W,H);tfx.putImageData(oI,x0,y0);dh(tfC,0,0);
+   /* 이목구비(+눈썹 겹침)도 같은 회전 */
+   {const ov=F.ovFor(F.state.ov),tc=F._ftmp||(F._ftmp=document.createElement('canvas'));tc.width=W;tc.height=H;const tx=tc.getContext('2d');tx.drawImage(featC,0,0);if(ov)tx.drawImage(ov,0,0);
+    const sI=tx.getImageData(x0,y0,gw,gh),o2=tfx.createImageData(gw,gh);hdWarp(sI,o2,x0,y0,gw,gh,cxs,cys,G.a,G.b,yD,pD);tfx.clearRect(0,0,W,H);tfx.putImageData(o2,x0,y0);dh(tfC,0,0)}
+   /* 코: 돌아간 각도에서 콧날 그림자 */
+   if(Math.abs(yaw)>10){const r=Math.PI/180,cY=Math.cos(yD*r),sY=Math.sin(yD*r),cP=Math.cos(pD*r),sP=Math.sin(pD*r),zr0=1,xr=sY,y1=.1,zr=cY,yr2=y1*cP+zr*sP*(1),nx=Math.round(cxs+xr*G.a*.95),ny=Math.round(cys+(.12*cP+.6*sP)*G.b+2);tfx.clearRect(0,0,W,H);tfx.fillStyle='rgb('+hdMix(R.skin.sh,R.ol,.4).join(',')+')';tfx.fillRect(nx,ny,1,3);tfx.fillRect(nx+(yaw>0?1:-1),ny+3,1,1);dh(tfC,0,0)}
+   tfx.clearRect(0,0,W,H);tfx.save();tfx.translate(HDX+shX*.5,68);tfx.scale((1+sX)/2,1);tfx.translate(-HDX,-68);tfx.drawImage(cv.hairF,0,0);tfx.restore();{const pr=pD*Math.PI/180;dh(tfC,0,Math.round(G.b*(-.7*Math.cos(pr)+.71*Math.sin(pr)+.7)*.9))}}
   {const py=ty+lean-cy+96;ctx.save();ctx.translate(HDX-cx,py);ctx.scale(HK,HK);ctx.translate(-(HDX-cx),-py);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(hb,-cx-20,ty+lean-cy);ctx.restore();ctx.imageSmoothingEnabled=false}
   if(o.arms){const cw=o.cw||W,ch=o.ch||H;F._arc=F._arc||{};
    ['L','R'].forEach(k=>{const a=o.arms[k];if(!a)return;const pts=[a.S,a.E,a.H].map(q=>[q[0]-cx,q[1]-cy]),xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),
@@ -1991,6 +2000,13 @@ const HD_POSES={
   wave:{turn:-6,lean:-4,tilt:-6,ty:0,la:1,lx:HDX+28,ly:142,ra:1,rx:HDX-46,ry:98}}};
 HD_POSES.LAWYER.main=HD_POSES.LAWYER.smug;
 const HD_BASE_POSE={tilt:0,lean:0,ty:0,turn:0,pitch:0,yaw:0,desk:0,docs:0,gv:0,gon:0,pl:0,pa:0,pr:0,doze:0,jit:0};
+function hdFaceGeo(cvs){const w=cvs.width,h=cvs.height,d=cvs.getContext('2d').getImageData(0,0,w,h).data;let x0=w,x1=0,y0=h,y1=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ const wp=[];for(let y=y0;y<=y1;y++){let l=w,r=0;for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>0){if(x<l)l=x;r=x}wp.push(r-l+1)}
+ const a=(x1-x0)/2+2,cyy=(y0+y1)/2,b=(y1-y0)/2+2;return {wp:wp,fy0:y0,fy1:y1,x0:Math.max(0,Math.floor(HDX-a-6)),y0:Math.max(0,Math.floor(y0-4)),w:Math.min(w,Math.ceil(a*2+12)),h:Math.min(h-Math.max(0,Math.floor(y0-4)),Math.ceil(b*2+8)),a:a,b:b,cy:cyy}}
+/* 타원체 역회전 샘플링: 회전된 얼굴의 각 화소가 원본 어느 점인지 거꾸로 찾는다(구멍 없음). yaw>0=오른쪽으로 돌림, pitch>0=숙임 */
+function hdWarp(S,D,x0,y0,w,h,cx,cy,a,b,yaw,pit){const r=Math.PI/180,cY=Math.cos(yaw*r),sY=Math.sin(yaw*r),cP=Math.cos(pit*r),sP=Math.sin(pit*r),sd=S.data,dd=D.data;
+ for(let y=0;y<h;y++){const ny=(y+y0-cy)/b;for(let x=0;x<w;x++){const nx=(x+x0-cx)/a,r2=nx*nx+ny*ny;if(r2>1)continue;const nz=Math.sqrt(1-r2),y1=ny*cP-nz*sP,z1=ny*sP+nz*cP,xs=nx*cY-z1*sY,z0=nx*sY+z1*cY;if(z0<0)continue;
+  const sx=Math.round(cx+xs*a-x0),sy=Math.round(cy+y1*b-y0);if(sx<0||sy<0||sx>=w||sy>=h)continue;const si=(sy*w+sx)*4;if(sd[si+3]===0)continue;const di=(y*w+x)*4;dd[di]=sd[si];dd[di+1]=sd[si+1];dd[di+2]=sd[si+2];dd[di+3]=sd[si+3]}}}
 function hdBust(el,key){const F=hdBuildFigure(key),cvs=document.createElement('canvas');cvs.width=348;cvs.height=400;cvs.className='hdc';el.appendChild(cvs);const ctx=cvs.getContext('2d');
  const tmp=document.createElement('canvas');tmp.width=174;tmp.height=200;const tctx=tmp.getContext('2d',{willReadFrequently:true});tctx.imageSmoothingEnabled=false;
  const sd=F.style,CXo=13,CYo=3,SLx=HDX-sd.shoulder_dx,SRx=HDX+sd.shoulder_dx,SYo=sd.shoulder_y,JD=(F.key==='JUDGE'),L1=JD?41:46,L2=JD?37:41,REST={L:[SLx-4,SYo+64],R:[SRx+4,SYo+64]};
