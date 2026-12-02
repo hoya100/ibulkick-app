@@ -169,7 +169,7 @@ G.engine.Director=(function(){
     await G.sleep(changedCam?Math.min(lk,900)+Math.round(gap*.6):gap);if(my!==token)return 'aborted';
     if(role&&laugh){const ok=await D.laughHold(role,my);if(my!==token)return 'aborted';if(ok){D.setExpr(role,exprFor(st));tp.wobble=true;tp.m*=1.1}}
     if(role&&stum){const ok=await D.stumbleRun(role,st,my);if(my!==token)return 'aborted';if(ok)tp.m*=.92}
-    if(role){D.runCombo(role,pk);if(role==='LAWYER'&&st.pale){const F=S.figs[role];if(F){F.state.fx=(F.state.fx?F.state.fx+',':'')+'pale'+Math.min(3,st.pale)}}if(st.c&&G.data.cast[role].shout){await D.shout(st.c);if(my!==token)return 'aborted'}}
+    if(role){D.runCombo(role,pk);if(st.c&&G.data.cast[role].shout){await D.shout(st.c);if(my!==token)return 'aborted'}}
     if(st.gv!=null&&o.onGauge)o.onGauge(st.gv,st);
     if(role){D.talk(role,true);D.emote(role,(EXPR()[exprFor(st)]||{}).icon)}
     await dl.type(st.t,tp);D.talk(role,false);if(imm&&my===token){await D.immerseEnd(role,st,my);if(my!==token)return 'aborted'}if(rush&&my===token){const F=S.figs[role];D.setExpr(role,exprFor(st));if(F)F.setJit(0)}if(my!==token)return 'aborted';return 'ok'}

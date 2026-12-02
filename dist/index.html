@@ -1855,7 +1855,6 @@ function hdPaintFx(px,R,st,n){const yt=st.eye_top,yb=yt+st.eye_h,sk=R.skin,WT=[2
  if(n==='blush')[-1,1].forEach(s=>{const cx=HDX+s*19,cy=yb+5,c=hdMix(sk.base,[244,110,128],.55);for(let k=0;k<3;k++)for(let j=0;j<3;j++)px.put(cx-4+k*3+j,cy+2-j,c)});
  if(n==='tears')[-1,1].forEach(s=>{const x=HDX+s*17;for(let dx=-5;dx<=5;dx++)px.put(HDX+s*14+dx,yb-1,[190,226,255]);for(let y=yb;y<yb+10;y++){px.put(x,y,BL);px.put(x+s,y,y%3===0?WT:[190,226,255])}px.put(x,yb+2,WT);px.put(x-s,yb+10,B2);px.put(x,yb+10,BL);px.put(x,yb+11,B2);px.put(x-s,yb+11,BL)});
  if(n==='sweat'){const x=HDX+28,y=yt-6;px.put(x,y,B2);[[x-1,y+1],[x,y+1],[x+1,y+1],[x-1,y+2],[x,y+2],[x+1,y+2],[x-1,y+3],[x,y+3],[x+1,y+3],[x,y+4]].forEach(q=>px.put(q[0],q[1],BL));px.put(x-1,y+2,WT);px.put(x,y+4,B2)}
- if(/^pale[123]$/.test(n)){const lv=+n[4],y0=yt-16,len=[0,16,yb-y0+1,yb-y0+10][lv],c1=[122,134,206],c2=hdMix(sk.base,[160,170,226],.5);for(let x=HDX-21,i=0;x<=HDX+21;x+=6,i++){const L=len-(i%2)*3-(Math.abs(x-HDX)>14?3:0);for(let j=0;j<L;j++)px.put(x+((j/7)|0)*(x<HDX?-1:x>HDX?1:0),y0+j,j>L-4?c2:c1)}}
  if(n==='shade'){const c=[52,38,72],cy=(yt+yb)/2+4,ry=(yb-yt)/2+9,rx=24;for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++){const t=(y-cy)/ry;if(Math.abs(t)>1)continue;const hw=rx*Math.sqrt(1-t*t);for(let x=Math.ceil(HDX-hw);x<=HDX+hw;x++){const d=hw-Math.abs(x-HDX);if(d<6&&(x+y)%2)continue;if(d<3&&(x+y)%4)continue;px.put(x,y,c)}}}
  if(n==='bite'){for(let x=HDX-4;x<=HDX+4;x++){px.put(x,75,[250,248,244]);px.put(x,76,[236,232,228])}for(let x=HDX-5;x<=HDX+5;x++){px.put(x,77,hdMix(R.mouth,[235,120,130],.5));px.put(x,78,R.mouth)}}
  if(n==='vein'){const x=HDX-24,y=yt-13,c=[214,48,60],d=hdMix(c,R.ol,.4);[[0,0],[1,0],[2,0],[0,1],[0,2],[1,1],[3,1],[4,1],[4,2],[3,2],[3,3],[1,3],[2,4],[3,4],[4,4]].forEach(q=>px.put(x+q[0],y+q[1],q[0]+q[1]===2?d:c))}}
@@ -2790,7 +2789,7 @@ G.engine.Director=(function(){
     await G.sleep(changedCam?Math.min(lk,900)+Math.round(gap*.6):gap);if(my!==token)return 'aborted';
     if(role&&laugh){const ok=await D.laughHold(role,my);if(my!==token)return 'aborted';if(ok){D.setExpr(role,exprFor(st));tp.wobble=true;tp.m*=1.1}}
     if(role&&stum){const ok=await D.stumbleRun(role,st,my);if(my!==token)return 'aborted';if(ok)tp.m*=.92}
-    if(role){D.runCombo(role,pk);if(role==='LAWYER'&&st.pale){const F=S.figs[role];if(F){F.state.fx=(F.state.fx?F.state.fx+',':'')+'pale'+Math.min(3,st.pale)}}if(st.c&&G.data.cast[role].shout){await D.shout(st.c);if(my!==token)return 'aborted'}}
+    if(role){D.runCombo(role,pk);if(st.c&&G.data.cast[role].shout){await D.shout(st.c);if(my!==token)return 'aborted'}}
     if(st.gv!=null&&o.onGauge)o.onGauge(st.gv,st);
     if(role){D.talk(role,true);D.emote(role,(EXPR()[exprFor(st)]||{}).icon)}
     await dl.type(st.t,tp);D.talk(role,false);if(imm&&my===token){await D.immerseEnd(role,st,my);if(my!==token)return 'aborted'}if(rush&&my===token){const F=S.figs[role];D.setExpr(role,exprFor(st));if(F)F.setJit(0)}if(my!==token)return 'aborted';return 'ok'}
