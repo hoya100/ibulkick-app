@@ -1973,10 +1973,11 @@ function hdBust(el,key){const F=hdBuildFigure(key),cvs=document.createElement('c
  if(cur.pl>.5){const x=hl[0]-CXo,y=hl[1]-CYo,a=cur.pa*Math.PI/180,len=17;c.lineCap='round';c.strokeStyle='#2a1020';c.lineWidth=6;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);c.stroke();c.strokeStyle=rgb(SK.base);c.lineWidth=3.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);c.stroke()}
   if(cur.pr>.5&&armR){const x=hr[0]-CXo,y=hr[1]-CYo,K='#2a1020',B=rgb(SK.base),D=rgb(SK.sh||SK.base);c.save();c.translate(x,y);c.rotate(cur.pa*Math.PI/180);
    /* 검지만 편 주먹: 외곽선 → 손등 → 말아 쥔 손가락 → 엄지 → 곧게 편 검지 (앞쪽이 +x) */
-   c.fillStyle=K;c.fillRect(-5,-4.4,9,9);c.fillRect(3,-3.8,10.5,3.8);c.fillRect(-2.6,-6,6,2.4);
-   c.fillStyle=B;c.fillRect(-4,-3.4,7,7);c.fillRect(3,-2.8,9.5,2);c.fillRect(-1.6,-5,4,1.6);
-   c.fillStyle=D;c.fillRect(2,-0.6,1.6,1.4);c.fillRect(2,1,1.6,1.4);c.fillRect(2,2.6,1.6,1.2);c.fillRect(-4,2.4,7,1.2);c.fillRect(3,-1.2,9.5,.6);
-   c.fillStyle=K;c.fillRect(12.5,-2.8,1,2);c.restore()}
+   c.fillStyle=K;c.fillRect(-5,-4.4,9.4,9);c.fillRect(3.4,-3.8,10.2,3.6);c.fillRect(-2.6,-6,6,2.4);
+   c.fillStyle=B;c.fillRect(-4,-3.4,7.4,7);c.fillRect(-1.6,-5,4,2);c.fillRect(2,-2.8,10.6,2);
+   c.fillRect(3,-3.2,2.2,2.8);c.fillRect(-1.6,-3.8,4,1.6);   /* 이음매는 피부색으로 덮어 손과 한 덩어리로 */
+   c.fillStyle=D;c.fillRect(2.4,0,1.2,1.2);c.fillRect(2.4,1.6,1.2,1.2);c.fillRect(2.4,3,1.2,.8);c.fillRect(-4,2.8,7.4,.8);c.fillRect(5,-1,7,.5);
+   c.restore()}
   if(cur.burst>.03){const pk=F.key==='PROSECUTOR',x=hr[0]-CXo,y=(pk?Math.max(hr[1],162)+3:hr[1])-CYo,b=cur.burst;c.lineCap='butt';for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.3,r0=7+(1-b)*10,r1=r0+8+b*12;c.strokeStyle=i%2?'#fff':'#ffd23f';c.lineWidth=2;c.beginPath();c.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);c.lineTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);c.stroke()}}}
  function draw(){const tn=cur.turn,dT=Math.round(tn*.3),ty=Math.round(cur.ty);let ln=cur.lean,tl=cur.tilt,jx=0,jy=0;
   if(cur.doze>.02){ln+=Math.sin(t*1.5)*cur.doze;tl+=Math.sin(t*1.1)*cur.doze*.6}
