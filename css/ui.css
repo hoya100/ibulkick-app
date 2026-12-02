@@ -428,6 +428,7 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 /* ===== 글꼴·대사창·효과음 글자 개선 ===== */
 :root{--f-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;--f-serif:"AppleMyungjo","Noto Serif KR","Noto Serif CJK KR","Batang","Nanum Myeongjo",serif}
 .dlg .rest{visibility:hidden}
+.dlg .sfxt{opacity:.62;font-style:italic}
 .dlg:before{background:linear-gradient(#f6dc8e,#9a6b22)}
 .dlg:after{background:linear-gradient(rgba(54,24,18,.97),rgba(28,10,10,.98))}
 .dlg .tag{background:linear-gradient(#f2d36e,#b98a28);color:#2a1206;font:900 15px var(--f-serif);letter-spacing:1.5px;text-shadow:0 1px 0 #fff6c8aa}
