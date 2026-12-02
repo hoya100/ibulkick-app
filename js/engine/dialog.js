@@ -10,7 +10,7 @@ G.engine.dialog=(function(){
   D.isTyping=()=>typing;
   /* tp={m,p} 말속도·쉼 배수. tp.rush={cut,hold,from,to,after,beats,onCut,onResume}: 천천히 시작해 점점 빨라지다가 cut 글자에서 hold(ms) 동안 멈추고(눈 감고 한숨),
      이후 한 톤 낮춘 속도(after배)로 재시작해 서서히 원래 속도로 돌아온다. */
-  D.type=function(text,tp,sfx){tp=tp||{m:1,p:1};if(!box)D.show();return new Promise(res=>{typing=true;full=text;resolve=res;let k=0;txt.textContent='';arrow.style.visibility='hidden';const base=D.speed*tp.m,R=tp.rush||null;let cutDone=false;
+  D.type=function(text,tp,sfx){tp=tp||{m:1,p:1};if(!box)D.show();return new Promise(res=>{typing=true;full=text;resolve=res;let k=0;txt.textContent='';arrow.style.visibility='hidden';const base=D.speed*tp.m,R=tp.rush||null;let cutDone=false;if(tp.wobble){txt.classList.add('wob');setTimeout(()=>txt.classList.remove('wob'),650)}
     const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
     const fac=()=>{if(!R)return 1;if(k<R.cut){const q=k/R.cut;return R.from+(R.to-R.from)*q*q}if(!cutDone)return R.to;const q=Math.min(1,(k-R.cut)/14);return R.after+(1-R.after)*q};
     const step=()=>{k++;txt.innerHTML=esc(text.slice(0,k))+'<span class="rest">'+esc(text.slice(k))+'</span>';txt.scrollTop=txt.scrollHeight;const f=fac();

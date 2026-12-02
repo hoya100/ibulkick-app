@@ -31,6 +31,8 @@ G.data.combos={
  j_sleep:[{d:0,pose:'sigh',rate:6,sfx:'sigh'},{d:850,pose:'sleep',rate:10,expr:'asleep',look:'JSLEEP',thud:1,flinch:.3}],
  p_rush:[{d:0,pose:'ask',rate:5}],
  p_calm:[{d:0,expr:'steady',jit:0},{d:260,pose:'adjust',rate:6,sfx:'sigh'}],
+ p_cough:[{d:0,pose:'adjust',rate:6,expr:'impatient'}],
+ p_csip:[{d:0,pose:'sip',rate:7,expr:'impatient'}],
  p_front:[{d:0,pose:'front',rate:5,expr:'stare'}],
  p_sip:[{d:0,pose:'sip',rate:6,expr:'stare'},{d:2300,pose:'front',rate:5,expr:'stare'}],
  p_tap:[{d:0,pose:'tap',rate:9,expr:'impatient'},{d:380,pose:'tap',rate:30,expr:'impatient',over:{ly:126}},{d:560,pose:'tap',rate:30,expr:'impatient',over:{ly:137}},{d:740,pose:'tap',rate:30,expr:'impatient',over:{ly:126}},{d:920,pose:'tap',rate:30,expr:'impatient',over:{ly:137}},{d:1100,pose:'tap',rate:30,expr:'impatient',over:{ly:126}},{d:1280,pose:'tap',rate:30,expr:'impatient',over:{ly:137}},{d:2200,pose:'front',rate:5,expr:'stare'}],
@@ -48,4 +50,4 @@ G.data.tempo={
 };
 
 /* 지문 전용 표정(시선 내리기·하품) — 표정 표에 덧붙인다 */
-if(G.data.expr){G.data.expr.stare={label:'정면',mouth:'flat',brow:1,lid:.05,gx:0,gy:0,fx:[]};G.data.expr.impatient={label:'재촉',mouth:'flat',brow:2,lid:.3,gx:0,gy:0,fx:[]};G.data.expr.glance={label:'힐끗',mouth:'flat',brow:0,lid:.45,gx:-3,gy:3,fx:[]};G.data.expr.steady={label:'숨 고르기',mouth:'flat',brow:2,lid:1,gx:0,gy:0,fx:[]};G.data.expr.yawn={label:'하품',mouth:'open',brow:2,lid:1,gx:0,gy:0,fx:[]}}
+if(G.data.expr){G.data.expr.stare={label:'정면',mouth:'flat',brow:1,lid:.05,gx:0,gy:0,fx:[]};G.data.expr.impatient={label:'재촉',mouth:'flat',brow:2,lid:.3,gx:0,gy:0,fx:[]};G.data.expr.glance={label:'힐끗',mouth:'flat',brow:0,lid:.45,gx:-3,gy:3,fx:[]};G.data.expr.suppress={label:'웃음 참기',mouth:'smile',brow:1,lid:.3,gx:3,gy:1,fx:['blush']};G.data.expr.steady={label:'숨 고르기',mouth:'flat',brow:2,lid:1,gx:0,gy:0,fx:[]};G.data.expr.yawn={label:'하품',mouth:'open',brow:2,lid:1,gx:0,gy:0,fx:[]}}

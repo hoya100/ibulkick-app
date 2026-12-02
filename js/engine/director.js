@@ -113,18 +113,33 @@ G.engine.Director=(function(){
       beats:[{k:Math.max(2,Math.round(cut*.55)),fn:()=>{D.setExpr(role,'angry');F.pose({lean:8,ty:5,turn:5},{rate:5});F.setJit(.14)}}],
       onCut:()=>{D.talk(role,false);D.runCombo(role,'p_calm')},
       onResume:()=>{D.setExpr(role,exprFor(st));F.pose('main',{rate:5});D.talk(role,true)}}};
+  /* ---- 차냉정 웃음 참기: 한유리의 어이없는 반박 직후, 말을 시작하기 전에 잠깐 ①멈춤 ②입꼬리 씰룩+시선 돌림 ③헛기침 등으로 수습 ④첫 글자가 살짝 떨리다 평소 톤 ---- */
+  let LAUGHN=-9,LASTCOV='';
+  const COVERS=[{k:'cough',t:'…크흠.',combo:'p_cough'},{k:'sip',t:'(커피를 한 모금 마시며)',combo:'p_csip'},{k:'tie',t:'(넥타이를 고쳐 매며)',combo:'p_adjust'},{k:'papers',t:'(서류를 탁탁 정리하며)',combo:'p_adjust'}];
+  D.laughFor=function(role,st,n,steps,pk,rush){if(role!=='PROSECUTOR'||st.laugh===false||rush||pk==='p_panic')return false;
+    const pv=n>0?steps[n-1]:null;if(!pv||pv.s!=='LAWYER')return false;
+    if(st.laugh===true)return true;
+    const funny=pv.c==='S'||/ㅋ|웃|농담|터무니|말도 안|독창|기발|귀엽/.test(String(pv.t||''));
+    if(!funny||n-LAUGHN<5||Math.random()>.4)return false;LAUGHN=n;return true};
+  D.laughHold=async function(role,my){const F=S.figs[role],dl=G.engine.dialog;if(!F)return false;
+    D.setExpr(role,'suppress');let on=true;const iv=setInterval(()=>{on=!on;F.state.mouth=on?'smile':'flat';F.redraw()},150);
+    await G.sleep(800);clearInterval(iv);if(my!==token)return false;
+    const o=COVERS.filter(c=>c.k!==LASTCOV),c=o[Math.floor(Math.random()*o.length)];LASTCOV=c.k;
+    D.runCombo(role,c.combo);await dl.type(c.t,{m:1.1,p:1},false);if(my!==token)return false;await G.sleep(650);if(my!==token)return false;
+    F.pose('main',{rate:5});return true};
   /* ---- 한 줄 실행 ---- */
   async function showStep(st,n,steps,o){const my=token,role=st.s&&st.s!=='N'?st.s:null,dl=G.engine.dialog;
     dl.setName(role?G.data.cast[role].name:'—',!role);dl.clear();
-    let lk=0,pk=null,rush=null;
+    let lk=0,pk=null,rush=null,laugh=false;
     if(role){curRole=role;
       if(st.cam!==false)lk=D.look(st.cam||KEY[role]);
       applyExpr(role,st);if(o.mode==='verdict'&&o.card){const gr=o.card.ruling==='유죄';if(S.figs.LAWYER&&role!=='LAWYER')D.setExpr('LAWYER',gr?'tears':(o.card.ruling==='무죄'?'smirk':'neutral'));if(gr&&role==='PROSECUTOR')D.setExpr('PROSECUTOR','neutral')}S.stageEl.classList.toggle('rv',!!st.rv);const v=G.$('vig');if(v&&!(o&&o.keepVig)){v.style.transition='opacity .9s';v.style.opacity=st.rv?.4:0}
-      clearCH();D.basePose(role);pk=D.chooseCombo(st,n,steps,o.mode,o.card);rush=D.rushFor(role,st,n,pk,steps);if(rush)pk='p_rush';
+      clearCH();D.basePose(role);pk=D.chooseCombo(st,n,steps,o.mode,o.card);rush=D.rushFor(role,st,n,pk,steps);if(rush)pk='p_rush';laugh=D.laughFor(role,st,n,steps,pk,rush);
       if(st.k==='act2'){D.hit();D.actTitle('제 2 막','변명 공방 & 최후 심문')}}
     const tp=D.tempoFor(role||'JUDGE',pk,st);if(rush)tp.rush=rush;const prev=n>0?(steps[n-1].t||''):'',slow=/…\s*$/.test(prev)?1.5:1,gap=Math.round(tp.gap*slow);
     const changedCam=lk>0&&role!==o._last;o._last=role;
     await G.sleep(changedCam?Math.min(lk,900)+Math.round(gap*.6):gap);if(my!==token)return 'aborted';
+    if(role&&laugh){const ok=await D.laughHold(role,my);if(my!==token)return 'aborted';if(ok){D.setExpr(role,exprFor(st));tp.wobble=true;tp.m*=1.1}}
     if(role){D.runCombo(role,pk);if(st.c&&G.data.cast[role].shout){await D.shout(st.c);if(my!==token)return 'aborted'}}
     if(st.gv!=null&&o.onGauge)o.onGauge(st.gv,st);
     if(role){D.talk(role,true);D.emote(role,(EXPR()[exprFor(st)]||{}).icon)}
