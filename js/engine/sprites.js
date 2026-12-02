@@ -484,6 +484,7 @@ function hdEnhance(src,dst){const w=src.width,h=src.height,sd=src.getContext('2d
 const HD_POSES={
  JUDGE:{
   main:{docs:.6,ty:12,lean:3,tilt:4,turn:-3,doze:2.4,la:1,lx:HDX-38,ly:190,ra:1,rx:HDX+38,ry:190},
+  immerse:{docs:.6,ty:16,lean:10,tilt:5,turn:-3,jit:.1,la:1,lx:HDX-38,ly:190,ra:1,rx:HDX+14,ry:148},
   sigh:{docs:.6,ty:14,lean:7,tilt:7,turn:-3,doze:.9,la:1,lx:HDX-38,ly:190,ra:1,rx:HDX+20,ry:64},
   sleep:{docs:1,desk:1,ty:22,lean:70,tilt:8,turn:-2,la:1,lx:HDX-30,ly:166,ra:1,rx:HDX+30,ry:166},
   gavUp:{docs:.5,desk:1,ty:0,lean:-3,tilt:-3,turn:-4,la:1,lx:HDX-46,ly:150,ra:1,rx:HDX+56,ry:78,gon:1,gv:24},

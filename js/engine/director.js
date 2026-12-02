@@ -127,23 +127,39 @@ G.engine.Director=(function(){
     const o=COVERS.filter(c=>c.k!==LASTCOV),c=o[Math.floor(Math.random()*o.length)];LASTCOV=c.k;
     D.runCombo(role,c.combo);await dl.type(c.t,{m:1.1,p:1},false);if(my!==token)return false;await G.sleep(650);if(my!==token)return false;
     F.pose('main',{rate:5});return true};
+  /* ---- 서판결 과몰입: 감정적인 대목에서 ①핵심을 짚다가 ②말이 빨라지고 글자가 작고 흐려지는 혼잣말 ③고개·시선을 숙이고 서류에 몰두 ④문득 눈치채고 끊김 ⑤뻘쭘하게 수습 ---- */
+  let IMMN=-9,LASTAWK=-1;
+  const AWK=['(헛기침) …계속하세요.','…크흠. 계속하시죠.','(보리차를 한 모금 마시며) …못 들은 걸로 하세요.','…아무튼, 계속하세요.'];
+  const EMO=/눈물|울었|울음|우는|억울|미안|속상|힘들|외로|혼자|서러|슬프|후회|부끄|떨리|펑펑/;
+  D.immerseFor=function(role,st,n,steps,pk){if(role!=='JUDGE'||st.immerse===false||st.c||st.pose||dirCombo(st,'J'))return null;
+    const t=String(st.t||''),L=t.length;if(L<44)return null;
+    if(st.immerse!==true){const ctx=((steps[n-1]&&steps[n-1].t)||'')+t,emo=EMO.test(ctx);if(n-IMMN<6)return null;if(Math.random()>(emo?.5:.1))return null}
+    let from=0;for(let i=Math.floor(L*.25);i<Math.floor(L*.65);i++){if(/[.!?…]/.test(t[i])&&!/[.!?…]/.test(t[i+1]||'')){from=i+1;break}}
+    if(!from)for(let i=Math.floor(L*.3);i<Math.floor(L*.6);i++){if(/[,，]/.test(t[i])){from=i+1;break}}
+    if(!from)from=Math.floor(L*.45);IMMN=n;
+    return {from:from,fast:.42,onStart:()=>D.runCombo(role,'j_absorb')}};
+  D.immerseEnd=async function(role,st,my){const dl=G.engine.dialog;
+    await G.sleep(450);if(my!==token)return;D.runCombo(role,'j_aware');await G.sleep(750);if(my!==token)return;
+    await waitTap();if(my!==token)return;
+    let k=Math.floor(Math.random()*AWK.length);if(k===LASTAWK)k=(k+1)%AWK.length;LASTAWK=k;
+    dl.clear();D.runCombo(role,'j_awk');await dl.type(AWK[k],{m:1.5,p:1.4});if(my!==token)return;D.setExpr(role,exprFor(st))};
   /* ---- 한 줄 실행 ---- */
   async function showStep(st,n,steps,o){const my=token,role=st.s&&st.s!=='N'?st.s:null,dl=G.engine.dialog;
     dl.setName(role?G.data.cast[role].name:'—',!role);dl.clear();
-    let lk=0,pk=null,rush=null,laugh=false;
+    let lk=0,pk=null,rush=null,laugh=false,imm=null;
     if(role){curRole=role;
       if(st.cam!==false)lk=D.look(st.cam||KEY[role]);
       applyExpr(role,st);if(o.mode==='verdict'&&o.card){const gr=o.card.ruling==='유죄';if(S.figs.LAWYER&&role!=='LAWYER')D.setExpr('LAWYER',gr?'tears':(o.card.ruling==='무죄'?'smirk':'neutral'));if(gr&&role==='PROSECUTOR')D.setExpr('PROSECUTOR','neutral')}S.stageEl.classList.toggle('rv',!!st.rv);const v=G.$('vig');if(v&&!(o&&o.keepVig)){v.style.transition='opacity .9s';v.style.opacity=st.rv?.4:0}
-      clearCH();D.basePose(role);pk=D.chooseCombo(st,n,steps,o.mode,o.card);rush=D.rushFor(role,st,n,pk,steps);if(rush)pk='p_rush';laugh=D.laughFor(role,st,n,steps,pk,rush);
+      clearCH();D.basePose(role);pk=D.chooseCombo(st,n,steps,o.mode,o.card);rush=D.rushFor(role,st,n,pk,steps);if(rush)pk='p_rush';laugh=D.laughFor(role,st,n,steps,pk,rush);imm=D.immerseFor(role,st,n,steps,pk);
       if(st.k==='act2'){D.hit();D.actTitle('제 2 막','변명 공방 & 최후 심문')}}
-    const tp=D.tempoFor(role||'JUDGE',pk,st);if(rush)tp.rush=rush;const prev=n>0?(steps[n-1].t||''):'',slow=/…\s*$/.test(prev)?1.5:1,gap=Math.round(tp.gap*slow);
+    const tp=D.tempoFor(role||'JUDGE',pk,st);if(rush)tp.rush=rush;if(imm)tp.mut=imm;const prev=n>0?(steps[n-1].t||''):'',slow=/…\s*$/.test(prev)?1.5:1,gap=Math.round(tp.gap*slow);
     const changedCam=lk>0&&role!==o._last;o._last=role;
     await G.sleep(changedCam?Math.min(lk,900)+Math.round(gap*.6):gap);if(my!==token)return 'aborted';
     if(role&&laugh){const ok=await D.laughHold(role,my);if(my!==token)return 'aborted';if(ok){D.setExpr(role,exprFor(st));tp.wobble=true;tp.m*=1.1}}
     if(role){D.runCombo(role,pk);if(st.c&&G.data.cast[role].shout){await D.shout(st.c);if(my!==token)return 'aborted'}}
     if(st.gv!=null&&o.onGauge)o.onGauge(st.gv,st);
     if(role){D.talk(role,true);D.emote(role,(EXPR()[exprFor(st)]||{}).icon)}
-    await dl.type(st.t,tp);D.talk(role,false);if(rush&&my===token){const F=S.figs[role];D.setExpr(role,exprFor(st));if(F)F.setJit(0)}if(my!==token)return 'aborted';return 'ok'}
+    await dl.type(st.t,tp);D.talk(role,false);if(imm&&my===token){await D.immerseEnd(role,st,my);if(my!==token)return 'aborted'}if(rush&&my===token){const F=S.figs[role];D.setExpr(role,exprFor(st));if(F)F.setJit(0)}if(my!==token)return 'aborted';return 'ok'}
   D.showStep=showStep;
 
   /* ---- 대사 목록 재생 ---- */

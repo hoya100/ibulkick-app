@@ -27,6 +27,9 @@ G.data.combos={
  p_slam:[{d:0,pose:'windup',rate:15,sfx:'whoosh'},{d:170,pose:'slam',rate:44,look:'PSLAM',fast:1,flinch:.55,thud:1,expr:'angry'},{d:860,rapid:1}],
  p_panic:[{d:0,pose:'panic',rate:14,expr:'panic',sfx:'gasp'},{d:250,jit:.5},{d:750,jit:0}],
  j_main:[{d:0,pose:'main',rate:5}],
+ j_absorb:[{d:0,pose:'immerse',rate:4,expr:'absorbed'}],
+ j_aware:[{d:0,pose:'main',rate:16,expr:'aware',sfx:'gasp'}],
+ j_awk:[{d:0,pose:'sip',rate:6,expr:'awkward'},{d:1900,pose:'main',rate:5}],
  j_sigh:[{d:0,pose:'sigh',rate:6,sfx:'sigh'}],
  j_sleep:[{d:0,pose:'sigh',rate:6,sfx:'sigh'},{d:850,pose:'sleep',rate:10,expr:'asleep',look:'JSLEEP',thud:1,flinch:.3}],
  p_rush:[{d:0,pose:'ask',rate:5}],
@@ -50,4 +53,4 @@ G.data.tempo={
 };
 
 /* 지문 전용 표정(시선 내리기·하품) — 표정 표에 덧붙인다 */
-if(G.data.expr){G.data.expr.stare={label:'정면',mouth:'flat',brow:1,lid:.05,gx:0,gy:0,fx:[]};G.data.expr.impatient={label:'재촉',mouth:'flat',brow:2,lid:.3,gx:0,gy:0,fx:[]};G.data.expr.glance={label:'힐끗',mouth:'flat',brow:0,lid:.45,gx:-3,gy:3,fx:[]};G.data.expr.suppress={label:'웃음 참기',mouth:'smile',brow:1,lid:.3,gx:3,gy:1,fx:['blush']};G.data.expr.steady={label:'숨 고르기',mouth:'flat',brow:2,lid:1,gx:0,gy:0,fx:[]};G.data.expr.yawn={label:'하품',mouth:'open',brow:2,lid:1,gx:0,gy:0,fx:[]}}
+if(G.data.expr){G.data.expr.stare={label:'정면',mouth:'flat',brow:1,lid:.05,gx:0,gy:0,fx:[]};G.data.expr.impatient={label:'재촉',mouth:'flat',brow:2,lid:.3,gx:0,gy:0,fx:[]};G.data.expr.glance={label:'힐끗',mouth:'flat',brow:0,lid:.45,gx:-3,gy:3,fx:[]};G.data.expr.suppress={label:'웃음 참기',mouth:'smile',brow:1,lid:.3,gx:3,gy:1,fx:['blush']};G.data.expr.absorbed={label:'몰입',mouth:'hmm',brow:1,lid:.2,gx:0,gy:2,fx:[]};G.data.expr.aware={label:'눈치챔',mouth:'hmm',brow:-2,lid:0,gx:0,gy:0,fx:['sweat']};G.data.expr.awkward={label:'뻘쭘',mouth:'flat',brow:1,lid:.1,gx:-3,gy:1,fx:['blush','sweat']};G.data.expr.steady={label:'숨 고르기',mouth:'flat',brow:2,lid:1,gx:0,gy:0,fx:[]};G.data.expr.yawn={label:'하품',mouth:'open',brow:2,lid:1,gx:0,gy:0,fx:[]}}
