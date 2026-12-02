@@ -17,7 +17,7 @@ G.engine.dialog=(function(){
       if(k%2===0&&sfx!==false)G.audio.beep(480+Math.random()*140+(R?Math.max(0,(R.from-f))*120:0),.04);
       if(k>=text.length){finish();return}
       if(R&&R.beats)R.beats.forEach(b=>{if(!b.done&&k>=b.k){b.done=true;try{b.fn()}catch(e){}}});
-      if(R&&!cutDone&&k>=R.cut){cutDone=true;try{R.onCut&&R.onCut()}catch(e){}timer=setTimeout(()=>{try{R.onResume&&R.onResume()}catch(e){}step()},R.hold||1400);return}
+      if(R&&!cutDone&&k>=R.cut){cutDone=true;try{R.onCut&&R.onCut()}catch(e){}if(R.hint)txt.innerHTML=esc(text.slice(0,k))+'<span class="sfxt"> '+esc(R.hint)+'</span>';timer=setTimeout(()=>{try{R.onResume&&R.onResume()}catch(e){}step()},R.hold||1400);return}
       const ch=text[k-1];let d=base*f;if(ch===','||ch==='，')d+=d*3*tp.p;else if(ch==='.'||ch==='…')d+=d*5*tp.p;else if(ch==='?'||ch==='!')d+=d*4*tp.p;timer=setTimeout(step,d)};
     timer=setTimeout(step,base*(R?R.from:1))})};
   function finish(){clearTimeout(timer);if(!typing)return;typing=false;txt.textContent=full;arrow.style.visibility='visible';const r=resolve;resolve=null;if(r)r()}

@@ -109,7 +109,7 @@ G.engine.Director=(function(){
     if(st.pose&&CD()[st.pose])return null;if(dirCombo(st,'P'))return null;if(pk0==='p_panic'||pk0==='p_slam')return null;
     if(st.rush!==true&&(n-RUSHN<4||Math.random()>.55))return null;
     const cut=pickCut(String(st.t||''));if(!cut)return null;RUSHN=n;const F=S.figs[role];
-    return {cut:cut,hold:1500,from:2,to:.38,after:1.4,
+    return {cut:cut,hold:1500,hint:'(…후)',from:2,to:.38,after:1.4,
       beats:[{k:Math.max(2,Math.round(cut*.55)),fn:()=>{D.setExpr(role,'angry');F.pose({lean:8,ty:5,turn:5},{rate:5});F.setJit(.14)}}],
       onCut:()=>{D.talk(role,false);D.runCombo(role,'p_calm')},
       onResume:()=>{D.setExpr(role,exprFor(st));F.pose('main',{rate:5});D.talk(role,true)}}};

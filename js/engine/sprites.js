@@ -535,7 +535,12 @@ function hdBust(el,key){const F=hdBuildFigure(key),cvs=document.createElement('c
   if(F.poseName==='sip'&&armR){const x=hr[0]-CXo,y=hr[1]-CYo;c.fillStyle='#2a1608';c.fillRect(x-6,y-10,12,12);c.fillStyle='#f4efe6';c.fillRect(x-5,y-9,10,10);c.fillStyle='#7a4a22';c.fillRect(x-5,y-9,10,3);c.fillStyle='#2a1608';c.fillRect(x+5,y-7,4,6);c.fillStyle='#f4efe6';c.fillRect(x+6,y-6,2,4);c.fillStyle='#ffffff88';c.fillRect(x-3,y-14,1,3);c.fillRect(x+1,y-15,1,4)}
   if((F.poseName==='watch'||F.poseName==='tap')&&armR){const x=hr[0]-CXo,y=hr[1]-CYo;c.fillStyle='#2a1608';c.fillRect(x-7,y-4,10,8);c.fillStyle='#e8c25a';c.fillRect(x-6,y-3,8,6);c.fillStyle='#fffbe8';c.fillRect(x-4,y-2,4,4);c.fillStyle='#2a1608';c.fillRect(x-3,y-1,1,2);c.fillRect(x-3,y,2,1)}
  if(cur.pl>.5){const x=hl[0]-CXo,y=hl[1]-CYo,a=cur.pa*Math.PI/180,len=17;c.lineCap='round';c.strokeStyle='#2a1020';c.lineWidth=6;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);c.stroke();c.strokeStyle=rgb(SK.base);c.lineWidth=3.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);c.stroke()}
-  if(cur.pr>.5&&armR){const x=hr[0]-CXo,y=hr[1]-CYo,a=cur.pa*Math.PI/180,len=13,ex=x+Math.cos(a)*len,ey=y+Math.sin(a)*len;c.lineCap='round';c.strokeStyle='#2a1020';c.lineWidth=5.2;c.beginPath();c.moveTo(x,y);c.lineTo(ex,ey);c.stroke();c.strokeStyle=rgb(SK.base);c.lineWidth=2.6;c.beginPath();c.moveTo(x,y);c.lineTo(ex,ey);c.stroke();c.fillStyle='#2a1020';c.beginPath();c.arc(x,y,4.6,0,7);c.fill();c.fillStyle=rgb(SK.base);c.beginPath();c.arc(x,y,3.2,0,7);c.fill()}
+  if(cur.pr>.5&&armR){const x=hr[0]-CXo,y=hr[1]-CYo,K='#2a1020',B=rgb(SK.base),D=rgb(SK.sh||SK.base);c.save();c.translate(x,y);c.rotate(cur.pa*Math.PI/180);
+   /* 검지만 편 주먹: 외곽선 → 손등 → 말아 쥔 손가락 → 엄지 → 곧게 편 검지 (앞쪽이 +x) */
+   c.fillStyle=K;c.fillRect(-5,-4.4,9,9);c.fillRect(3,-3.8,10.5,3.8);c.fillRect(-2.6,-6,6,2.4);
+   c.fillStyle=B;c.fillRect(-4,-3.4,7,7);c.fillRect(3,-2.8,9.5,2);c.fillRect(-1.6,-5,4,1.6);
+   c.fillStyle=D;c.fillRect(2,-0.6,1.6,1.4);c.fillRect(2,1,1.6,1.4);c.fillRect(2,2.6,1.6,1.2);c.fillRect(-4,2.4,7,1.2);c.fillRect(3,-1.2,9.5,.6);
+   c.fillStyle=K;c.fillRect(12.5,-2.8,1,2);c.restore()}
   if(cur.burst>.03){const pk=F.key==='PROSECUTOR',x=hr[0]-CXo,y=(pk?Math.max(hr[1],162)+3:hr[1])-CYo,b=cur.burst;c.lineCap='butt';for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.3,r0=7+(1-b)*10,r1=r0+8+b*12;c.strokeStyle=i%2?'#fff':'#ffd23f';c.lineWidth=2;c.beginPath();c.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);c.lineTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);c.stroke()}}}
  function draw(){const tn=cur.turn,dT=Math.round(tn*.3),ty=Math.round(cur.ty);let ln=cur.lean,tl=cur.tilt,jx=0,jy=0;
   if(cur.doze>.02){ln+=Math.sin(t*1.5)*cur.doze;tl+=Math.sin(t*1.1)*cur.doze*.6}
