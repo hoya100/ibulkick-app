@@ -1413,6 +1413,9 @@ G.data.combos={
  p_slam:[{d:0,pose:'windup',rate:15,sfx:'whoosh'},{d:170,pose:'slam',rate:44,look:'PSLAM',fast:1,flinch:.55,thud:1,expr:'angry'},{d:860,rapid:1}],
  p_panic:[{d:0,pose:'panic',rate:14,expr:'panic',sfx:'gasp'},{d:250,jit:.5},{d:750,jit:0}],
  j_main:[{d:0,pose:'main',rate:5}],
+ l_fluster:[{d:0,pose:'stand',rate:14,expr:'panic'},{d:380,jit:.12}],
+ l_recover:[{d:0,pose:'flip',rate:9,expr:'smirk',sfx:'sparkle',jit:0},{d:1400,pose:'smug',rate:5}],
+ l_block:[{d:0,pose:'stand',rate:7,expr:'blocked'},{d:1500,expr:'blocked2',jit:0}],
  j_absorb:[{d:0,pose:'immerse',rate:4,expr:'absorbed'}],
  j_aware:[{d:0,pose:'main',rate:16,expr:'aware',sfx:'gasp'}],
  j_awk:[{d:0,pose:'sip',rate:6,expr:'awkward'},{d:1900,pose:'main',rate:5}],
@@ -1439,7 +1442,7 @@ G.data.tempo={
 };
 
 /* 지문 전용 표정(시선 내리기·하품) — 표정 표에 덧붙인다 */
-if(G.data.expr){G.data.expr.stare={label:'정면',mouth:'flat',brow:1,lid:.05,gx:0,gy:0,fx:[]};G.data.expr.impatient={label:'재촉',mouth:'flat',brow:2,lid:.3,gx:0,gy:0,fx:[]};G.data.expr.glance={label:'힐끗',mouth:'flat',brow:0,lid:.45,gx:-3,gy:3,fx:[]};G.data.expr.suppress={label:'웃음 참기',mouth:'smile',brow:1,lid:.3,gx:3,gy:1,fx:['blush']};G.data.expr.absorbed={label:'몰입',mouth:'hmm',brow:1,lid:.2,gx:0,gy:2,fx:[]};G.data.expr.aware={label:'눈치챔',mouth:'hmm',brow:-2,lid:0,gx:0,gy:0,fx:['sweat']};G.data.expr.awkward={label:'뻘쭘',mouth:'flat',brow:1,lid:.1,gx:-3,gy:1,fx:['blush','sweat']};G.data.expr.steady={label:'숨 고르기',mouth:'flat',brow:2,lid:1,gx:0,gy:0,fx:[]};G.data.expr.yawn={label:'하품',mouth:'open',brow:2,lid:1,gx:0,gy:0,fx:[]}}
+if(G.data.expr){G.data.expr.stare={label:'정면',mouth:'flat',brow:1,lid:.05,gx:0,gy:0,fx:[]};G.data.expr.impatient={label:'재촉',mouth:'flat',brow:2,lid:.3,gx:0,gy:0,fx:[]};G.data.expr.glance={label:'힐끗',mouth:'flat',brow:0,lid:.45,gx:-3,gy:3,fx:[]};G.data.expr.suppress={label:'웃음 참기',mouth:'smile',brow:1,lid:.3,gx:3,gy:1,fx:['blush']};G.data.expr.absorbed={label:'몰입',mouth:'hmm',brow:1,lid:.2,gx:0,gy:2,fx:[]};G.data.expr.aware={label:'눈치챔',mouth:'hmm',brow:-2,lid:0,gx:0,gy:0,fx:['sweat']};G.data.expr.awkward={label:'뻘쭘',mouth:'flat',brow:1,lid:.1,gx:-3,gy:1,fx:['blush','sweat']};G.data.expr.blocked={label:'말 막힘',mouth:'open',brow:-2,lid:.1,gx:0,gy:2,fx:['sweat']};G.data.expr.blocked2={label:'입술 깨묾',mouth:'flat',brow:1,lid:0,gx:0,gy:2,fx:['shade','bite']};G.data.expr.steady={label:'숨 고르기',mouth:'flat',brow:2,lid:1,gx:0,gy:0,fx:[]};G.data.expr.yawn={label:'하품',mouth:'open',brow:2,lid:1,gx:0,gy:0,fx:[]}}
 
 /* 도트 캐릭터 엔진(pixel_hd). 원본 templates.py 의 SPRITES_JS. 전역 D(캐릭터 데이터)를 읽는다. */
 const D=G.data;
@@ -1852,6 +1855,9 @@ function hdPaintFx(px,R,st,n){const yt=st.eye_top,yb=yt+st.eye_h,sk=R.skin,WT=[2
  if(n==='blush')[-1,1].forEach(s=>{const cx=HDX+s*19,cy=yb+5,c=hdMix(sk.base,[244,110,128],.55);for(let k=0;k<3;k++)for(let j=0;j<3;j++)px.put(cx-4+k*3+j,cy+2-j,c)});
  if(n==='tears')[-1,1].forEach(s=>{const x=HDX+s*17;for(let dx=-5;dx<=5;dx++)px.put(HDX+s*14+dx,yb-1,[190,226,255]);for(let y=yb;y<yb+10;y++){px.put(x,y,BL);px.put(x+s,y,y%3===0?WT:[190,226,255])}px.put(x,yb+2,WT);px.put(x-s,yb+10,B2);px.put(x,yb+10,BL);px.put(x,yb+11,B2);px.put(x-s,yb+11,BL)});
  if(n==='sweat'){const x=HDX+28,y=yt-6;px.put(x,y,B2);[[x-1,y+1],[x,y+1],[x+1,y+1],[x-1,y+2],[x,y+2],[x+1,y+2],[x-1,y+3],[x,y+3],[x+1,y+3],[x,y+4]].forEach(q=>px.put(q[0],q[1],BL));px.put(x-1,y+2,WT);px.put(x,y+4,B2)}
+ if(/^pale[123]$/.test(n)){const lv=+n[4],y0=yt-16,len=[0,16,yb-y0+1,yb-y0+10][lv],c1=[122,134,206],c2=hdMix(sk.base,[160,170,226],.5);for(let x=HDX-21,i=0;x<=HDX+21;x+=6,i++){const L=len-(i%2)*3-(Math.abs(x-HDX)>14?3:0);for(let j=0;j<L;j++)px.put(x+((j/7)|0)*(x<HDX?-1:x>HDX?1:0),y0+j,j>L-4?c2:c1)}}
+ if(n==='shade'){const c=[52,38,72],cy=(yt+yb)/2+4,ry=(yb-yt)/2+9,rx=24;for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++){const t=(y-cy)/ry;if(Math.abs(t)>1)continue;const hw=rx*Math.sqrt(1-t*t);for(let x=Math.ceil(HDX-hw);x<=HDX+hw;x++){const d=hw-Math.abs(x-HDX);if(d<6&&(x+y)%2)continue;if(d<3&&(x+y)%4)continue;px.put(x,y,c)}}}
+ if(n==='bite'){for(let x=HDX-4;x<=HDX+4;x++){px.put(x,75,[250,248,244]);px.put(x,76,[236,232,228])}for(let x=HDX-5;x<=HDX+5;x++){px.put(x,77,hdMix(R.mouth,[235,120,130],.5));px.put(x,78,R.mouth)}}
  if(n==='vein'){const x=HDX-24,y=yt-13,c=[214,48,60],d=hdMix(c,R.ol,.4);[[0,0],[1,0],[2,0],[0,1],[0,2],[1,1],[3,1],[4,1],[4,2],[3,2],[3,3],[1,3],[2,4],[3,4],[4,4]].forEach(q=>px.put(x+q[0],y+q[1],q[0]+q[1]===2?d:c))}}
 
 /* ----- 입체감 보정: 광원은 왼쪽 위. 몸통은 오른쪽 면을 단계별로 어둡게, 왼쪽 가장자리는 살짝 밝게 ----- */
@@ -2742,6 +2748,18 @@ G.engine.Director=(function(){
     const o=COVERS.filter(c=>c.k!==LASTCOV),c=o[Math.floor(Math.random()*o.length)];LASTCOV=c.k;
     D.runCombo(role,c.combo);await dl.type(c.t,{m:1.1,p:1},false);if(my!==token)return false;await G.sleep(650);if(my!==token)return false;
     F.pose('main',{rate:5});return true};
+  /* ---- 한유리 말 꼬임: 검사가 정곡을 찌른 직후 ①팔이 풀리며 같은 말이 겹쳐 나옴 ②지우고 ③머리 쓸어 넘기며 허세 웃음으로 수습 ---- */
+  let STUN=-9;
+  D.stumbleFor=function(role,st,n,steps,pk){if(role!=='LAWYER'||st.stumble===false||st.block||st.pose||dirCombo(st,'L'))return false;
+    const t=String(st.t||'');if(t.length<14)return false;if(st.stumble===true)return true;
+    const pv=n>0?steps[n-1]:null;if(!pv||pv.s!=='PROSECUTOR'||n-STUN<5)return false;
+    if(!(pv.c||/증거|기록|거짓|모순|인정|맞습니다|정확히/.test(String(pv.t||''))))return false;
+    if(Math.random()>.35)return false;STUN=n;return true};
+  D.stumbleRun=async function(role,st,my){const dl=G.engine.dialog,F=S.figs[role],t=String(st.t||'').replace(/^\(.*?\)\s*/,''),w=(t.split(/[\s,]/)[0]||'그').slice(0,3),junk=w+', '+w+'… '+w.slice(0,1)+'…';
+    D.runCombo(role,'l_fluster');D.talk(role,true);await dl.type(junk,{m:.8,p:1},false);D.talk(role,false);if(my!==token)return false;
+    await G.sleep(420);if(my!==token)return false;
+    const el=document.querySelector('.dlg .txt');for(let k=junk.length;k>0;k--){if(el)el.textContent=junk.slice(0,k-1);await G.sleep(28);if(my!==token)return false}
+    await G.sleep(200);if(my!==token)return false;D.runCombo(role,'l_recover');D.setExpr(role,exprFor(st));await G.sleep(350);return my===token};
   /* ---- 서판결 과몰입: 감정적인 대목에서 ①핵심을 짚다가 ②말이 빨라지고 글자가 작고 흐려지는 혼잣말 ③고개·시선을 숙이고 서류에 몰두 ④문득 눈치채고 끊김 ⑤뻘쭘하게 수습 ---- */
   let IMMN=-9,LASTAWK=-1;
   const AWK=['(헛기침) …계속하세요.','…크흠. 계속하시죠.','(보리차를 한 모금 마시며) …못 들은 걸로 하세요.','…아무튼, 계속하세요.'];
@@ -2761,17 +2779,18 @@ G.engine.Director=(function(){
   /* ---- 한 줄 실행 ---- */
   async function showStep(st,n,steps,o){const my=token,role=st.s&&st.s!=='N'?st.s:null,dl=G.engine.dialog;
     dl.setName(role?G.data.cast[role].name:'—',!role);dl.clear();
-    let lk=0,pk=null,rush=null,laugh=false,imm=null;
+    let lk=0,pk=null,rush=null,laugh=false,imm=null,stum=false;
     if(role){curRole=role;
       if(st.cam!==false)lk=D.look(st.cam||KEY[role]);
       applyExpr(role,st);if(o.mode==='verdict'&&o.card){const gr=o.card.ruling==='유죄';if(S.figs.LAWYER&&role!=='LAWYER')D.setExpr('LAWYER',gr?'tears':(o.card.ruling==='무죄'?'smirk':'neutral'));if(gr&&role==='PROSECUTOR')D.setExpr('PROSECUTOR','neutral')}S.stageEl.classList.toggle('rv',!!st.rv);const v=G.$('vig');if(v&&!(o&&o.keepVig)){v.style.transition='opacity .9s';v.style.opacity=st.rv?.4:0}
-      clearCH();D.basePose(role);pk=D.chooseCombo(st,n,steps,o.mode,o.card);rush=D.rushFor(role,st,n,pk,steps);if(rush)pk='p_rush';laugh=D.laughFor(role,st,n,steps,pk,rush);imm=D.immerseFor(role,st,n,steps,pk);
+      clearCH();D.basePose(role);pk=D.chooseCombo(st,n,steps,o.mode,o.card);rush=D.rushFor(role,st,n,pk,steps);if(rush)pk='p_rush';laugh=D.laughFor(role,st,n,steps,pk,rush);stum=D.stumbleFor(role,st,n,steps,pk);if(role==='LAWYER'&&st.block)pk='l_block';imm=D.immerseFor(role,st,n,steps,pk);
       if(st.k==='act2'){D.hit();D.actTitle('제 2 막','변명 공방 & 최후 심문')}}
-    const tp=D.tempoFor(role||'JUDGE',pk,st);if(rush)tp.rush=rush;if(imm)tp.mut=imm;const prev=n>0?(steps[n-1].t||''):'',slow=/…\s*$/.test(prev)?1.5:1,gap=Math.round(tp.gap*slow);
+    const tp=D.tempoFor(role||'JUDGE',pk,st);if(rush)tp.rush=rush;if(imm)tp.mut=imm;if(role==='LAWYER'&&st.block){tp.m*=2.4;tp.p=1.6}const prev=n>0?(steps[n-1].t||''):'',slow=/…\s*$/.test(prev)?1.5:1,gap=Math.round(tp.gap*slow);
     const changedCam=lk>0&&role!==o._last;o._last=role;
     await G.sleep(changedCam?Math.min(lk,900)+Math.round(gap*.6):gap);if(my!==token)return 'aborted';
     if(role&&laugh){const ok=await D.laughHold(role,my);if(my!==token)return 'aborted';if(ok){D.setExpr(role,exprFor(st));tp.wobble=true;tp.m*=1.1}}
-    if(role){D.runCombo(role,pk);if(st.c&&G.data.cast[role].shout){await D.shout(st.c);if(my!==token)return 'aborted'}}
+    if(role&&stum){const ok=await D.stumbleRun(role,st,my);if(my!==token)return 'aborted';if(ok)tp.m*=.92}
+    if(role){D.runCombo(role,pk);if(role==='LAWYER'&&st.pale){const F=S.figs[role];if(F){F.state.fx=(F.state.fx?F.state.fx+',':'')+'pale'+Math.min(3,st.pale)}}if(st.c&&G.data.cast[role].shout){await D.shout(st.c);if(my!==token)return 'aborted'}}
     if(st.gv!=null&&o.onGauge)o.onGauge(st.gv,st);
     if(role){D.talk(role,true);D.emote(role,(EXPR()[exprFor(st)]||{}).icon)}
     await dl.type(st.t,tp);D.talk(role,false);if(imm&&my===token){await D.immerseEnd(role,st,my);if(my!==token)return 'aborted'}if(rush&&my===token){const F=S.figs[role];D.setExpr(role,exprFor(st));if(F)F.setJit(0)}if(my!==token)return 'aborted';return 'ok'}
