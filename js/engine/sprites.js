@@ -529,11 +529,12 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
      if(Math.abs(yaw)>22){/* 코끝: 얼굴 앞 윤곽 밖으로 살짝 튀어나온 코 모양(옆모습의 핵심) */
       const sdn=yaw>0?1:-1,fa=oI.data,fw2=oI.width,ry=Math.round(t.y-MP.y0);let xe=-1;
       for(let dy=-1;dy<=1;dy++){const yy=ry+dy;if(yy<0||yy>=oI.height)continue;for(let x=sdn>0?fw2-1:0;sdn>0?x>=0:x<fw2;x+=-sdn){if(fa[(yy*fw2+x)*4+3]){xe=sdn>0?Math.max(xe,x):(xe<0?x:Math.min(xe,x));break}}}
-      if(xe>=0){const L=Math.round(3+6*Math.min(1,(Math.abs(yaw)-18)/27)),bx=MP.x0+xe,by=t.y-1,fill='rgb('+R.skin.base.join(',')+')',sh2='rgb('+R.skin.sh.join(',')+')',ol2='rgb('+hdMix(R.ol,R.skin.deep,.35).join(',')+')';
-       for(let j=-5;j<=4;j++){const len=Math.max(0,L-Math.abs(j>0?j*1.1:j*.7)|0);if(len<1)continue;
-        for(let k=1;k<=len;k++){tfx.fillStyle=(j>=2)?sh2:fill;tfx.fillRect(bx+sdn*k-(sdn<0?0:0),by+j,1,1)}
+      if(xe>=0){const L=Math.round(2+3.5*Math.min(1,(Math.abs(yaw)-18)/27)),bx=MP.x0+xe,by=t.y-1,fill='rgb('+R.skin.base.join(',')+')',sh2='rgb('+R.skin.sh.join(',')+')',ol2='rgb('+hdMix(R.ol,R.skin.deep,.35).join(',')+')';
+       for(let j=-5;j<=4;j++){/* 콧대(완만한 경사) → 둥근 코끝 → 콧볼 아래로 들어가는 곡선 */
+        const u=j<=0?L*(1-Math.pow(-j/5,1.4)):L*Math.sqrt(Math.max(0,1-Math.pow(j/4.2,2))),len=Math.round(u);if(len<1&&j<-3)continue;
+        for(let k=0;k<=len;k++){tfx.fillStyle=(j>=3||k===len&&j>0)?sh2:fill;tfx.fillRect(bx+sdn*k,by+j,1,1)}
         tfx.fillStyle=ol2;tfx.fillRect(bx+sdn*(len+1),by+j,1,1)}
-       tfx.fillStyle=ol2;for(let k=0;k<=L-2;k++)tfx.fillRect(bx+sdn*k,by-6,1,1);for(let k=0;k<=Math.max(1,L-3);k++)tfx.fillRect(bx+sdn*k,by+5,1,1)}}
+       tfx.fillStyle=ol2;tfx.fillRect(bx+sdn*Math.max(1,L-2),by+3,1,1)}}
      else{tfx.fillStyle=sh;tfx.fillRect(t.x-1,t.y,3,1)}
      dh(tfC,0,0)}}
    {const o4=tfx.createImageData(hw,hhh);hdWarpH(HS.Sf,HS.Sb,HS.Fa,HS.fw,o4,hx0,hy0,hw,hhh,HDX,G.cy,ah,bh,yD,pD*.72,'front',hsh,HS.ol,HS.hb,HS.fyMax,G.cy+16,R.hair.deep);tfx.clearRect(0,0,W,H);tfx.putImageData(o4,hx0,hy0);dh(tfC,0,0)}
