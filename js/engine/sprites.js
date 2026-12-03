@@ -495,14 +495,14 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
      {/* 턱 아래가 너무 길어 보이지 않게 얼굴 맨 아래 8%를 잘라낸다(아래 둥근 모서리 처리로 다시 둥글어진다) */
       const yc=Math.round(ytop+(y1-ytop)*(.94-.04*ky));for(let y=yc+1;y<=y1;y++)for(let x=0;x<ow;x++)od[(y*ow+x)*4+3]=0;y1=yc}
      const ys=ytop+(y1-ytop)*.5,span2=Math.max(1,y1-ys);
-     for(let y=Math.ceil(ys);y<=y1;y++){const f=Math.pow((y-ys)/span2,1.15),tb=Math.round((3+2*ky)*f),tf=Math.round((.5+.8*ky)*f);
+     for(let y=Math.ceil(ys);y<=y1;y++){const f=Math.pow((y-ys)/span2,1.15),tb=Math.round((9+4*ky)*f),tf=Math.round((1+1.5*ky)*f);
       for(let k=0;k<ow;k++){}
       let a0=-1,a1=-1;for(let x=0;x<ow;x++)if(od[(y*ow+x)*4+3]){if(a0<0)a0=x;a1=x}
       if(a0<0)continue;const bl=sd>0?tb:tf,br=sd>0?tf:tb;
       for(let x=a0;x<a0+bl;x++)od[(y*ow+x)*4+3]=0;for(let x=a1-br+1;x<=a1;x++)od[(y*ow+x)*4+3]=0}
      {/* 얼굴 아래를 타원으로 둥글게 마감(평평한 턱 바닥 방지) */
-      const ym2=Math.round(ytop+(y1-ytop)*.47);let A0=-1,A1=-1;for(let x=0;x<ow;x++)if(od[(ym2*ow+x)*4+3]){if(A0<0)A0=x;A1=x}
-      if(A0>=0){const hw2=(A1-A0)/2,c=(A0+A1)/2+sd*hw2*.16;for(let y=ym2+1;y<=y1;y++){const t=(y-ym2)/Math.max(1,y1-ym2),lm=hw2*Math.pow(Math.max(0,1-Math.pow(t,2.2)),.5);for(let x=0;x<ow;x++)if(Math.abs(x-c)>lm+.5)od[(y*ow+x)*4+3]=0}}}
+      const ym2=Math.round(ytop+(y1-ytop)*.6);let A0=-1,A1=-1;for(let x=0;x<ow;x++)if(od[(ym2*ow+x)*4+3]){if(A0<0)A0=x;A1=x}
+      if(A0>=0){const hw2=(A1-A0)/2,c=(A0+A1)/2+sd*hw2*.16;for(let y=ym2+1;y<=y1;y++){const t=(y-ym2)/Math.max(1,y1-ym2),lm=hw2*Math.pow(Math.max(0,1-t*t),.5*.9);for(let x=0;x<ow;x++)if(Math.abs(x-c)>lm+.5)od[(y*ow+x)*4+3]=0}}}
      {/* 앞 윤곽에 입술 아래 오목(턱끝 홈)을 파서 입술-턱이 분리돼 보이게 */
       const Hf=y1-ytop,G0=(2+2.5*ky),gy=ytop+Hf*.84,sg=Hf*.05;
       for(let y=Math.floor(gy-sg*2.5);y<=Math.ceil(gy+sg*2.5);y++){const d=Math.round(G0*Math.exp(-Math.pow((y-gy)/sg,2)));if(d<1||y<0||y>=oh)continue;
@@ -661,7 +661,7 @@ function hdProf(t){t=Math.max(0,Math.min(1,t));for(let i=1;i<HD_PROF.length;i++)
 function hdFaceMap(G,yaw,pit){const dn=Math.max(0,Math.min(1,pit/27));if(pit>0)pit*=1-.3*dn;const r=Math.PI/180,cY=Math.cos(yaw*r),sY=Math.sin(yaw*r),cP=Math.cos(pit*r),sP=Math.sin(pit*r),DL=.78,cx=HDX,cy=G.cy,a0=G.a;
  const mx0=Math.max(0,Math.floor(HDX-a0*1.32-4)),mw=Math.ceil(a0*2.64+8),my0=G.y0,mh=G.h;
  const n=mw*mh,sx=new Int16Array(n).fill(-1),sy=new Int16Array(n),kd=new Uint8Array(n),sd=new Uint8Array(n),sh=new Uint8Array(n),fy0=G.fy0,fy1=G.fy1,span=fy1-fy0||1;
- const A=r_=>{const i=Math.max(0,Math.min(G.wp.length-1,Math.round(r_)-fy0));return G.wp[i]/2+.5},DZ=r_=>a0*1.1*hdProf((r_-fy0)/span)*(1-.16*Math.min(1,Math.pow(Math.abs((r_-fy0)/span-.55)/.5,1.4)))*(1-.3*dn*Math.max(0,Math.min(1,(r_-fy0-span*.45)/(span*.55))));
+ const A=r_=>{const i=Math.max(0,Math.min(G.wp.length-1,Math.round(r_)-fy0));return G.wp[i]/2+.5},DZ=r_=>a0*1.1*hdProf((r_-fy0)/span)*(1-.3*dn*Math.max(0,Math.min(1,(r_-fy0-span*.45)/(span*.55))));
  for(let y=0;y<mh;y++){const ys=y+my0-cy;for(let x=0;x<mw;x++){const xs=x+mx0-cx;let Y=ys/cP,best=null,out=false;
    for(let it=0;it<5;it++){const row=Math.max(fy0,Math.min(fy1,Math.round(cy+Y)));
     const a=A(row),dz=DZ(row),p=a*cY,q=dz*sY,R=Math.hypot(p,q);out=Math.abs(xs)>R;
