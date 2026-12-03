@@ -40,7 +40,7 @@ function hdkRender(R,yaw,pit,st){
  const lum=n=>{const l=Math.hypot(n[0],n[1],n[2])||1;return (n[0]*LX+n[1]*LY+n[2]*LZ)/(l*LL)};
  const splat=(p,id,c)=>{const x=Math.round(p[0]),y=Math.round(p[1]);if(x<0||y<0||x>=W||y>=H)return;const i=y*W+x;if(p[2]<=Z[i])return;Z[i]=p[2];ID[i]=id;const j=i*4;COL[j]=c[0];COL[j+1]=c[1];COL[j+2]=c[2];COL[j+3]=255};
  const SK=[S.deep,S.sh,S.base,S.hi],HR=[C.deep,C.sh,C.base,C.lt,C.hi];
- const skinIdx=l=>l>.97?3:l>.52?2:l>.3?1:0,hairIdx=l=>l>.95?4:l>.86?3:l>.5?2:l>.28?1:0;
+ const skinIdx=l=>l>.97?3:l>.52?2:l>.3?1:0,hairIdx=l=>l>.86?3:l>.5?2:l>.28?1:0;
  const open=Math.max(0,Math.min(1,st.open==null?1:st.open)),gx=st.gx||0,gy=st.gy||0,brow=st.brow||0,mouth=st.mouth||'smile';
  const dkBrow=hdMix(C.sh,C.deep,.25),lashC=hdMix(OL,[60,30,30],.25),WHITE=[247,248,255],SCS=[214,219,236],MOUTH=R.mouth;
  /* ---------- 얼굴 표면의 그림 (u: 좌우 px, y: 높이 px) ---------- */
@@ -69,20 +69,20 @@ function hdkRender(R,yaw,pit,st){
    if(tx>-9.8&&tx<10.4){const half=Math.max(.45,1.25*(1-Math.abs(tx-1)/12)+.35);if(Math.abs(dy-arc)<half)c=dkBrow}}
   return c};
  /* ---------- 얼굴 점 찍기 ---------- */
- for(let y=28;y<=96.5;y+=.34){const Wy=hdkW(y);for(let t=-(Math.PI/2+.12);t<=Math.PI/2+.12;t+=.32/Wy){
+ for(let y=31;y<=96.5&&window.__sk!==3;y+=.34){const Wy=hdkW(y);const tm=Math.PI/2-.35*(1-hdkSm(32,46,y))+.12;for(let t=-tm;t<=tm;t+=.32/Wy){
    const u=Wy*Math.sin(t),z=hdkFaceZ(t,y),de=.4,dy=[0,1,hdkFaceZ(t,y+de)-z],ut=hdkW(y)*Math.sin(t+.02),dt=[ut-u,0,hdkFaceZ(t+.02,y)-z];
    const dyv=[hdkW(y+de)*Math.sin(t)-u,de,hdkFaceZ(t,y+de)-z];let n=hdkCross(dyv,dt);if(n[0]*u+n[2]*z<0)n=[-n[0],-n[1],-n[2]];
    const l=lum(rotN(n)),p=rot(u,y,z);splat(p,1,faceCol(u,y,l,Math.round(p[0]),Math.round(p[1])))}}
  /* ---------- 머리 껍질(뒤통수·정수리) ---------- */
- const hairline=x0=>29+38*(Math.abs(x0)/ax)*(Math.abs(x0)/ax);
+ const hairline=x0=>{const r=Math.abs(x0)/ax;return r<.8?33+34*r*r:54.8+(r-.8)/.2*45};
  const hairCol=(l,k,ny,ph,lam)=>{let i=hairIdx(l);const rn=hdRnd(k,7,5);if(rn<.3)i=Math.min(4,i+1);else if(rn>.62)i=Math.max(0,i-1);
   if(Math.abs(ph+.22)<.035&&lam>.95)return C.deep;return HR[i]};
- for(let lam=-.3;lam<=Math.PI/2;lam+=.008){const cl=Math.cos(lam),sl=Math.sin(lam),nph=Math.max(12,Math.ceil(2*Math.PI*ax*cl/.3));
+ for(let lam=-.75;lam<=Math.PI/2;lam+=.008){if(window.__sk===1)break;const cl=Math.cos(lam),sl=Math.sin(lam),nph=Math.max(12,Math.ceil(2*Math.PI*ax*cl/.3));
   for(let j=0;j<nph;j++){const ph=-Math.PI+2*Math.PI*j/nph,x0=ax*cl*Math.sin(ph),y0=cy-ay*sl,z0=az*cl*Math.cos(ph);
-   if(z0>0&&y0>=hairline(x0))continue;
+   if(y0>=hairline(x0)&&z0>-4-Math.max(0,Math.min(12,(y0-60)*.4)))continue;if(lam<-.3&&(Math.abs(yaw)<25||pit<-.2))continue;
    const n=[x0/(ax*ax),(y0-cy)/(ay*ay),z0/(az*az)],l=lum(rotN(n)),k=Math.floor(ph*34+60),c=hairCol(l,k,sl,ph,lam),p=rot(x0,y0,z0+1.2);splat(p,3,c)}}
  /* ---------- 앞머리·옆머리 가닥(리본) ---------- */
- HDK.locks.forEach((lk,idx)=>{const g=hdLockGeom(lk.c,lk.w),P=g.P,Wd=g.Wd,N=g.N;
+ HDK.locks.forEach((lk,idx)=>{if(window.__sk===2)return;const g=hdLockGeom(lk.c,lk.w),P=g.P,Wd=g.Wd,N=g.N;
   for(let i=0;i<P.length-1;i++){const dl=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]),m=Math.max(1,Math.ceil(dl/.25));
    for(let s=0;s<m;s++){const f=s/m,px=P[i][0]+(P[i+1][0]-P[i][0])*f-HDX,py=P[i][1]+(P[i+1][1]-P[i][1])*f,wd=Wd[i]+(Wd[i+1]-Wd[i])*f,nx=N[i][0]+(N[i+1][0]-N[i][0])*f,ny=N[i][1]+(N[i+1][1]-N[i][1])*f,tl=(i+f)/(P.length-1),nk=Math.max(2,Math.ceil(wd/.28));
     for(let q=0;q<=nk;q++){const k=-1+2*q/nk,x0=px+nx*k*wd/2,y0=py+ny*k*wd/2,vt=y0<cy?(y0-cy)/ay:0,e=1-(x0/ax)*(x0/ax)-vt*vt,z0=az*Math.sqrt(Math.max(.04,e))+2.4+(1-Math.abs(k))*1.1+idx*.12;

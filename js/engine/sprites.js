@@ -455,14 +455,14 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
   SH.forEach(pts=>{const a=pts.map(q=>[HDX+q[0],y+q[1]]),b=pts.map(q=>[HDX+q[0],y+q[1]+1]),c=pts.map(q=>[HDX+q[0],y+q[1]+2]);hdPolyline(p,c,hi);hdPolyline(p,a,col);hdPolyline(p,b,col)});return ovc[k]=p.canvas()};
  F.setExpr=function(name){const E=(D.expr||{})[name]||(D.expr||{}).neutral||{},S=F.state;S.baseMouth=(E.mouth&&mouths[E.mouth])?E.mouth:md.def;S.mouth=S.baseMouth;S.brow=Math.round((E.brow||0)*1.7);S.ov=name;S.lid=E.lid||0;S.gx=E.gx||0;S.gy=E.gy||0;S.fx=(E.fx||[]).join(',');F.expr=name};
  F.render=function(ctx,o){o=o||{};ctx.imageSmoothingEnabled=false;const cx=o.cx||0,cy=o.cy||0,ty=Math.round(o.ty||0),lean=Math.round((o.lean||0)+Math.max(0,Math.max(-1,Math.min(1,o.pitch||0)))*3),tilt0=o.tilt||0;
-  const tn=o.turn||0,yaw=Math.max(-45,Math.min(45,(o.yaw||0)+tn*2.2)),pit=Math.max(-1,Math.min(1,o.pitch||0)),tilt=tilt0-Math.sign(yaw)*Math.min(1,Math.abs(yaw)/30)*pit*7,yr=yaw*Math.PI/180,shX=Math.sin(yr)*22,sX=Math.cos(yr*.8),shY=pit*7,sY=1-Math.abs(pit)*.1,pyo=Math.round(pit*2.5);F._pl=pit>0?pit*.28:0;
+  const tn=o.turn||0,yaw=(Y=>Math.max(-Y,Math.min(Y,(o.yaw||0)+tn*2.2)))(F.key==='LAWYER'&&window.HDK_ON?88:45),pit=Math.max(-1,Math.min(1,o.pitch||0)),tilt=tilt0-Math.sign(yaw)*Math.min(1,Math.abs(yaw)/30)*pit*7,yr=yaw*Math.PI/180,shX=Math.sin(yr)*22,sX=Math.cos(yr*.8),shY=pit*7,sY=1-Math.abs(pit)*.1,pyo=Math.round(pit*2.5);F._pl=pit>0?pit*.28:0;
   const dB=Math.max(-3,Math.min(3,Math.round(-shX*.2))),dT=Math.round(tn*.3),dF=Math.round(shX*.18),dH=Math.round(shX*.5);   /* 3/4 반측면: 머리·얼굴·앞머리·몸을 서로 다른 양만큼 밀어 시차로 '고개 돌림' 입체감을 낸다 */
   const HK=.86,hs=(fn)=>{ctx.save();const py=ty+lean-cy+96;ctx.translate(HDX-cx,py);ctx.scale(HK,HK);ctx.translate(-(HDX-cx),-py);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';fn();ctx.restore()};
-  hs(()=>ctx.drawImage(cv.back,-cx+dB,ty+Math.round(lean*.85)-cy));ctx.drawImage(cv.torso,-cx+dT,ty-cy);F.composeHead(Math.round(tn*.6));
+  hs(()=>ctx.drawImage((F.key==='LAWYER'&&window.HDK_ON&&(Math.abs(yaw)>=1.5||Math.abs(pit)>=.04))?(F._bkl||(F._bkl=(()=>{const c=document.createElement('canvas');c.width=cv.back.width;c.height=cv.back.height;const x=c.getContext('2d');x.drawImage(cv.back,0,0);x.clearRect(0,0,c.width,56*(c.height/HDH));return c})())):cv.back,-cx+dB,ty+Math.round(lean*.85)-cy));ctx.drawImage(cv.torso,-cx+dT,ty-cy);F.composeHead(Math.round(tn*.6));
   const hb=F._hb||(F._hb=document.createElement('canvas'));if(hb.width!==W+40){hb.width=W+40;hb.height=H}const bx=hb.getContext('2d');bx.imageSmoothingEnabled=false;bx.clearRect(0,0,hb.width,hb.height);
   const dh=(img,dx,dy)=>{dy=dy||0;if(Math.abs(tilt)<0.6)bx.drawImage(img,dx+20,dy);else{const t=Math.tan(tilt*Math.PI/180);for(let y=0;y<104;y++)bx.drawImage(img,0,y,W,1,dx+20+Math.round((96-y)*t),y+dy,W,1);bx.drawImage(img,0,104,W,H-104,dx+20,104+dy,W,H-104)}};
   if(Math.abs(yaw)<1.5&&Math.abs(pit)<.04){dh(headC,dF);dh(cv.hairF,dH);{const ov=F.ovFor(F.state.ov);if(ov)dh(ov,dF)}}
-  else if(F.key==='LAWYER'&&!window.HDK_OFF){const S0=F.state,rows0=Math.max(0,Math.round(st.lid_min+Math.max(0,Math.min(1,S0.lid+(F._pl||0)))*(st.eye_h+1-st.lid_min))),op=Math.max(0,1-(rows0-st.lid_min)/(st.eye_h+1-st.lid_min))*(1-st.lid_min/(st.eye_h+1)*.5),kk=[Math.round(yaw*2),Math.round(pit*40),Math.round(op*20),S0.gx,S0.gy,Math.round(S0.brow),S0.mouth].join('|');
+  else if(F.key==='LAWYER'&&window.HDK_ON){const S0=F.state,rows0=Math.max(0,Math.round(st.lid_min+Math.max(0,Math.min(1,S0.lid+(F._pl||0)))*(st.eye_h+1-st.lid_min))),op=Math.max(0,1-(rows0-st.lid_min)/(st.eye_h+1-st.lid_min))*(1-st.lid_min/(st.eye_h+1)*.5),kk=[Math.round(yaw*2),Math.round(pit*40),Math.round(op*20),S0.gx,S0.gy,Math.round(S0.brow),S0.mouth].join('|');
    if(F._kk!==kk){F._kk=kk;F._kc=hdkRender(F.R||R,yaw,pit,{open:op,gx:S0.gx,gy:S0.gy,brow:S0.brow,mouth:S0.mouth})}
    dh(F._kc,0,0)}
   else{/* 고개 돌림·숙임·듦: 얼굴을 타원체로 보고 실제로 회전시킨다. 얼굴 윤곽(턱 포함)·이목구비·귀가 함께 돌아가고 앞머리는 얼굴보다 덜 움직인다 */
@@ -607,10 +607,10 @@ function hdBackTex(R,w,h,x0,y0,cx,cy,a,b){const im=new ImageData(w,h),d=im.data,
    고개를 돌리면 정면 텍스처가 그 단면 위에서 돌아가고, 얼굴 가장자리 뒤로는 뺨·턱선 옆면 파츠가 이어진다. ---- */
 const HD_PROF=[[0,.9],[.1,.98],[.25,1.02],[.4,1.0],[.47,1.02],[.55,1.14],[.6,1.2],[.64,1.17],[.68,1.04],[.74,1.07],[.8,1.0],[.88,1.05],[.95,.93],[1,.8]];
 function hdProf(t){t=Math.max(0,Math.min(1,t));for(let i=1;i<HD_PROF.length;i++)if(t<=HD_PROF[i][0]){const a=HD_PROF[i-1],b=HD_PROF[i],u=(t-a[0])/(b[0]-a[0]||1),e=(1-Math.cos(Math.PI*u))/2;return a[1]+(b[1]-a[1])*e}return HD_PROF[HD_PROF.length-1][1]}
-function hdFaceMap(G,yaw,pit){const r=Math.PI/180,cY=Math.cos(yaw*r),sY=Math.sin(yaw*r),cP=Math.cos(pit*r),sP=Math.sin(pit*r),DL=.62,cx=HDX,cy=G.cy,a0=G.a;
+function hdFaceMap(G,yaw,pit){const r=Math.PI/180,cY=Math.cos(yaw*r),sY=Math.sin(yaw*r),cP=Math.cos(pit*r),sP=Math.sin(pit*r),DL=.78,cx=HDX,cy=G.cy,a0=G.a;
  const mx0=Math.max(0,Math.floor(HDX-a0*1.32-4)),mw=Math.ceil(a0*2.64+8),my0=G.y0,mh=G.h;
  const n=mw*mh,sx=new Int16Array(n).fill(-1),sy=new Int16Array(n),kd=new Uint8Array(n),sd=new Uint8Array(n),sh=new Uint8Array(n),fy0=G.fy0,fy1=G.fy1,span=fy1-fy0||1;
- const A=r_=>{const i=Math.max(0,Math.min(G.wp.length-1,Math.round(r_)-fy0));return G.wp[i]/2+.5},DZ=r_=>a0*hdProf((r_-fy0)/span);
+ const A=r_=>{const i=Math.max(0,Math.min(G.wp.length-1,Math.round(r_)-fy0));return G.wp[i]/2+.5},DZ=r_=>a0*1.1*hdProf((r_-fy0)/span);
  for(let y=0;y<mh;y++){const ys=y+my0-cy;for(let x=0;x<mw;x++){const xs=x+mx0-cx;let Y=ys/cP,best=null,out=false;
    for(let it=0;it<5;it++){const row=Math.max(fy0,Math.min(fy1,Math.round(cy+Y)));
     const a=A(row),dz=DZ(row),p=a*cY,q=dz*sY,R=Math.hypot(p,q);out=Math.abs(xs)>R;
