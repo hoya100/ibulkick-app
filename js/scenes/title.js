@@ -5,8 +5,8 @@ G.scene.title=(function(){
   const TAG='― 수치심은 법정에서 심판받는다 ―';
   const TS='<div class="tn"><div class="tn-tint"></div><div class="tn-beam"></div><div class="tn-dots"></div></div>';
   function variant(){let v='';try{v=(new URLSearchParams(location.search)).get('t')||localStorage.getItem('ibk_title')||''}catch(e){}return /^[123]$/.test(v)?v:'1'}
-  /* 인물 위치: 차냉정·한유리를 가운데로 90 모아서 좌우가 잘리지 않게 하고, 끝날 때 원래 자리로 되돌린다 */
-  const SH={PROSECUTOR:90,LAWYER:-90};
+  /* 인물 위치: 차냉정·한유리를 가운데로 28 모아서 좌우가 잘리지 않게 하고, 끝날 때 원래 자리로 되돌린다 */
+  const SH={PROSECUTOR:28,LAWYER:-28};
   function shift(on){const s=G.engine.Stage;for(const r in SH){const e=s.slots[r];if(!e)continue;if(!e.dataset.l0)e.dataset.l0=e.style.left;e.style.left=on?(parseFloat(e.dataset.l0)+SH[r])+'px':e.dataset.l0}}
   T.restore=function(){const b=document.getElementById('tnb');if(b)b.remove();try{shift(false)}catch(e){}};
   T.show=function(){G.engine.Director.abort();G.engine.dialog.hide();G.ui.hud(null);G.scene.office&&G.scene.office.stop();G.$('cine').innerHTML=TS;
@@ -14,11 +14,12 @@ G.scene.title=(function(){
     try{s.setBackground('hd')}catch(e){}
     try{shift(true)}catch(e){}
     try{s.pose('JUDGE','main',{snap:true});s.pose('PROSECUTOR','point',{snap:true});s.pose('LAWYER','smug',{snap:true});s.expr('JUDGE','neutral');s.expr('PROSECUTOR','angry');s.expr('LAWYER','smirk')}catch(e){}
-    s.shot(s.vw<s.vh?{cx:640,cy:352,w:730,h:730*s.vh/s.vw}:{cx:640,cy:390,w:1060,h:596},{dur:0});
+    s.shot(s.vw<s.vh?{cx:640,cy:340,w:800,h:800*s.vh/s.vw}:{cx:640,cy:390,w:1060,h:596},{dur:0});
     const en=v!=='2',top='<div class="tn-top"><div class="tn-seal">法</div><div class="tn-k">이불킥</div><div class="tn-w">법정</div><div class="tn-en">SHAMELESS COURT</div><div class="tn-e1">SHAMELESS</div><div class="tn-e2">COURT</div><div class="tn-rb">이불킥 법정</div></div>';
     const scr=G.ui.screen('<div class="title-wrap tv-'+v+'">'+top
       +'<div class="tn-low"><div class="tn-sub">'+TAG+'</div><div class="menu"><button class="btn main big" id="t_start">'+(en?'▶ START':'▶ 시  작')+'</button><button class="btn big" id="t_story">📖 '+(en?'STORY':'스토리 보기')+(ST.data.story_seen?'':' ✨')+'</button></div></div></div>','title');
     G.$('cine').firstChild.className='tn tv-'+v;
+    setTimeout(()=>{try{if(G.$('cine').querySelector('.tn'))s.shakeIt(9,260)}catch(e){}},420);
     scr.querySelector('#t_start').onclick=()=>{T.restore();A.unlock();A.sfx('ok');ST.resetRun();if(ST.data.story_guide)G.scene.lobby.show();else T.ask()};
     scr.querySelector('#t_story').onclick=()=>{T.restore();A.unlock();A.sfx('ok');ST.data.story_asked=true;ST.data.story_guide=true;ST.save();G.app.story()}};
   const BLK='<div style="position:absolute;inset:0;background:#000"></div>';

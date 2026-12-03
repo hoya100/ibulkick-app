@@ -648,14 +648,14 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 .tv-2 .tn-tint,.tv-3 .tn-tint{background:linear-gradient(rgba(8,4,16,.86),rgba(8,4,16,.12) 34%,rgba(8,4,16,.05) 58%,rgba(8,4,16,.9))}
 .title-wrap{justify-content:space-between;padding-top:4.5vh;padding-bottom:6vh}
 .tn-top{display:flex;flex-direction:column;align-items:center;text-align:center}
-.tn-e1{font:400 clamp(40px,14vw,64px)/.95 var(--f-en);color:#fff;letter-spacing:2px;text-shadow:4px 4px 0 #d41f2c,6px 6px 0 #000}
-.tn-e2{font:400 clamp(56px,20vw,92px)/.95 var(--f-en);color:#f2c14e;letter-spacing:3px;transform:skewX(-8deg);text-shadow:4px 4px 0 #d41f2c,6px 6px 0 #000}
-.tn-rb{margin-top:8px;padding:3px 22px;background:#d41f2c;border:3px solid #000;color:#fff;font:400 clamp(22px,7.4vw,30px) var(--f-title);letter-spacing:9px;box-shadow:4px 4px 0 #000;transform:rotate(-2deg)}
+.tn-e1{font:400 clamp(42px,15vw,70px)/.95 var(--f-en);color:#fff;letter-spacing:2px;-webkit-text-stroke:2px #1a1f4a;paint-order:stroke fill;text-shadow:5px 5px 0 #d41f2c,8px 8px 0 #000}
+.tn-e2{font:400 clamp(66px,25vw,112px)/.95 var(--f-en);color:#f2c14e;letter-spacing:3px;transform:skewX(-8deg);-webkit-text-stroke:3px #1a1f4a;paint-order:stroke fill;text-shadow:6px 6px 0 #d41f2c,9px 9px 0 #000}
+.tn-rb{margin-top:8px;padding:4px 26px;background:#d41f2c;border:3px solid #000;color:#fff;font:400 clamp(26px,8.6vw,38px) var(--f-title);letter-spacing:9px;box-shadow:4px 4px 0 #000;transform:rotate(-2deg)}
 .tv-3 .tn-rb{background:#1a1f4a;border:2px solid #9fe8ff;color:#9fe8ff;font-family:var(--f-ui2);letter-spacing:6px;box-shadow:none;transform:none;padding:3px 16px;font-size:clamp(18px,6vw,24px)}
 /* tv2: 한글 정면 */
 .tn-seal{display:none;width:clamp(40px,12vw,54px);aspect-ratio:1;border-radius:50%;align-items:center;justify-content:center;background:radial-gradient(#fff,#cfd6e6);border:4px solid #c9a24d;box-shadow:0 0 0 2px #000,0 0 18px #ffd36a;font:400 clamp(20px,6vw,28px) var(--f-title);color:#1a1f4a}
-.tn-k{display:none;font:400 clamp(62px,19vw,84px)/1 var(--f-title);color:#fff;-webkit-text-stroke:3px #1a1f4a;paint-order:stroke fill;letter-spacing:1px;text-shadow:0 5px 0 #d41f2c,0 8px 0 #000;margin-top:2px}
-.tn-w{display:none;font:400 clamp(34px,10.4vw,46px)/1 var(--f-title);color:#f2c14e;-webkit-text-stroke:2px #000;paint-order:stroke fill;letter-spacing:26px;margin-right:-26px;text-shadow:0 4px 0 #000}
+.tn-k{display:none;font:400 clamp(70px,22vw,98px)/1 var(--f-title);color:#fff;-webkit-text-stroke:3px #1a1f4a;paint-order:stroke fill;letter-spacing:1px;text-shadow:0 5px 0 #d41f2c,0 8px 0 #000;margin-top:2px}
+.tn-w{display:none;font:400 clamp(38px,12vw,52px)/1 var(--f-title);color:#f2c14e;-webkit-text-stroke:2px #000;paint-order:stroke fill;letter-spacing:26px;margin-right:-26px;text-shadow:0 4px 0 #000}
 .tn-en{display:none;margin-top:8px;padding:2px 14px;background:#1a1f4a;border:2px solid #9fe8ff;font:400 clamp(13px,4vw,16px) var(--f-en);letter-spacing:6px;color:#9fe8ff}
 .tv-2 .tn-seal{display:inline-flex}.tv-2 .tn-k,.tv-2 .tn-w,.tv-2 .tn-en{display:block}.tv-2 .tn-e1,.tv-2 .tn-e2,.tv-2 .tn-rb{display:none}
 .tn-low{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
@@ -674,6 +674,19 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
  .tn-low .menu{flex-direction:row;width:min(92vw,520px)}
  .tn-sub{font-size:11px}
 }
+
+/* 등장 연출: 글자가 '쾅' 내려앉는다(순서대로) */
+@keyframes tnslam{0%{transform:translateY(-30px) scale(2.3);opacity:0}55%{transform:scale(.94);opacity:1}72%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes tnslam2{0%{transform:skewX(-8deg) translateY(-30px) scale(2.3);opacity:0}55%{transform:skewX(-8deg) scale(.94);opacity:1}72%{transform:skewX(-8deg) scale(1.05)}100%{transform:skewX(-8deg) scale(1)}}
+@keyframes tnflash{0%{opacity:.85}100%{opacity:0}}
+.tn-e1,.tn-k,.tn-seal{animation:tnslam .5s cubic-bezier(.2,.8,.3,1) both}
+.tn-e2,.tn-w{animation:tnslam2 .5s .18s cubic-bezier(.2,.8,.3,1) both}
+.tn-w{animation-name:tnslam}
+.tn-rb,.tn-en{animation:tnslam .45s .4s cubic-bezier(.2,.8,.3,1) both}
+.tn::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;animation:tnflash .5s .42s ease-out both}
+@media (prefers-reduced-motion:reduce){.tn-e1,.tn-e2,.tn-k,.tn-w,.tn-seal,.tn-rb,.tn-en,.tn::after{animation:none}}
+@keyframes tnslamr{0%{transform:rotate(-2deg) translateY(-30px) scale(2.3);opacity:0}55%{transform:rotate(-2deg) scale(.94);opacity:1}72%{transform:rotate(-2deg) scale(1.05)}100%{transform:rotate(-2deg) scale(1)}}
+.tv-1 .tn-rb{animation-name:tnslamr}
 
 /* ===== 점잖은 색 + 개그 테마 (맨 뒤에 붙어 이전 규칙을 덮어쓴다) =====
    화면마다 색은 다르지만 채도를 낮춘 한 벌의 팔레트. 아이콘은 선 형태. 개그는 글씨·스티커·그림자로. */
@@ -4275,8 +4288,8 @@ G.scene.title=(function(){
   const TAG='― 수치심은 법정에서 심판받는다 ―';
   const TS='<div class="tn"><div class="tn-tint"></div><div class="tn-beam"></div><div class="tn-dots"></div></div>';
   function variant(){let v='';try{v=(new URLSearchParams(location.search)).get('t')||localStorage.getItem('ibk_title')||''}catch(e){}return /^[123]$/.test(v)?v:'1'}
-  /* 인물 위치: 차냉정·한유리를 가운데로 90 모아서 좌우가 잘리지 않게 하고, 끝날 때 원래 자리로 되돌린다 */
-  const SH={PROSECUTOR:90,LAWYER:-90};
+  /* 인물 위치: 차냉정·한유리를 가운데로 28 모아서 좌우가 잘리지 않게 하고, 끝날 때 원래 자리로 되돌린다 */
+  const SH={PROSECUTOR:28,LAWYER:-28};
   function shift(on){const s=G.engine.Stage;for(const r in SH){const e=s.slots[r];if(!e)continue;if(!e.dataset.l0)e.dataset.l0=e.style.left;e.style.left=on?(parseFloat(e.dataset.l0)+SH[r])+'px':e.dataset.l0}}
   T.restore=function(){const b=document.getElementById('tnb');if(b)b.remove();try{shift(false)}catch(e){}};
   T.show=function(){G.engine.Director.abort();G.engine.dialog.hide();G.ui.hud(null);G.scene.office&&G.scene.office.stop();G.$('cine').innerHTML=TS;
@@ -4284,11 +4297,12 @@ G.scene.title=(function(){
     try{s.setBackground('hd')}catch(e){}
     try{shift(true)}catch(e){}
     try{s.pose('JUDGE','main',{snap:true});s.pose('PROSECUTOR','point',{snap:true});s.pose('LAWYER','smug',{snap:true});s.expr('JUDGE','neutral');s.expr('PROSECUTOR','angry');s.expr('LAWYER','smirk')}catch(e){}
-    s.shot(s.vw<s.vh?{cx:640,cy:352,w:730,h:730*s.vh/s.vw}:{cx:640,cy:390,w:1060,h:596},{dur:0});
+    s.shot(s.vw<s.vh?{cx:640,cy:340,w:800,h:800*s.vh/s.vw}:{cx:640,cy:390,w:1060,h:596},{dur:0});
     const en=v!=='2',top='<div class="tn-top"><div class="tn-seal">法</div><div class="tn-k">이불킥</div><div class="tn-w">법정</div><div class="tn-en">SHAMELESS COURT</div><div class="tn-e1">SHAMELESS</div><div class="tn-e2">COURT</div><div class="tn-rb">이불킥 법정</div></div>';
     const scr=G.ui.screen('<div class="title-wrap tv-'+v+'">'+top
       +'<div class="tn-low"><div class="tn-sub">'+TAG+'</div><div class="menu"><button class="btn main big" id="t_start">'+(en?'▶ START':'▶ 시  작')+'</button><button class="btn big" id="t_story">📖 '+(en?'STORY':'스토리 보기')+(ST.data.story_seen?'':' ✨')+'</button></div></div></div>','title');
     G.$('cine').firstChild.className='tn tv-'+v;
+    setTimeout(()=>{try{if(G.$('cine').querySelector('.tn'))s.shakeIt(9,260)}catch(e){}},420);
     scr.querySelector('#t_start').onclick=()=>{T.restore();A.unlock();A.sfx('ok');ST.resetRun();if(ST.data.story_guide)G.scene.lobby.show();else T.ask()};
     scr.querySelector('#t_story').onclick=()=>{T.restore();A.unlock();A.sfx('ok');ST.data.story_asked=true;ST.data.story_guide=true;ST.save();G.app.story()}};
   const BLK='<div style="position:absolute;inset:0;background:#000"></div>';
