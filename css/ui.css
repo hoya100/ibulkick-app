@@ -617,7 +617,7 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 .tn-low .menu{width:min(86vw,420px)}
 .tn-low .btn{font-family:var(--f-ui2)}
 @media (min-aspect-ratio:1/1){
- .title-wrap{padding-top:2vh;padding-bottom:3vh}
+ .title-wrap{padding-top:1.5vh;padding-bottom:4.5vh}
  .tn-top{flex:1;justify-content:center;flex-direction:column;align-items:center;gap:0}
  .tn-e1{font-size:clamp(50px,17vh,120px)}.tn-e2{font-size:clamp(70px,25vh,170px)}
  .tn-rb{margin-top:6px;font-size:clamp(24px,8vh,46px);padding:2px 20px}
@@ -626,10 +626,10 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
  .tn-en{margin-top:8px;font-size:clamp(16px,4.6vh,30px);padding:3px 18px}
  .tn-low{gap:1.6vh}
  .tn-low .menu{flex-direction:column;width:min(72vw,300px);margin-top:0;gap:1.2vh}
- .tn-low .btn.big{min-height:clamp(36px,6.6vh,56px);padding-top:0;padding-bottom:0;font-size:clamp(16px,2.8vh,22px)}
- .tn-top{padding-bottom:26vh}
- .tn-k{font-size:clamp(80px,25vh,200px)}.tn-w{font-size:clamp(40px,11.5vh,86px)}.tn-en{font-size:clamp(14px,3.8vh,28px);margin-top:4px}
- .tn-sub{font-size:clamp(18px,3.6vh,28px)}
+ .tn-low .btn.big{min-height:clamp(34px,5.8vh,52px);padding-top:0;padding-bottom:0;font-size:clamp(16px,2.8vh,22px)}
+ .tn-top{padding-bottom:36vh}
+ .tn-k{font-size:clamp(80px,23vh,190px)}.tn-w{font-size:clamp(40px,10.5vh,80px)}.tn-en{font-size:clamp(14px,3.6vh,26px);margin-top:2px}
+ .tn-sub{font-size:clamp(17px,3.3vh,28px)}
 }
 
 /* 등장 연출: 글자가 '쾅' 내려앉는다(순서대로) */
@@ -644,3 +644,14 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 @media (prefers-reduced-motion:reduce){.tn-e1,.tn-e2,.tn-k,.tn-w,.tn-seal,.tn-rb,.tn-en,.tn::after{animation:none}}
 @keyframes tnslamr{0%{transform:rotate(-2deg) translateY(-30px) scale(2.3);opacity:0}55%{transform:rotate(-2deg) scale(.94);opacity:1}72%{transform:rotate(-2deg) scale(1.05)}100%{transform:rotate(-2deg) scale(1)}}
 .tv-1 .tn-rb{animation-name:tnslamr}
+
+/* ===== 캐릭터별 글씨체: 서판결=고운바탕(묵직한 명조), 차냉정=도현(각진 고딕), 한유리=고운돋움(부드러운 손맛) ===== */
+:root{--f-judge:"Gowun Batang","Noto Serif KR","Batang",serif;--f-pros:"Do Hyeon","Malgun Gothic",sans-serif;--f-law:"Gowun Dodum","Malgun Gothic",sans-serif}
+.dlg[data-r=JUDGE] .tag,.dlg[data-r=JUDGE] .txt{font-family:var(--f-judge)}
+.dlg[data-r=PROSECUTOR] .tag,.dlg[data-r=PROSECUTOR] .txt{font-family:var(--f-pros)}
+.dlg[data-r=LAWYER] .tag,.dlg[data-r=LAWYER] .txt{font-family:var(--f-law)}
+.dlg[data-r=JUDGE] .txt{font-weight:700;letter-spacing:.02em}
+.dlg[data-r=PROSECUTOR] .txt{font-weight:400;font-size:clamp(16px,4.1vw,21px);letter-spacing:.03em}
+.dlg[data-r=LAWYER] .txt{font-weight:400;letter-spacing:.01em}
+.dlg[data-r] .tag{font-weight:700}
+#shout.O{font-family:var(--f-judge);font-weight:700}#shout.F{font-family:var(--f-pros);font-weight:400;letter-spacing:2px;font-size:clamp(22px,6.4vw,38px)}#shout.S{font-family:var(--f-law);font-weight:700}
