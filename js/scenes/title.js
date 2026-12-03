@@ -3,7 +3,7 @@ G.scene.title=(function(){
   const T={},ST=G.state,A=G.audio;
   /* 예전 웹판 타이틀: 크림색 벽·기둥·법원 문양·법대·타일 바닥(인물 없음). 로고는 가운데 위, 버튼은 그 아래. */
   /* 타이틀: 붉은 법정 무대 위에 세 인물이 서 있고, 붉은 색조·스포트라이트 빔·하프톤 점을 얹는다. 영문 SHAMELESS COURT가 중심, 한글은 붉은 리본 */
-  const TS='<div class="tn"><div class="tn-tint"></div><div class="tn-beam"></div><div class="tn-dots"></div></div>';
+  const TS='<div class="tn"><div class="tn-tint"></div></div>';
   T.restore=function(){const b=document.getElementById('tnb');if(b)b.remove()};
   T.show=function(){G.engine.Director.abort();G.engine.dialog.hide();G.ui.hud(null);G.scene.office&&G.scene.office.stop();G.$('cine').innerHTML=TS;
     const s=G.engine.Stage;s.stageEl.classList.remove('rv','slowmo');['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>s.slots[r].style.opacity=1);G.ui.hudH=0;G.ui.dockH=0;
