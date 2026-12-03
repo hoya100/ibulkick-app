@@ -462,6 +462,9 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
   const hb=F._hb||(F._hb=document.createElement('canvas'));if(hb.width!==W+40){hb.width=W+40;hb.height=H}const bx=hb.getContext('2d');bx.imageSmoothingEnabled=false;bx.clearRect(0,0,hb.width,hb.height);
   const dh=(img,dx,dy)=>{dy=dy||0;if(Math.abs(tilt)<0.6)bx.drawImage(img,dx+20,dy);else{const t=Math.tan(tilt*Math.PI/180);for(let y=0;y<104;y++)bx.drawImage(img,0,y,W,1,dx+20+Math.round((96-y)*t),y+dy,W,1);bx.drawImage(img,0,104,W,H-104,dx+20,104+dy,W,H-104)}};
   if(Math.abs(yaw)<1.5&&Math.abs(pit)<.04){dh(headC,dF);dh(cv.hairF,dH);{const ov=F.ovFor(F.state.ov);if(ov)dh(ov,dF)}}
+  else if(F.key==='LAWYER'&&!window.HDK_OFF){const S0=F.state,rows0=Math.max(0,Math.round(st.lid_min+Math.max(0,Math.min(1,S0.lid+(F._pl||0)))*(st.eye_h+1-st.lid_min))),op=Math.max(0,1-(rows0-st.lid_min)/(st.eye_h+1-st.lid_min))*(1-st.lid_min/(st.eye_h+1)*.5),kk=[Math.round(yaw*2),Math.round(pit*40),Math.round(op*20),S0.gx,S0.gy,Math.round(S0.brow),S0.mouth].join('|');
+   if(F._kk!==kk){F._kk=kk;F._kc=hdkRender(F.R||R,yaw,pit,{open:op,gx:S0.gx,gy:S0.gy,brow:S0.brow,mouth:S0.mouth})}
+   dh(F._kc,0,0)}
   else{/* 고개 돌림·숙임·듦: 얼굴을 타원체로 보고 실제로 회전시킨다. 얼굴 윤곽(턱 포함)·이목구비·귀가 함께 돌아가고 앞머리는 얼굴보다 덜 움직인다 */
    const G=F._geo||(F._geo=hdFaceGeo(cv.face)),yD=yaw,pD=pit*(pit>0?34:36),x0=G.x0,y0=G.y0,gw=G.w,gh=G.h,cxs=HDX,cys=G.cy;
    /* 머리카락 구체: 뒤통수는 머리카락 질감으로 덮는다(맨 구체가 보이지 않게). 얼굴·앞머리와 같은 회전 */
