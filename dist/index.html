@@ -1929,6 +1929,14 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
     if(any)dh(tfC,0,0)}
    const MP=hdFaceMap(G,yD,pD*.78),FW=cv.face.width,fI=F._faceFull||(F._faceFull=cv.face.getContext('2d').getImageData(0,0,FW,cv.face.height)),oI=tfx.createImageData(MP.w,MP.h);
    hdApplyMap(MP,fI.data,FW,oI,{tex:(F.key==='JUDGE'||!F._hs)?null:{data:F._hs.Sb.data,w:F._hs.Sb.width,h:F._hs.Sb.height,x0:hx0,y0:hy0},sc:R.skin.sh,sd:(F.key==='JUDGE'?R.skin.deep:hdMix(R.hair.sh,R.hair.deep,.4)),ol:(F.key==='JUDGE'?R.ol:hdMix(R.hair.sh,R.hair.deep,.5)),k:.75*Math.min(1,(Math.abs(yaw)+Math.abs(pit)*25)/22)});{const od=oI.data,ow=oI.width,yl=G.fy0+(G.fy1-G.fy0)*.62-MP.y0,dk=F.key==='JUDGE'?R.skin.deep:hdMix(R.skin.deep,R.skin.sh,.5);for(let y=Math.max(0,Math.floor(yl));y<oI.height;y++)for(let x=0;x<ow;x++){const i=(y*ow+x)*4;if(!od[i+3])continue;const e0=od[i]-R.ol[0],e1=od[i+1]-R.ol[1],e2=od[i+2]-R.ol[2];if(e0*e0+e1*e1+e2*e2<9000){od[i]=dk[0];od[i+1]=dk[1];od[i+2]=dk[2]}}}
+   {/* 턱선: 얼굴 아래 경계에 검은 윤곽 + 목에 드리운 그림자(고개를 숙일수록 진하게) */
+   const od=oI.data,ow=oI.width,oh=oI.height,pw=Math.max(0,pit),jy=G.fy0+(G.fy1-G.fy0)*.55-MP.y0,jc=F.key==='JUDGE'?R.ol:hdMix(R.ol,R.skin.deep,.25),sc=R.skin.deep;
+   const putp=(x,y,c,al)=>{if(y<0||y>=oh)return;const i=(y*ow+x)*4;if(od[i+3])return;od[i]=c[0];od[i+1]=c[1];od[i+2]=c[2];od[i+3]=al};
+   const yb=new Int16Array(ow).fill(-1);for(let x=0;x<ow;x++)for(let y=oh-2;y>=0;y--)if(od[(y*ow+x)*4+3]){yb[x]=y;break}
+   for(let x=0;x<ow;x++){const b0=yb[x];if(b0<jy)continue;const pv=x>0&&yb[x-1]>=jy?yb[x-1]:b0,nx=x<ow-1&&yb[x+1]>=jy?yb[x+1]:b0,lo=Math.min(b0,pv,nx),hi=Math.max(b0,pv,nx);
+    for(let y=lo+1;y<=hi+1;y++)putp(x,y,jc,240);
+    const t2=pw>.25;if(t2)putp(x,b0+2,jc,200);
+    if(pw>.04){const al=Math.round(200*Math.min(1,pw*1.5)),o2=t2?1:0;putp(x,b0+2+o2,sc,al);putp(x,b0+3+o2,sc,Math.round(al*.6));if(pw>.4)putp(x,b0+4+o2,sc,Math.round(al*.3))}}}
    tfx.clearRect(0,0,W,H);tfx.putImageData(oI,MP.x0,MP.y0);dh(tfC,0,0);
    /* 이목구비(+눈썹 겹침)도 같은 회전 */
    {const ov=F.ovFor(F.state.ov),tc=F._ftmp||(F._ftmp=document.createElement('canvas'));tc.width=W;tc.height=H;const tx=tc.getContext('2d');tx.drawImage(featC,0,0);if(ov)tx.drawImage(ov,0,0);
