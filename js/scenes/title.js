@@ -17,7 +17,7 @@ G.scene.title=(function(){
     try{s.setBackground('hd')}catch(e){}
     try{shift(true)}catch(e){}
     try{s.pose('JUDGE','main',{snap:true});s.pose('PROSECUTOR','point',{snap:true});s.pose('LAWYER','smug',{snap:true});s.expr('JUDGE','neutral');s.expr('PROSECUTOR','angry');s.expr('LAWYER','smirk')}catch(e){}
-    s.shot(s.vw<s.vh?{cx:640,cy:340,w:780,h:780*s.vh/s.vw}:{cx:640,cy:390,w:1060,h:596},{dur:0});
+    s.shot(s.vw<s.vh?{cx:640,cy:340,w:780,h:780*s.vh/s.vw}:{cx:640,cy:345,w:1060,h:596},{dur:0});
     const en=v!=='2',top='<div class="tn-top"><div class="tn-seal">法</div><div class="tn-k">이불킥</div><div class="tn-w">법정</div><div class="tn-en">SHAMELESS COURT</div><div class="tn-e1">SHAMELESS</div><div class="tn-e2">COURT</div><div class="tn-rb">이불킥 법정</div></div>';
     const scr=G.ui.screen('<div class="title-wrap tv-'+v+'">'+top
       +'<div class="tn-low"><div class="tn-sub">'+TAG+'</div><div class="menu"><button class="btn main big" id="t_start">'+(en?'▶ START':'▶ 시  작')+'</button><button class="btn big" id="t_story">📖 '+(en?'STORY':'스토리 보기')+(ST.data.story_seen?'':' ✨')+'</button></div></div></div>','title');
