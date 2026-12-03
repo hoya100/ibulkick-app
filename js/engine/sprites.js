@@ -615,10 +615,10 @@ function hdBackTex(R,w,h,x0,y0,cx,cy,a,b){const im=new ImageData(w,h),d=im.data,
    고개를 돌리면 정면 텍스처가 그 단면 위에서 돌아가고, 얼굴 가장자리 뒤로는 뺨·턱선 옆면 파츠가 이어진다. ---- */
 const HD_PROF=[[0,.9],[.1,.98],[.25,1.02],[.4,1.0],[.47,1.02],[.55,1.14],[.6,1.2],[.64,1.17],[.68,1.04],[.74,1.07],[.8,1.0],[.88,1.05],[.95,.93],[1,.8]];
 function hdProf(t){t=Math.max(0,Math.min(1,t));for(let i=1;i<HD_PROF.length;i++)if(t<=HD_PROF[i][0]){const a=HD_PROF[i-1],b=HD_PROF[i],u=(t-a[0])/(b[0]-a[0]||1),e=(1-Math.cos(Math.PI*u))/2;return a[1]+(b[1]-a[1])*e}return HD_PROF[HD_PROF.length-1][1]}
-function hdFaceMap(G,yaw,pit){const r=Math.PI/180,cY=Math.cos(yaw*r),sY=Math.sin(yaw*r),cP=Math.cos(pit*r),sP=Math.sin(pit*r),DL=.78,cx=HDX,cy=G.cy,a0=G.a;
+function hdFaceMap(G,yaw,pit){const dn=Math.max(0,Math.min(1,pit/27));if(pit>0)pit*=1-.3*dn;const r=Math.PI/180,cY=Math.cos(yaw*r),sY=Math.sin(yaw*r),cP=Math.cos(pit*r),sP=Math.sin(pit*r),DL=.78,cx=HDX,cy=G.cy,a0=G.a;
  const mx0=Math.max(0,Math.floor(HDX-a0*1.32-4)),mw=Math.ceil(a0*2.64+8),my0=G.y0,mh=G.h;
  const n=mw*mh,sx=new Int16Array(n).fill(-1),sy=new Int16Array(n),kd=new Uint8Array(n),sd=new Uint8Array(n),sh=new Uint8Array(n),fy0=G.fy0,fy1=G.fy1,span=fy1-fy0||1;
- const A=r_=>{const i=Math.max(0,Math.min(G.wp.length-1,Math.round(r_)-fy0));return G.wp[i]/2+.5},DZ=r_=>a0*1.1*hdProf((r_-fy0)/span);
+ const A=r_=>{const i=Math.max(0,Math.min(G.wp.length-1,Math.round(r_)-fy0));return G.wp[i]/2+.5},DZ=r_=>a0*1.1*hdProf((r_-fy0)/span)*(1-.3*dn*Math.max(0,Math.min(1,(r_-fy0-span*.45)/(span*.55))));
  for(let y=0;y<mh;y++){const ys=y+my0-cy;for(let x=0;x<mw;x++){const xs=x+mx0-cx;let Y=ys/cP,best=null,out=false;
    for(let it=0;it<5;it++){const row=Math.max(fy0,Math.min(fy1,Math.round(cy+Y)));
     const a=A(row),dz=DZ(row),p=a*cY,q=dz*sY,R=Math.hypot(p,q);out=Math.abs(xs)>R;
