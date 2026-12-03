@@ -11,4 +11,5 @@ js='\n'.join(rd(p) for p in ORDER).replace('</script','<\\/script')+'\nG.icons.s
 html=rd('index.src.html').replace('/*__CSS__*/',css).replace('/*__JS__*/',js)
 os.makedirs(os.path.join(R,'dist'),exist_ok=True)
 open(os.path.join(R,'dist','index.html'),'w',encoding='utf-8').write(html)
-print('dist/index.html',len(html),'bytes')
+open(os.path.join(R,'index.html'),'w',encoding='utf-8').write(html)  # 루트 index.html = GitHub Pages·APK 빌드가 쓰는 파일. dist 와 항상 같게 유지
+print('dist/index.html + index.html',len(html),'bytes')
