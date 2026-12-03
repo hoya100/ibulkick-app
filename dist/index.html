@@ -1938,14 +1938,24 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
     let x0=ow,x1=-1,y1=-1;for(let y=0;y<oh;y++)for(let x=0;x<ow;x++)if(od[(y*ow+x)*4+3]){if(x<x0)x0=x;if(x>x1)x1=x;if(y>y1)y1=y}
     {/* 슬림: 볼~턱 구간을 아래로 갈수록 안쪽으로 깎아 V턱에 가깝게(뒤쪽 볼을 더 많이) */
      const ky=Math.min(1,Math.abs(yD)/30),yt=Math.round(y1-(y1-G.fy0*0-MP.y0)*0+0);let ytop=oh;for(let y=0;y<oh&&ytop===oh;y++)for(let x=0;x<ow;x++)if(od[(y*ow+x)*4+3]){ytop=y;break}
+     {/* 턱 아래가 너무 길어 보이지 않게 얼굴 맨 아래 8%를 잘라낸다(아래 둥근 모서리 처리로 다시 둥글어진다) */
+      const yc=Math.round(ytop+(y1-ytop)*(.94-.04*ky));for(let y=yc+1;y<=y1;y++)for(let x=0;x<ow;x++)od[(y*ow+x)*4+3]=0;y1=yc}
      const ys=ytop+(y1-ytop)*.5,span2=Math.max(1,y1-ys);
-     for(let y=Math.ceil(ys);y<=y1;y++){const f=Math.pow((y-ys)/span2,1.15),tb=Math.round((9+4*ky)*f),tf=Math.round((4+2*ky)*f);
+     for(let y=Math.ceil(ys);y<=y1;y++){const f=Math.pow((y-ys)/span2,1.15),tb=Math.round((9+4*ky)*f),tf=Math.round((1+1.5*ky)*f);
       for(let k=0;k<ow;k++){}
       let a0=-1,a1=-1;for(let x=0;x<ow;x++)if(od[(y*ow+x)*4+3]){if(a0<0)a0=x;a1=x}
       if(a0<0)continue;const bl=sd>0?tb:tf,br=sd>0?tf:tb;
       for(let x=a0;x<a0+bl;x++)od[(y*ow+x)*4+3]=0;for(let x=a1-br+1;x<=a1;x++)od[(y*ow+x)*4+3]=0}
+     {/* 얼굴 아래를 타원으로 둥글게 마감(평평한 턱 바닥 방지) */
+      const ym2=Math.round(ytop+(y1-ytop)*.6);let A0=-1,A1=-1;for(let x=0;x<ow;x++)if(od[(ym2*ow+x)*4+3]){if(A0<0)A0=x;A1=x}
+      if(A0>=0){const hw2=(A1-A0)/2,c=(A0+A1)/2+sd*hw2*.16;for(let y=ym2+1;y<=y1;y++){const t=(y-ym2)/Math.max(1,y1-ym2),lm=hw2*Math.pow(Math.max(0,1-t*t),.5*.9);for(let x=0;x<ow;x++)if(Math.abs(x-c)>lm+.5)od[(y*ow+x)*4+3]=0}}}
+     {/* 앞 윤곽에 입술 아래 오목(턱끝 홈)을 파서 입술-턱이 분리돼 보이게 */
+      const Hf=y1-ytop,G0=(2+2.5*ky),gy=ytop+Hf*.84,sg=Hf*.05;
+      for(let y=Math.floor(gy-sg*2.5);y<=Math.ceil(gy+sg*2.5);y++){const d=Math.round(G0*Math.exp(-Math.pow((y-gy)/sg,2)));if(d<1||y<0||y>=oh)continue;
+       let e=-1;if(sd>0){for(let x=ow-1;x>=0;x--)if(od[(y*ow+x)*4+3]){e=x;break}if(e>=0)for(let x=e-d+1;x<=e;x++)od[(y*ow+x)*4+3]=0}
+       else{for(let x=0;x<ow;x++)if(od[(y*ow+x)*4+3]){e=x;break}if(e>=0)for(let x=e;x<e+d;x++)od[(y*ow+x)*4+3]=0}}}
      x0=ow;x1=-1;for(let y=0;y<oh;y++)for(let x=0;x<ow;x++)if(od[(y*ow+x)*4+3]){if(x<x0)x0=x;if(x>x1)x1=x}}
-    const kk=Math.min(1,Math.abs(yD)/35),rf=Math.round(5+9*kk),rb=Math.round(3+4*kk),front=sd>0?x1:x0,back=sd>0?x0:x1;
+    const kk=Math.min(1,Math.abs(yD)/35),rf=Math.round(9+8*kk),rb=Math.round(8+6*kk),front=sd>0?x1:x0,back=sd>0?x0:x1;
     [[front,rf],[back,rb]].forEach(q=>{const ex=q[0],r=q[1],dir=ex===front?sd:-sd,cx2=ex-dir*r,cy2=y1-r;for(let y=cy2;y<=y1;y++)for(let x=Math.min(ex,cx2);x<=Math.max(ex,cx2);x++){if((x-cx2)*dir<0)continue;const dx=x-cx2,dy=y-cy2;if(dx*dx+dy*dy>r*r)od[(y*ow+x)*4+3]=0}})}
    const yb=new Int16Array(ow).fill(-1);for(let x=0;x<ow;x++)for(let y=oh-2;y>=0;y--)if(od[(y*ow+x)*4+3]){yb[x]=y;break}
    if(pw>.12){/* 숙일 때 턱 끝이 뾰족하게 튀어나오지 않게: 아래 경계를 넓게 평균내어 둥글게 깎는다 */
@@ -1958,15 +1968,15 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
     if(pw>.04){const al=Math.round(200*Math.min(1,pw*1.5)),o2=t2?1:0;putp(x,b0+2+o2,sc,al);putp(x,b0+3+o2,sc,Math.round(al*.6));if(pw>.4)putp(x,b0+4+o2,sc,Math.round(al*.3))}}}
    if(Math.abs(yD)>8){/* 목: 돌아간 얼굴 아래에 목 살색을 깔아 머리카락 갈색 경계 없이 옷깃과 이어지게 한다 */
     const ow=oI.width,oh=oI.height,od=oI.data;let ym=0;for(let y=oh-1;y>=0&&!ym;y--)for(let x=0;x<ow;x++)if(od[(y*ow+x)*4+3]){ym=y;break}
-    const sd=yD>0?1:-1,nw=Math.round(G.a*.46),nx0=Math.round(cxs-sd*G.a*.12-nw/2),ny0=MP.y0+ym-4,nh=11;
+    const sd=yD>0?1:-1,nw=Math.round(G.a*.55),nx0=Math.round(cxs-sd*G.a*.12-nw/2),ny0=MP.y0+ym-4,nh=19;
     tfx.clearRect(0,0,W,H);
     for(let j=0;j<nh;j++){const t=j/nh,c=t<.25?R.skin.deep:t<.6?R.skin.sh:R.skin.base;tfx.fillStyle='rgb('+c.join(',')+')';tfx.fillRect(nx0,ny0+j,nw,1)}
-    tfx.fillStyle='rgb('+hdMix(R.ol,R.skin.deep,.4).join(',')+')';tfx.fillRect(nx0-1,ny0,1,nh);tfx.fillRect(nx0+nw,ny0,1,nh);
     dh(tfC,0,0)}
    tfx.clearRect(0,0,W,H);tfx.putImageData(oI,MP.x0,MP.y0);dh(tfC,0,0);
    /* 이목구비(+눈썹 겹침)도 같은 회전 */
    {const ov=F.ovFor(F.state.ov),tc=F._ftmp||(F._ftmp=document.createElement('canvas'));tc.width=W;tc.height=H;const tx=tc.getContext('2d');tx.drawImage(featC,0,0);if(ov)tx.drawImage(ov,0,0);
     const sI=tx.getImageData(0,0,W,H),o2=tfx.createImageData(MP.w,MP.h);hdApplyMap(MP,sI.data,W,o2,null);if(Math.abs(yD)>8){/* 깎인 얼굴 밖으로 눈·입이 튀어나오지 않게 얼굴 윤곽으로 자른다 */const fa=oI.data,oa=o2.data;for(let q=3;q<oa.length;q+=4)if(!fa[q])oa[q]=0;if(Math.abs(yD)>18){/* 옆을 볼 때 눈 아래로 삐져나와 보이는 푸른 흰자 조각은 살색으로 */const sk=R.skin.base;for(let q=0;q<oa.length;q+=4){if(oa[q+3]&&oa[q]>140&&oa[q+2]>oa[q]+6){oa[q]=sk[0];oa[q+1]=sk[1];oa[q+2]=sk[2]}}}}tfx.clearRect(0,0,W,H);tfx.putImageData(o2,MP.x0,MP.y0);dh(tfC,0,0)}
+   {const o4=tfx.createImageData(hw,hhh);hdWarpH(HS.Sf,HS.Sb,HS.Fa,HS.fw,o4,hx0,hy0,hw,hhh,HDX,G.cy,ah,bh,yD,pD*.72,'front',hsh,HS.ol,HS.hb,HS.fyMax,G.cy+16,R.hair.deep);tfx.clearRect(0,0,W,H);tfx.putImageData(o4,hx0,hy0);dh(tfC,0,0)}
    /* 코: 레퍼런스처럼 콧대 선과 코끝이 회전을 따라가고, 많이 돌아가면 윤곽 밖으로 살짝 튀어나온다 */
    if(Math.abs(yaw)>8||Math.abs(pit)>.3){const r=Math.PI/180,cY=Math.cos(yD*r),sY=Math.sin(yD*r),cP=Math.cos(pD*r),sP=Math.sin(pD*r);
     const proj=(nx,ny,nz)=>{const x1=nx*cY+nz*sY,z1=-nx*sY+nz*cY,y2=ny*cP+z1*sP,z2=-ny*sP+z1*cP;return {x:Math.round(cxs+x1*G.a),y:Math.round(cys+y2*G.b),z:z2}};
@@ -1983,7 +1993,6 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
        tfx.fillStyle=ol2;tfx.fillRect(bx+sdn*Math.max(1,L-2),by+3,1,1)}}
      else{tfx.fillStyle=sh;tfx.fillRect(t.x-1,t.y,3,1)}
      dh(tfC,0,0)}}
-   {const o4=tfx.createImageData(hw,hhh);hdWarpH(HS.Sf,HS.Sb,HS.Fa,HS.fw,o4,hx0,hy0,hw,hhh,HDX,G.cy,ah,bh,yD,pD*.72,'front',hsh,HS.ol,HS.hb,HS.fyMax,G.cy+16,R.hair.deep);tfx.clearRect(0,0,W,H);tfx.putImageData(o4,hx0,hy0);dh(tfC,0,0)}
    /* 구체 밖으로 늘어진 옆머리·잔머리: 시차 이동 */
    {const far=yaw>0?F._hOutL:F._hOutR,near=yaw>0?F._hOutR:F._hOutL,put=(cvx,k,under)=>{tfx.clearRect(0,0,W,H);tfx.save();tfx.translate(HDX+shX*k,68);tfx.scale(1-(1-(1+sX)/2)*(under?.6:1),1);tfx.translate(-HDX,-68);tfx.drawImage(cvx,0,0);tfx.restore();if(under)bx.globalCompositeOperation='destination-over';dh(tfC,0,Math.round(pit*5));bx.globalCompositeOperation='source-over'};
     put(far,.3,true);put(near,.5,false)}}
