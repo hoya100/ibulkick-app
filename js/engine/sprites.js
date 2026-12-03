@@ -486,6 +486,12 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
    {/* 턱선: 얼굴 아래 경계에 검은 윤곽 + 목에 드리운 그림자(고개를 숙일수록 진하게) */
    const od=oI.data,ow=oI.width,oh=oI.height,pw=Math.max(0,pit),jy=G.fy0+(G.fy1-G.fy0)*.55-MP.y0,jc=F.key==='JUDGE'?R.ol:hdMix(R.ol,R.skin.deep,.25),sc=R.skin.deep;
    const putp=(x,y,c,al)=>{if(y<0||y>=oh)return;const i=(y*ow+x)*4;if(od[i+3])return;od[i]=c[0];od[i+1]=c[1];od[i+2]=c[2];od[i+3]=al};
+   if(Math.abs(yD)>8){/* 옆을 볼 때: 먼쪽 볼이 머리 밖으로 새는 것을 자르고, 턱 모서리를 둥글게(앞쪽 크게, 뒤쪽 작게) */
+    const sd=yD>0?1:-1,cYl=Math.cos(yD*Math.PI/180),lim=Math.round(cxs-MP.x0-sd*G.a*cYl*1.0);
+    for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){if(sd>0?x<lim-1:x>lim+1)od[(y*ow+x)*4+3]=0}
+    let x0=ow,x1=-1,y1=-1;for(let y=0;y<oh;y++)for(let x=0;x<ow;x++)if(od[(y*ow+x)*4+3]){if(x<x0)x0=x;if(x>x1)x1=x;if(y>y1)y1=y}
+    const kk=Math.min(1,Math.abs(yD)/35),rf=Math.round(5+9*kk),rb=Math.round(3+4*kk),front=sd>0?x1:x0,back=sd>0?x0:x1;
+    [[front,rf],[back,rb]].forEach(q=>{const ex=q[0],r=q[1],dir=ex===front?sd:-sd,cx2=ex-dir*r,cy2=y1-r;for(let y=cy2;y<=y1;y++)for(let x=Math.min(ex,cx2);x<=Math.max(ex,cx2);x++){if((x-cx2)*dir<0)continue;const dx=x-cx2,dy=y-cy2;if(dx*dx+dy*dy>r*r)od[(y*ow+x)*4+3]=0}})}
    const yb=new Int16Array(ow).fill(-1);for(let x=0;x<ow;x++)for(let y=oh-2;y>=0;y--)if(od[(y*ow+x)*4+3]){yb[x]=y;break}
    if(pw>.12){/* 숙일 때 턱 끝이 뾰족하게 튀어나오지 않게: 아래 경계를 넓게 평균내어 둥글게 깎는다 */
     const rr=2+Math.round(7*Math.min(1,pw)),sm=new Float32Array(ow);
