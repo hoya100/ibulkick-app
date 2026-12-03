@@ -642,3 +642,8 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
  .tn-sub{font-size:11px}
 }
 #tnb{z-index:0}#world{position:absolute;z-index:1}
+
+/* 타이틀(붉은 법정판) 오버레이: 직전 남색판 레이어는 쓰지 않음 */
+.tn-tint{position:absolute;inset:0;background:linear-gradient(rgba(120,8,20,.88),rgba(60,6,24,.30) 38%,rgba(8,4,16,0) 56%,rgba(8,4,16,.92))}
+.tn-beam{position:absolute;inset:0;background:conic-gradient(from 180deg at 50% -8%,transparent 0 160deg,rgba(255,226,160,.30) 170deg,transparent 180deg 190deg,rgba(255,226,160,.22) 200deg,transparent 212deg);mix-blend-mode:screen}
+.tn-dots{position:absolute;inset:0;background:radial-gradient(rgba(255,60,70,.5) 1.4px,transparent 1.8px) 0 0/9px 9px;-webkit-mask:linear-gradient(#000 0,transparent 42%);mask:linear-gradient(#000 0,transparent 42%)}
