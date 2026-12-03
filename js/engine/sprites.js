@@ -318,20 +318,6 @@ const HD_HAIR={
    let U=cap;[false,true].forEach(mir=>half.forEach(l=>{U=hdOr(U,hdLock(px,l,C,mir))}));
    hdArc(px,0,26,23,15,200,340,C.lt,U);hdArc(px,0,25,21,13,215,325,C.hi,U);hdFlyaways(px,U,C,5,(x,y)=>y<30||Math.abs(x-HDX)>30);return U}}};
 
-function hdFaceGeo(cvs){const w=cvs.width,h=cvs.height,d=cvs.getContext('2d').getImageData(0,0,w,h).data;let x0=w,x1=0,y0=h,y1=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
- const wp=[];for(let y=y0;y<=y1;y++){let l=w,r=0;for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>0){if(x<l)l=x;r=x}wp.push(r-l+1)}
- const a=(x1-x0)/2+2,cyy=(y0+y1)/2,b=(y1-y0)/2+2;return {wp:wp,fy0:y0,fy1:y1,x0:Math.max(0,Math.floor(HDX-a-6)),y0:Math.max(0,Math.floor(y0-4)),w:Math.min(w,Math.ceil(a*2+12)),h:Math.min(h-Math.max(0,Math.floor(y0-4)),Math.ceil(b*2+8)),a:a,b:b,cy:cyy}}
-/* ===== 키프레임 앞머리(차냉정·layered_medium): 앞머리의 제어점(가닥 곡선·폭)을 머리 구면에 얹어 yaw 만큼 직접 돌린 뒤 같은 붓(hdLock/hdPoly)으로 다시 그린다 → 픽셀을 비트는 게 아니라 가닥 자체를 새로 그리므로 가르마가 옆으로 밀리고 가까운 쪽 가닥이 이마를 덮는다 ===== */
-function hdFrontKey(px,R,yaw,a,b,cy,k){const C=R.hair,w=px.w,h=px.h,r=Math.PI/180,cY=Math.cos(yaw*r),sY=Math.sin(yaw*r);k=k||1.07;
- const T=(x,y)=>{let nx=x/(a*k),ny=(y-cy)/(b*k);const r2=nx*nx+ny*ny;if(r2>.96){const f=Math.sqrt(.96/r2);nx*=f;ny*=f}const z=Math.sqrt(Math.max(0,1-nx*nx-ny*ny));return {x:(nx*cY+z*sY)*a*k,y:cy+ny*b*k,z:-nx*sY+z*cY}};
- const P=(pts)=>pts.map(q=>{const t=T(q[0],q[1]);return [t.x,t.y]});
- const Wsc=(c,ws)=>c.map((q,i)=>{const t0=T(q[0]-1,q[1]),t1=T(q[0]+1,q[1]);return Math.max(.8,ws[i]*Math.max(.35,Math.abs(t1.x-t0.x)/2))});
- const cap=hdPoly(w,h,hdCatmull(hdAbs(P([[-28,30],[-22,14],[-8,8],[8,8],[22,14],[28,30],[0,22]])),4,true));hdPaint(px,cap,C.base);
- const half=[{c:[[-1,10],[-12,12],[-23,20],[-29,36],[-31,56],[-30,76],[-27,92]],w:[3,10,12,11,9,6,1]},{c:[[-1,14],[-9,20],[-17,30],[-22,44],[-23,58]],w:[3,7,8,6,1]},{c:[[-3,24],[-8,32],[-12,42],[-13,51]],w:[3,4,3,1]}];
- let U=cap;[false,true].forEach(mir=>half.forEach(l=>{const c0=mir?l.c.map(q=>[-q[0],q[1]]):l.c,mid=T(c0[Math.floor(c0.length/2)][0],c0[Math.floor(c0.length/2)][1]);if(mid.z<-.05)return;U=hdOr(U,hdLock(px,{c:P(c0),w:Wsc(c0,l.w)},C,false))}));
- const arc=(cx,cy0,rx,ry,a0,a1,col)=>{const pts=[];for(let d=a0;d<=a1;d+=6){const q=T(cx+rx*Math.cos(d*r),cy0+ry*Math.sin(d*r));pts.push([HDX+q.x,q.y])}hdPolyline(px,pts,col,U)};
- arc(0,26,23,15,200,340,C.lt);arc(0,25,21,13,215,325,C.hi);
- return U}
 function hdNeck(px,R,wid){const w=px.w,h=px.h,S=R.skin,k=wid||1;
  const m=hdPoly(w,h,hdAbs([[-8*k,78],[8*k,78],[9.5*k,90],[17*k,97],[22*k,102],[-22*k,102],[-17*k,97],[-9.5*k,90]]));hdPaint(px,m,S.sh);
  hdPaint(px,hdAnd(m,hdPoly(w,h,hdAbs([[-8*k,78],[3*k,78],[3*k,102],[-22*k,102],[-17*k,97],[-9.5*k,90]]))),hdMix(S.sh,S.base,.35));
@@ -434,7 +420,7 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
  const cv={back:back.canvas(),torso:torso.canvas(),face:face.canvas(),hairF:hairF.canvas()},rs=C.render||{},hl=rs.eye_highlight_px||2,cfgEye=HD_EYE[st.eyes],brow=hdPaintBrows(R,st),md=HD_MOUTH[st.mouth],mouths={};
  ['grin','smile','open','flat','hmm'].forEach(n=>{const p=new HdPx(W,H);md[n](p,R);mouths[n]=p.canvas()});
  const eyeCache={},eyeAt=(side,rows,gx,gy)=>{const k=side+'|'+rows+'|'+gx+'|'+gy;return eyeCache[k]||(eyeCache[k]=hdEyeSprite(R,st,cfgEye,side,rows,gx,gy,hl))};
- const headC=document.createElement('canvas');headC.width=W;headC.height=H;const hx=headC.getContext('2d');hx.imageSmoothingEnabled=false;const featC=document.createElement('canvas');featC.width=W;featC.height=H;const fx2=featC.getContext('2d');fx2.imageSmoothingEnabled=false;
+ const headC=document.createElement('canvas');headC.width=W;headC.height=H;const hx=headC.getContext('2d');hx.imageSmoothingEnabled=false;
  const F={key:key,pal:pal,style:st,R:R,sleeve:{base:sl.base,lt:sl.lt,sh:sl.sh,w:sl.w},state:{lid:0,gx:0,gy:0,brow:0,mouth:md.def,baseMouth:md.def,fx:''},defaultMouth:md.def};
  const fxc={},fxCanvas=k=>fxc[k]||(fxc[k]=(()=>{const p=new HdPx(W,H);k.split(',').forEach(n=>n&&hdPaintFx(p,R,st,n));return p.canvas()})());
  F.setLid=v=>{F.state.lid=v};F.setGaze=(a,b)=>{F.state.gx=a;F.state.gy=b};F.setBrow=d=>{F.state.brow=d};F.showMouth=n=>{F.state.mouth=n};
@@ -442,9 +428,7 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
  F.composeHead=function(fs){fs=fs||0;const s=F.state;
   const rows=Math.max(0,Math.round(st.lid_min+Math.max(0,Math.min(1,s.lid))*(st.eye_h+1-st.lid_min))),gx=Math.max(-2,Math.min(2,Math.round(s.gx*0.5))),gy=Math.max(-1,Math.min(1,Math.round(s.gy*0.4))),key=rows+'|'+gx+'|'+gy+'|'+Math.round(s.brow)+'|'+s.mouth+'|'+s.fx+'|'+fs;if(key===headKey)return;headKey=key;hx.clearRect(0,0,W,H);hx.drawImage(cv.face,0,0);
   [-1,1].forEach(side=>{const e=eyeAt(side,rows,gx,gy);hx.drawImage(e.c,e.ox+fs,e.oy)});
-  hx.drawImage(brow.c,brow.ox+fs,brow.oy+Math.round(s.brow));if(mouths[s.mouth])hx.drawImage(mouths[s.mouth],fs,0);if(s.fx)hx.drawImage(fxCanvas(s.fx),fs,0);
-  /* 이목구비만 따로 그린 판(고개 돌릴 때 얼굴 윤곽보다 더 멀리 옮기기 위해) */
-  fx2.clearRect(0,0,W,H);[-1,1].forEach(side=>{const e=eyeAt(side,rows,gx,gy);fx2.drawImage(e.c,e.ox+fs,e.oy)});fx2.drawImage(brow.c,brow.ox+fs,brow.oy+Math.round(s.brow));if(mouths[s.mouth])fx2.drawImage(mouths[s.mouth],fs,0);if(s.fx)fx2.drawImage(fxCanvas(s.fx),fs,0)};
+  hx.drawImage(brow.c,brow.ox+fs,brow.oy+Math.round(s.brow));if(mouths[s.mouth])hx.drawImage(mouths[s.mouth],fs,0);if(s.fx)hx.drawImage(fxCanvas(s.fx),fs,0)};
  /* 표정 적용: characters.py 의 EXPRESSIONS 표(D.expr)에 적힌 값(입·눈썹·눈꺼풀·시선·효과)을 한 번에 바꾼다 */
  /* 표정 눈썹: 앞머리 위에 따로 얹는 또렷한 눈썹(화남=V, 억울=八, 놀람=치켜올림, 비웃음=한쪽만 올림) */
  const BSHAPE={angry:'v',aggrieved:'w',tears:'w',shock:'up',panic:'up',smirk:'one',smug:'one'},ovc={};
@@ -459,19 +443,11 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
   const hh=o.hair||{sx:0,sy:0},tanT=Math.tan(tilt*Math.PI/180),bk=F._bk||(F._bk=document.createElement('canvas'));if(bk.width!==W+40){bk.width=W+40;bk.height=H}
   const kx=bk.getContext('2d');kx.imageSmoothingEnabled=false;kx.clearRect(0,0,bk.width,bk.height);
   if(Math.abs(tilt)<.6&&Math.abs(hh.sx)<.5)kx.drawImage(cv.back,20,0);else for(let y=0;y<H;y++){const top=y<96?1:0,g=Math.max(0,Math.min(1,(y-70)/95));kx.drawImage(cv.back,0,y,W,1,20+Math.round((96-y)*tanT*top+hh.sx*g),y,W,1)}
-  const yb=o.yaw?Math.round(Math.sin(o.yaw*Math.PI/180)*34*.3):0;hs(()=>ctx.drawImage(bk,-cx-20+dB+yb,ty+Math.round(lean*.85)-cy));if(Math.abs(tilt)<.6)ctx.drawImage(cv.torso,-cx+dT,ty-cy);else{/* 어깨 위로 내려온 옆머리(윗부분)도 머리와 같이 기울여, 고개를 기울여도 막대처럼 떨어져 보이지 않게 */const tq=F._tq||(F._tq=document.createElement('canvas'));if(tq.width!==W+40){tq.width=W+40;tq.height=H}const qx=tq.getContext('2d');qx.imageSmoothingEnabled=false;qx.clearRect(0,0,tq.width,tq.height);for(let y=0;y<96;y++)qx.drawImage(cv.torso,0,y,W,1,20+Math.round((96-y)*tanT),y,W,1);qx.drawImage(cv.torso,0,96,W,H-96,20,96,W,H-96);ctx.drawImage(tq,-cx-20+dT,ty-cy)}F.composeHead(o.yaw&&Math.abs(o.yaw)>1?0:Math.round(tn*.6));
+  hs(()=>ctx.drawImage(bk,-cx-20+dB,ty+Math.round(lean*.85)-cy));if(Math.abs(tilt)<.6)ctx.drawImage(cv.torso,-cx+dT,ty-cy);else{/* 어깨 위로 내려온 옆머리(윗부분)도 머리와 같이 기울여, 고개를 기울여도 막대처럼 떨어져 보이지 않게 */const tq=F._tq||(F._tq=document.createElement('canvas'));if(tq.width!==W+40){tq.width=W+40;tq.height=H}const qx=tq.getContext('2d');qx.imageSmoothingEnabled=false;qx.clearRect(0,0,tq.width,tq.height);for(let y=0;y<96;y++)qx.drawImage(cv.torso,0,y,W,1,20+Math.round((96-y)*tanT),y,W,1);qx.drawImage(cv.torso,0,96,W,H-96,20,96,W,H-96);ctx.drawImage(tq,-cx-20+dT,ty-cy)}F.composeHead(Math.round(tn*.6));
   const hb=F._hb||(F._hb=document.createElement('canvas'));if(hb.width!==W+40){hb.width=W+40;hb.height=H}const bx=hb.getContext('2d');bx.imageSmoothingEnabled=false;bx.clearRect(0,0,hb.width,hb.height);
   const dh=(img,dx)=>{if(Math.abs(tilt)<0.6)bx.drawImage(img,dx+20,0);else{const t=Math.tan(tilt*Math.PI/180);for(let y=0;y<104;y++)bx.drawImage(img,0,y,W,1,dx+20+Math.round((96-y)*t),y,W,1);bx.drawImage(img,0,104,W,H-104,dx+20,104,W,H-104)}};
   const dhH=(img,dx,sw,dy)=>{if(Math.abs(tilt)<.6&&Math.abs(sw)<.5){bx.drawImage(img,dx+20,dy);return}const t=Math.tan(tilt*Math.PI/180);for(let y=0;y<H;y++){const g=Math.max(0,Math.min(1,(y-62)/55)),off=(y<96?Math.round((96-y)*t):0)+Math.round(sw*g);bx.drawImage(img,0,y,W,1,dx+20+off,y+dy,W,1)}};
-  if(o.yaw&&Math.abs(o.yaw)>1){/* 판(2D)식 고개 돌림: 얼굴 윤곽·이목구비·앞머리를 서로 다른 양만큼 옮기고 가로로 살짝 눌러, 표정 위치가 바뀌듯 앞머리도 위치만 바뀐다 */
-   const G=F._geo||(F._geo=hdFaceGeo(cv.face)),yw=o.yaw,rr=Math.PI/180,cY=Math.cos(yw*rr),sY=Math.sin(yw*rr),kx=Math.pow(cY,.85),kb=Math.pow(cY,.7),dy2=Math.round(lean*.2+hh.sy);
-   const put=(img,k,sh)=>bx.drawImage(img,0,0,W,H,Math.round(20+HDX-HDX*k+sh),dy2,Math.round(W*k),H);
-   /* 머리를 돌리면 반대쪽 뒷머리가 비어 보이므로, 얼굴 뒤 양옆에 머리카락 가닥 파츠를 더 깔아 채운다(짧은 머리는 생략) */
-   if(!F._side&&(st.hair==='long_wavy'||st.hair==='layered_medium')){const sp=new HdPx(W,H),Lf=st.hair==='long_wavy'?1:.8,Cc=R.hair,ys=v=>Math.round(40+(v-40)*Lf);
-    [[[-24,50],[-29,82],[-33,112],[-33,140],[-30,160]],[[-31,58],[-36,90],[-40,120],[-40,148],[-37,166]]].forEach((c0,i)=>[false,true].forEach(m=>hdLock(sp,{c:c0.map(q=>[q[0],ys(q[1])]),w:[6,9,9,7,1]},Cc,m)));hdOutline(sp,R.ol,0.7);F._side=sp.canvas()}
-   if(F._side)put(F._side,kb,sY*G.a*.2);
-   put(cv.face,kx,sY*G.a*.3);put(featC,kx,sY*G.a*.66);put(cv.hairF,kb,sY*G.a*.46)}
-  else{dh(headC,dF);dhH(cv.hairF,dH,hh.sx*.7,Math.round(lean*.2+hh.sy))}{const ov=F.ovFor(F.state.ov);if(ov)dh(ov,dF)}
+  dh(headC,dF);dhH(cv.hairF,dH,hh.sx*.7,Math.round(lean*.2+hh.sy));{const ov=F.ovFor(F.state.ov);if(ov)dh(ov,dF)}
   {const py=ty+lean-cy+96;ctx.save();ctx.translate(HDX-cx,py);ctx.scale(HK,HK);ctx.translate(-(HDX-cx),-py);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(hb,-cx-20,ty+lean-cy);ctx.restore();ctx.imageSmoothingEnabled=false}
   if(o.arms){const cw=o.cw||W,ch=o.ch||H;F._arc=F._arc||{};
    ['L','R'].forEach(k=>{const a=o.arms[k];if(!a)return;const pts=[a.S,a.E,a.H].map(q=>[q[0]-cx,q[1]-cy]),xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),
@@ -582,7 +558,7 @@ function hdBust(el,key){const F=hdBuildFigure(key),cvs=document.createElement('c
   if(armL){const S=[SLx+dT,SYo+ty],r=ik2(S,[cur.lx+jx,cur.ly+jy]);arms.L={S:S,E:[r.ex,r.ey],H:[r.hx,r.hy]};hl=[r.hx,r.hy]}
   if(armR){const S=[SRx+dT,SYo+ty],r=ik2(S,[cur.rx-jx,cur.ry+jy]);arms.R={S:S,E:[r.ex,r.ey],H:[r.hx,r.hy]};hr=[r.hx,r.hy]}
   hairStep(tl*.9+tn*.5,ln+cur.ty);
-  F.render(tctx,{cx:CXo+Math.round(cur.sh),cy:CYo,tilt:tl,lean:Math.round(ln),ty:ty,turn:tn,yaw:Math.max(-40,Math.min(40,tn*3)),hair:{sx:hsp.x,sy:hsp.y},arms:(armL||armR)?arms:null});props();hdEnhance(tmp,cvs)}
+  F.render(tctx,{cx:CXo+Math.round(cur.sh),cy:CYo,tilt:tl,lean:Math.round(ln),ty:ty,turn:tn,hair:{sx:hsp.x,sy:hsp.y},arms:(armL||armR)?arms:null});props();hdEnhance(tmp,cvs)}
  function tick(ts){raf=0;const dt=Math.min(.06,(ts-lastTs)/1000||.016);lastTs=ts;t+=dt;const k=1-Math.exp(-rate*dt);let mv=0;
   for(const n of NUM){const d=tgt[n]-cur[n];cur[n]+=d*k;mv=Math.max(mv,Math.abs(d))}
   if(cur.burst>0)cur.burst=Math.max(0,cur.burst-dt*2.6);
