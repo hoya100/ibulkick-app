@@ -1966,7 +1966,7 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
    tfx.clearRect(0,0,W,H);tfx.putImageData(oI,MP.x0,MP.y0);dh(tfC,0,0);
    /* 이목구비(+눈썹 겹침)도 같은 회전 */
    {const ov=F.ovFor(F.state.ov),tc=F._ftmp||(F._ftmp=document.createElement('canvas'));tc.width=W;tc.height=H;const tx=tc.getContext('2d');tx.drawImage(featC,0,0);if(ov)tx.drawImage(ov,0,0);
-    const sI=tx.getImageData(0,0,W,H),o2=tfx.createImageData(MP.w,MP.h);hdApplyMap(MP,sI.data,W,o2,null);tfx.clearRect(0,0,W,H);tfx.putImageData(o2,MP.x0,MP.y0);dh(tfC,0,0)}
+    const sI=tx.getImageData(0,0,W,H),o2=tfx.createImageData(MP.w,MP.h);hdApplyMap(MP,sI.data,W,o2,null);if(Math.abs(yD)>8){/* 깎인 얼굴 밖으로 눈·입이 튀어나오지 않게 얼굴 윤곽으로 자른다 */const fa=oI.data,oa=o2.data;for(let q=3;q<oa.length;q+=4)if(!fa[q])oa[q]=0;if(Math.abs(yD)>18){/* 옆을 볼 때 눈 아래로 삐져나와 보이는 푸른 흰자 조각은 살색으로 */const sk=R.skin.base;for(let q=0;q<oa.length;q+=4){if(oa[q+3]&&oa[q]>140&&oa[q+2]>oa[q]+6){oa[q]=sk[0];oa[q+1]=sk[1];oa[q+2]=sk[2]}}}}tfx.clearRect(0,0,W,H);tfx.putImageData(o2,MP.x0,MP.y0);dh(tfC,0,0)}
    /* 코: 레퍼런스처럼 콧대 선과 코끝이 회전을 따라가고, 많이 돌아가면 윤곽 밖으로 살짝 튀어나온다 */
    if(Math.abs(yaw)>8||Math.abs(pit)>.3){const r=Math.PI/180,cY=Math.cos(yD*r),sY=Math.sin(yD*r),cP=Math.cos(pD*r),sP=Math.sin(pD*r);
     const proj=(nx,ny,nz)=>{const x1=nx*cY+nz*sY,z1=-nx*sY+nz*cY,y2=ny*cP+z1*sP,z2=-ny*sP+z1*cP;return {x:Math.round(cxs+x1*G.a),y:Math.round(cys+y2*G.b),z:z2}};
