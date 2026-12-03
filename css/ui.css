@@ -601,8 +601,8 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 .tv-2 .tn-tint,.tv-3 .tn-tint{background:linear-gradient(rgba(8,4,16,.86),rgba(8,4,16,.12) 34%,rgba(8,4,16,.05) 58%,rgba(8,4,16,.9))}
 .title-wrap{justify-content:space-between;padding-top:4.5vh;padding-bottom:6vh}
 .tn-top{display:flex;flex-direction:column;align-items:center;text-align:center}
-.tn-e1{font:400 clamp(56px,19vw,92px)/.95 var(--f-en);color:#fff;letter-spacing:2px;-webkit-text-stroke:2px #1a1f4a;paint-order:stroke fill;text-shadow:5px 5px 0 #d41f2c,8px 8px 0 #000}
-.tn-e2{font:400 clamp(86px,31vw,140px)/.95 var(--f-en);color:#f2c14e;letter-spacing:3px;transform:skewX(-8deg);-webkit-text-stroke:3px #1a1f4a;paint-order:stroke fill;text-shadow:6px 6px 0 #d41f2c,9px 9px 0 #000}
+.tn-e1{font:400 clamp(46px,13.6vw,84px)/.95 var(--f-en);color:#fff;letter-spacing:2px;-webkit-text-stroke:2px #1a1f4a;paint-order:stroke fill;text-shadow:5px 5px 0 #d41f2c,8px 8px 0 #000}
+.tn-e2{font:400 clamp(70px,23vw,128px)/.95 var(--f-en);color:#f2c14e;letter-spacing:3px;transform:skewX(-8deg);-webkit-text-stroke:3px #1a1f4a;paint-order:stroke fill;text-shadow:6px 6px 0 #d41f2c,9px 9px 0 #000}
 .tn-rb{margin-top:8px;padding:4px 26px;background:#d41f2c;border:3px solid #000;color:#fff;font:400 clamp(30px,10vw,46px) var(--f-title);letter-spacing:9px;box-shadow:4px 4px 0 #000;transform:rotate(-2deg)}
 .tv-3 .tn-rb{background:#1a1f4a;border:2px solid #9fe8ff;color:#9fe8ff;font-family:var(--f-ui2);letter-spacing:6px;box-shadow:none;transform:none;padding:3px 16px;font-size:clamp(18px,6vw,24px)}
 /* tv2: 한글 정면 */
@@ -619,8 +619,8 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 @media (min-aspect-ratio:1/1){
  .title-wrap{padding-top:1.5vh;padding-bottom:4.5vh}
  .tn-top{flex:1;justify-content:center;flex-direction:column;align-items:center;gap:0}
- .tn-e1{font-size:clamp(50px,17vh,120px)}.tn-e2{font-size:clamp(70px,25vh,170px)}
- .tn-rb{margin-top:6px;font-size:clamp(24px,8vh,46px);padding:2px 20px}
+ .tn-e1{font-size:clamp(40px,10vh,100px)}.tn-e2{font-size:clamp(58px,15vh,150px)}
+ .tn-rb{margin-top:4px;font-size:clamp(18px,5vh,38px);padding:1px 18px}
  .tn-k{font-size:clamp(90px,29vh,210px);-webkit-text-stroke:5px #1a1f4a;text-shadow:0 9px 0 #d41f2c,0 14px 0 #000}
  .tn-w{font-size:clamp(46px,13vh,90px);margin-top:-6px;letter-spacing:.35em;margin-right:-.35em}.tn-seal{display:none!important}
  .tn-en{margin-top:8px;font-size:clamp(16px,4.6vh,30px);padding:3px 18px}
