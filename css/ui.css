@@ -618,13 +618,18 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 .tn-low .btn{font-family:var(--f-ui2)}
 @media (min-aspect-ratio:1/1){
  .title-wrap{padding-top:2vh;padding-bottom:3vh}
- .tn-top{flex-direction:column;align-items:center;gap:0}
- .tn-e1{font-size:clamp(40px,13vh,84px)}.tn-e2{font-size:clamp(52px,18vh,116px)}
- .tn-rb{margin-top:4px;font-size:clamp(20px,6vh,32px);padding:2px 16px}
- .tn-k{font-size:clamp(62px,21vh,138px)}.tn-w{font-size:clamp(34px,10.5vh,66px);margin-top:-4px}.tn-seal{display:none!important}
- .tn-en{margin-top:4px;font-size:clamp(14px,3.6vh,22px)}
- .tn-low .menu{flex-direction:row;width:min(92vw,520px)}
- .tn-sub{font-size:clamp(18px,3.2vh,26px)}
+ .tn-top{flex:1;justify-content:center;flex-direction:column;align-items:center;gap:0}
+ .tn-e1{font-size:clamp(50px,17vh,120px)}.tn-e2{font-size:clamp(70px,25vh,170px)}
+ .tn-rb{margin-top:6px;font-size:clamp(24px,8vh,46px);padding:2px 20px}
+ .tn-k{font-size:clamp(90px,29vh,210px);-webkit-text-stroke:5px #1a1f4a;text-shadow:0 9px 0 #d41f2c,0 14px 0 #000}
+ .tn-w{font-size:clamp(46px,13vh,90px);margin-top:-6px;letter-spacing:.35em;margin-right:-.35em}.tn-seal{display:none!important}
+ .tn-en{margin-top:8px;font-size:clamp(16px,4.6vh,30px);padding:3px 18px}
+ .tn-low{gap:1.6vh}
+ .tn-low .menu{flex-direction:column;width:min(72vw,300px);margin-top:0;gap:1.2vh}
+ .tn-low .btn.big{min-height:clamp(36px,6.6vh,56px);padding-top:0;padding-bottom:0;font-size:clamp(16px,2.8vh,22px)}
+ .tn-top{padding-bottom:26vh}
+ .tn-k{font-size:clamp(80px,25vh,200px)}.tn-w{font-size:clamp(40px,11.5vh,86px)}.tn-en{font-size:clamp(14px,3.8vh,28px);margin-top:4px}
+ .tn-sub{font-size:clamp(18px,3.6vh,28px)}
 }
 
 /* 등장 연출: 글자가 '쾅' 내려앉는다(순서대로) */
