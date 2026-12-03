@@ -2,19 +2,21 @@
 G.scene.title=(function(){
   const T={},ST=G.state,A=G.audio;
   /* 예전 웹판 타이틀: 크림색 벽·기둥·법원 문양·법대·타일 바닥(인물 없음). 로고는 가운데 위, 버튼은 그 아래. */
-  /* 타이틀: 진짜 붉은 법정 무대 위에 세 인물이 서 있고, 그 위에 로고·말풍선·스포트라이트를 얹는다 */
-  const TS='<div class="tt"><div class="tt-rays"></div><div class="tt-vig"></div>'
-    +'<div class="tt-bub b1">이의 있음!</div><div class="tt-bub b2">…하. 개정합니다.</div><div class="tt-bub b3">진정하세요~</div>'
-    +'<div class="tt-copy">모든 캐릭터·세계관·그래픽은 이 게임을 위해 새로 창작한 오리지널입니다</div></div>';
+  /* 타이틀: 남색 포스터 배경 + 금색 사선 + 붉은 원 위에 살아 있는 세 인물(법정 배경은 숨김). 영문 SHAMELESS COURT가 중심, 한글은 붉은 리본 */
+  const TS='<div class="tn"><div class="tn-desk"></div></div>',TB='<div class="tn-bg"></div><div class="tn-st"></div><div class="tn-circ"></div>';
+  T.restore=function(){const s=G.engine.Stage,b=document.getElementById('tnb');if(b)b.remove();const j=s.slots.JUDGE;if(j&&j.dataset.t0)j.style.top=j.dataset.t0;if(s.bgCanvas)s.bgCanvas.style.display='';if(s.deskCanvas)s.deskCanvas.style.display=''};
   T.show=function(){G.engine.Director.abort();G.engine.dialog.hide();G.ui.hud(null);G.scene.office&&G.scene.office.stop();G.$('cine').innerHTML=TS;
     const s=G.engine.Stage;s.stageEl.classList.remove('rv','slowmo');['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>s.slots[r].style.opacity=1);G.ui.hudH=0;G.ui.dockH=0;
     try{s.setBackground('hd')}catch(e){}
+    s.bgCanvas.style.display='none';s.deskCanvas.style.display='none';
+    {const j=s.slots.JUDGE;if(!j.dataset.t0)j.dataset.t0=j.style.top;j.style.top=(parseFloat(j.dataset.t0)+125)+'px'}
+    if(!document.getElementById('tnb')){const b=document.createElement('div');b.id='tnb';b.className='tn';b.innerHTML=TB;s.stageEl.insertBefore(b,s.stageEl.firstChild)}
     try{s.pose('JUDGE','main',{snap:true});s.pose('PROSECUTOR','point',{snap:true});s.pose('LAWYER','smug',{snap:true});s.expr('JUDGE','neutral');s.expr('PROSECUTOR','angry');s.expr('LAWYER','smirk')}catch(e){}
-    s.shot(s.vw<s.vh?{cx:640,cy:470,w:860,h:860*s.vh/s.vw}:{cx:640,cy:390,w:1180,h:664},{dur:0});
-    const scr=G.ui.screen('<div class="title-wrap"><div class="tt-top"><div class="logo">이불킥<br>법정</div><div class="logo-sub">― 내 흑역사를 AI 법정이 재판해 드립니다 ―</div></div>'
-      +'<div class="menu"><button class="btn main big" id="t_start">▶ 시  작</button><button class="btn big" id="t_story">📖 스토리 보기'+(ST.data.story_seen?'':' ✨')+'</button></div></div>','title');
-    scr.querySelector('#t_start').onclick=()=>{A.unlock();A.sfx('ok');ST.resetRun();if(ST.data.story_guide)G.scene.lobby.show();else T.ask()};
-    scr.querySelector('#t_story').onclick=()=>{A.unlock();A.sfx('ok');ST.data.story_asked=true;ST.data.story_guide=true;ST.save();G.app.story()}};
+    s.shot(s.vw<s.vh?{cx:640,cy:350,w:780,h:860*s.vh/s.vw}:{cx:640,cy:372,w:1180,h:664},{dur:0});
+    const scr=G.ui.screen('<div class="title-wrap"><div class="tn-top"><div class="tn-e1">SHAMELESS</div><div class="tn-e2">COURT</div><div class="tn-rb">이불킥 법정</div></div>'
+      +'<div class="tn-low"><div class="tn-sub">― 내 흑역사를 AI 법정이 재판해 드립니다 ―</div><div class="menu"><button class="btn main big" id="t_start">▶ 시  작</button><button class="btn big" id="t_story">📖 스토리 보기'+(ST.data.story_seen?'':' ✨')+'</button></div></div></div>','title');
+    scr.querySelector('#t_start').onclick=()=>{T.restore();A.unlock();A.sfx('ok');ST.resetRun();if(ST.data.story_guide)G.scene.lobby.show();else T.ask()};
+    scr.querySelector('#t_story').onclick=()=>{T.restore();A.unlock();A.sfx('ok');ST.data.story_asked=true;ST.data.story_guide=true;ST.save();G.app.story()}};
   const BLK='<div style="position:absolute;inset:0;background:#000"></div>';
   const note=(h,body,btns)=>'<div class="title-wrap ask-wrap" style="animation:askin .6s both"><div style="font-size:52px">'+h[0]+'</div><div class="logo" style="font-size:clamp(22px,6.4vw,34px);letter-spacing:1px;line-height:1.35">'+h[1]+'</div>'
       +'<div class="logo-sub" style="letter-spacing:0;font-weight:500;color:#d8cfbf;line-height:1.75;background:none;border:0;box-shadow:none;padding:0;word-break:keep-all;text-wrap:balance;max-width:min(88vw,520px);margin:0 auto">'+body+'</div><div class="menu">'+btns+'</div></div>';

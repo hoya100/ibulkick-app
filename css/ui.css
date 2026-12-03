@@ -616,3 +616,29 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
  .tt-bub.b2{top:27%}.tt-bub.b1{top:46%;left:4%}.tt-bub.b3{top:46%;right:4%}
 }
 @media (max-aspect-ratio:1/1){.tt-bub.b2{display:none}.tt-bub.b1{top:34%;left:2%;font-size:15px}.tt-bub.b3{top:34%;right:2%}}
+
+/* ===== 타이틀(남색 포스터판) ===== */
+:root{--f-title:"Black Han Sans","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;--f-en:"Anton","Black Han Sans","Malgun Gothic",sans-serif}
+.tn{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.tn-bg{position:absolute;inset:0;background:linear-gradient(160deg,#10163a,#1a1f4a 55%,#0a0d24)}
+.tn-st{position:absolute;inset:0;background:repeating-linear-gradient(-30deg,rgba(242,193,78,.14) 0 14px,transparent 14px 44px)}
+.tn-circ{position:absolute;left:-25%;top:40%;width:150%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#d41f2c,#7a0d16 70%);opacity:.92}
+.tn-desk{position:absolute;left:0;right:0;top:63%;height:38%;background:linear-gradient(#c98a4a 0 7%,#7a4524 7% 12%,#3b1e0e 12%);border-top:4px solid #2a1006;box-shadow:0 -6px 24px rgba(0,0,0,.4)}
+.title-wrap{padding-top:5vh;padding-bottom:6vh}
+.tn-top{text-align:center}
+.tn-e1{font:400 clamp(44px,15vw,70px)/.95 var(--f-en);color:#fff;letter-spacing:2px;text-shadow:4px 4px 0 #d41f2c,7px 7px 0 #000}
+.tn-e2{font:400 clamp(64px,23vw,112px)/.95 var(--f-en);color:#f2c14e;letter-spacing:3px;transform:skewX(-8deg);text-shadow:4px 4px 0 #d41f2c,7px 7px 0 #000}
+.tn-rb{display:inline-block;margin-top:12px;padding:4px 26px;background:#d41f2c;border:3px solid #000;color:#fff;font:400 clamp(24px,8vw,34px) var(--f-title);letter-spacing:10px;box-shadow:4px 4px 0 #000;transform:rotate(-2deg)}
+.tn-low{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.tn-sub{font:700 13px var(--f-family);color:#fff;letter-spacing:2px;text-shadow:2px 2px 0 #000;text-align:center}
+.tn-low .menu{width:min(86vw,420px)}
+@media (min-aspect-ratio:1/1){
+ .title-wrap{padding-top:2vh;padding-bottom:3vh}
+ .tn-top{display:flex;align-items:baseline;justify-content:center;gap:14px;flex-wrap:wrap}
+ .tn-e1{font-size:clamp(30px,9vh,48px)}.tn-e2{font-size:clamp(34px,11vh,56px)}
+ .tn-rb{margin-top:0;font-size:clamp(16px,5vh,24px);padding:2px 14px}
+ .tn-desk{top:72%}.tn-circ{top:35%}
+ .tn-low .menu{flex-direction:row;width:min(92vw,520px)}
+ .tn-sub{font-size:11px}
+}
+#tnb{z-index:0}#world{position:absolute;z-index:1}
