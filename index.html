@@ -659,20 +659,19 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 .tn-en{display:none;margin-top:8px;padding:2px 14px;background:#1a1f4a;border:2px solid #9fe8ff;font:400 clamp(16px,5vw,21px) var(--f-en);letter-spacing:7px;color:#9fe8ff}
 .tv-2 .tn-seal{display:inline-flex}.tv-2 .tn-k,.tv-2 .tn-w,.tv-2 .tn-en{display:block}.tv-2 .tn-e1,.tv-2 .tn-e2,.tv-2 .tn-rb{display:none}
 .tn-low{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
-.tn-sub{font:700 13px var(--f-family);color:#fff;letter-spacing:1px;text-shadow:2px 2px 0 #000;text-align:center}
+.tn-sub{font:400 clamp(17px,5vw,23px) var(--f-ui2);color:#fff;letter-spacing:1px;text-shadow:0 2px 0 #000,2px 2px 0 #000,0 0 10px #000;-webkit-text-stroke:1px #000;paint-order:stroke fill;text-align:center}
 .tv-3 .tn-sub{color:#9fe8ff}
 .tn-low .menu{width:min(86vw,420px)}
 .tn-low .btn{font-family:var(--f-ui2)}
 @media (min-aspect-ratio:1/1){
  .title-wrap{padding-top:2vh;padding-bottom:3vh}
- .tn-top{flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px 14px}
- .tn-e1{font-size:clamp(28px,9vh,46px)}.tn-e2{font-size:clamp(32px,11vh,54px)}
- .tn-rb{margin-top:0;font-size:clamp(15px,5vh,22px);padding:2px 12px}
- .tv-2 .tn-top{flex-direction:column;align-items:center}
- .tv-2 .tn-k{font-size:clamp(38px,12vh,56px)}.tv-2 .tn-w{font-size:clamp(22px,7vh,32px);margin-top:-2px}.tv-2 .tn-seal{display:none}
- .tv-2 .tn-en{margin-top:2px;font-size:12px}
+ .tn-top{flex-direction:column;align-items:center;gap:0}
+ .tn-e1{font-size:clamp(40px,13vh,84px)}.tn-e2{font-size:clamp(52px,18vh,116px)}
+ .tn-rb{margin-top:4px;font-size:clamp(20px,6vh,32px);padding:2px 16px}
+ .tn-k{font-size:clamp(62px,21vh,138px)}.tn-w{font-size:clamp(34px,10.5vh,66px);margin-top:-4px}.tn-seal{display:none!important}
+ .tn-en{margin-top:4px;font-size:clamp(14px,3.6vh,22px)}
  .tn-low .menu{flex-direction:row;width:min(92vw,520px)}
- .tn-sub{font-size:11px}
+ .tn-sub{font-size:clamp(18px,3.2vh,26px)}
 }
 
 /* 등장 연출: 글자가 '쾅' 내려앉는다(순서대로) */
@@ -4300,7 +4299,7 @@ G.scene.title=(function(){
     try{s.setBackground('hd')}catch(e){}
     try{shift(true)}catch(e){}
     try{s.pose('JUDGE','main',{snap:true});s.pose('PROSECUTOR','point',{snap:true});s.pose('LAWYER','smug',{snap:true});s.expr('JUDGE','neutral');s.expr('PROSECUTOR','angry');s.expr('LAWYER','smirk')}catch(e){}
-    s.shot(s.vw<s.vh?{cx:640,cy:340,w:780,h:780*s.vh/s.vw}:{cx:640,cy:390,w:1060,h:596},{dur:0});
+    s.shot(s.vw<s.vh?{cx:640,cy:340,w:780,h:780*s.vh/s.vw}:{cx:640,cy:345,w:1060,h:596},{dur:0});
     const en=v!=='2',top='<div class="tn-top"><div class="tn-seal">法</div><div class="tn-k">이불킥</div><div class="tn-w">법정</div><div class="tn-en">SHAMELESS COURT</div><div class="tn-e1">SHAMELESS</div><div class="tn-e2">COURT</div><div class="tn-rb">이불킥 법정</div></div>';
     const scr=G.ui.screen('<div class="title-wrap tv-'+v+'">'+top
       +'<div class="tn-low"><div class="tn-sub">'+TAG+'</div><div class="menu"><button class="btn main big" id="t_start">'+(en?'▶ START':'▶ 시  작')+'</button><button class="btn big" id="t_story">📖 '+(en?'STORY':'스토리 보기')+(ST.data.story_seen?'':' ✨')+'</button></div></div></div>','title');
