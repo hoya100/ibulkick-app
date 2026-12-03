@@ -647,3 +647,8 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 .tn-tint{position:absolute;inset:0;background:linear-gradient(rgba(120,8,20,.88),rgba(60,6,24,.30) 38%,rgba(8,4,16,0) 56%,rgba(8,4,16,.92))}
 .tn-beam{position:absolute;inset:0;background:conic-gradient(from 180deg at 50% -8%,transparent 0 160deg,rgba(255,226,160,.30) 170deg,transparent 180deg 190deg,rgba(255,226,160,.22) 200deg,transparent 212deg);mix-blend-mode:screen}
 .tn-dots{position:absolute;inset:0;background:radial-gradient(rgba(255,60,70,.5) 1.4px,transparent 1.8px) 0 0/9px 9px;-webkit-mask:linear-gradient(#000 0,transparent 42%);mask:linear-gradient(#000 0,transparent 42%)}
+
+/* 타이틀: 첫 영문 시안판(어두운 비네트 + 남색 한글 이름표) */
+.tn-tint{background:linear-gradient(rgba(8,4,16,.82),rgba(8,4,16,.05) 36%,rgba(8,4,16,.05) 58%,rgba(8,4,16,.9))}
+.tn-rb{background:#1a1f4a;border:2px solid #9fe8ff;color:#9fe8ff;font-family:"Jua","Malgun Gothic",sans-serif;letter-spacing:6px;box-shadow:none;transform:none;padding:4px 16px}
+.tn-e2{transform:skewX(-8deg)}
