@@ -2,10 +2,16 @@
 G.scene.title=(function(){
   const T={},ST=G.state,A=G.audio;
   /* 예전 웹판 타이틀: 크림색 벽·기둥·법원 문양·법대·타일 바닥(인물 없음). 로고는 가운데 위, 버튼은 그 아래. */
-  const TS='<div class="ts"><div class="ts-wall"></div><div class="ts-pil l"></div><div class="ts-pil r"></div><div class="ts-seal">法</div><div class="ts-bench"></div><div class="ts-floor"></div><div class="ts-crt"></div><div class="ts-copy">모든 캐릭터·세계관·그래픽은 이 게임을 위해 새로 창작한 오리지널입니다</div></div>';
+  /* 타이틀: 진짜 붉은 법정 무대 위에 세 인물이 서 있고, 그 위에 로고·말풍선·스포트라이트를 얹는다 */
+  const TS='<div class="tt"><div class="tt-rays"></div><div class="tt-vig"></div>'
+    +'<div class="tt-bub b1">이의 있음!</div><div class="tt-bub b2">…하. 개정합니다.</div><div class="tt-bub b3">진정하세요~</div>'
+    +'<div class="tt-copy">모든 캐릭터·세계관·그래픽은 이 게임을 위해 새로 창작한 오리지널입니다</div></div>';
   T.show=function(){G.engine.Director.abort();G.engine.dialog.hide();G.ui.hud(null);G.scene.office&&G.scene.office.stop();G.$('cine').innerHTML=TS;
     const s=G.engine.Stage;s.stageEl.classList.remove('rv','slowmo');['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>s.slots[r].style.opacity=1);G.ui.hudH=0;G.ui.dockH=0;
-    const scr=G.ui.screen('<div class="title-wrap"><div><div class="logo">이불킥<br>법정</div><div class="logo-sub">― 내 흑역사를 AI 법정이 재판해 드립니다 ―</div></div>'
+    try{s.setBackground('hd')}catch(e){}
+    try{s.pose('JUDGE','main',{snap:true});s.pose('PROSECUTOR','point',{snap:true});s.pose('LAWYER','smug',{snap:true});s.expr('JUDGE','neutral');s.expr('PROSECUTOR','angry');s.expr('LAWYER','smirk')}catch(e){}
+    s.shot(s.vw<s.vh?{cx:640,cy:470,w:860,h:860*s.vh/s.vw}:{cx:640,cy:390,w:1180,h:664},{dur:0});
+    const scr=G.ui.screen('<div class="title-wrap"><div class="tt-top"><div class="logo">이불킥<br>법정</div><div class="logo-sub">― 내 흑역사를 AI 법정이 재판해 드립니다 ―</div></div>'
       +'<div class="menu"><button class="btn main big" id="t_start">▶ 시  작</button><button class="btn big" id="t_story">📖 스토리 보기'+(ST.data.story_seen?'':' ✨')+'</button></div></div>','title');
     scr.querySelector('#t_start').onclick=()=>{A.unlock();A.sfx('ok');ST.resetRun();if(ST.data.story_guide)G.scene.lobby.show();else T.ask()};
     scr.querySelector('#t_story').onclick=()=>{A.unlock();A.sfx('ok');ST.data.story_asked=true;ST.data.story_guide=true;ST.save();G.app.story()}};
