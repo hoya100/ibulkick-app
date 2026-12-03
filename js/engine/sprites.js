@@ -487,6 +487,10 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
    const od=oI.data,ow=oI.width,oh=oI.height,pw=Math.max(0,pit),jy=G.fy0+(G.fy1-G.fy0)*.55-MP.y0,jc=F.key==='JUDGE'?R.ol:hdMix(R.ol,R.skin.deep,.25),sc=R.skin.deep;
    const putp=(x,y,c,al)=>{if(y<0||y>=oh)return;const i=(y*ow+x)*4;if(od[i+3])return;od[i]=c[0];od[i+1]=c[1];od[i+2]=c[2];od[i+3]=al};
    const yb=new Int16Array(ow).fill(-1);for(let x=0;x<ow;x++)for(let y=oh-2;y>=0;y--)if(od[(y*ow+x)*4+3]){yb[x]=y;break}
+   if(pw>.12){/* 숙일 때 턱 끝이 뾰족하게 튀어나오지 않게: 아래 경계를 넓게 평균내어 둥글게 깎는다 */
+    const rr=2+Math.round(7*Math.min(1,pw)),sm=new Float32Array(ow);
+    for(let p2=0;p2<2;p2++){const src=p2?sm:Float32Array.from(yb);for(let x=0;x<ow;x++){if(yb[x]<jy){sm[x]=yb[x];continue}let t=0,c=0;for(let k=-rr;k<=rr;k++){const q=x+k;if(q<0||q>=ow||yb[q]<jy)continue;t+=src[q];c++}sm[x]=c?t/c:yb[x]}}
+    for(let x=0;x<ow;x++){if(yb[x]<jy)continue;const lim=Math.round(sm[x]);if(lim<yb[x]){for(let y=lim+1;y<=yb[x];y++)od[(y*ow+x)*4+3]=0;yb[x]=lim}}}
    for(let x=0;x<ow;x++){const b0=yb[x];if(b0<jy)continue;const pv=x>0&&yb[x-1]>=jy?yb[x-1]:b0,nx=x<ow-1&&yb[x+1]>=jy?yb[x+1]:b0,lo=Math.min(b0,pv,nx),hi=Math.max(b0,pv,nx);
     for(let y=lo+1;y<=hi+1;y++)putp(x,y,jc,240);
     const t2=pw>.25;if(t2)putp(x,b0+2,jc,200);
