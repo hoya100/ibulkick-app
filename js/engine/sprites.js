@@ -465,9 +465,9 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
   else{/* 고개 돌림·숙임·듦: 얼굴을 타원체로 보고 실제로 회전시킨다. 얼굴 윤곽(턱 포함)·이목구비·귀가 함께 돌아가고 앞머리는 얼굴보다 덜 움직인다 */
    const G=F._geo||(F._geo=hdFaceGeo(cv.face)),yD=yaw,pD=pit*(pit>0?34:36),x0=G.x0,y0=G.y0,gw=G.w,gh=G.h,cxs=HDX,cys=G.cy;
    /* 머리카락 구체: 뒤통수는 머리카락 질감으로 덮는다(맨 구체가 보이지 않게). 얼굴·앞머리와 같은 회전 */
-   const ah=G.a+4.5,bh=G.cy-3,hx0=Math.max(0,Math.floor(HDX-ah-3)),hy0=Math.max(0,Math.floor(G.cy-bh-3)),hw=Math.min(W-hx0,Math.ceil(ah*2+6)),hhh=Math.min(H-hy0,Math.ceil(bh*2+6));
+   const ah=G.a+2.8,bh=G.cy-3,hx0=Math.max(0,Math.floor(HDX-ah-3)),hy0=Math.max(0,Math.floor(G.cy-bh-3)),hw=Math.min(W-hx0,Math.ceil(ah*2+6)),hhh=Math.min(H-hy0,Math.ceil(bh*2+6));
    if(!F._hs){const hc=cv.hairF.getContext('2d'),fc=cv.face.getContext('2d');F._hs={Sf:hc.getImageData(hx0,hy0,hw,hhh),Sb:hdBackTex(R,hw,hhh,hx0,hy0,HDX,G.cy,ah,bh),Fa:fc.getImageData(0,0,cv.face.width,cv.face.height).data,fw:cv.face.width,hb:R.hair.base,ol:R.ol,fyMax:G.fy0+(G.fy1-G.fy0)*.72};
-    const oc=document.createElement('canvas');oc.width=W;oc.height=H;const ox=oc.getContext('2d'),od=hc.getImageData(0,0,W,H),dd2=od.data;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const nx=(x-HDX)/ah,ny=(y-G.cy)/bh;if(nx*nx+ny*ny<=1)dd2[(y*W+x)*4+3]=0}ox.putImageData(od,0,0);F._hOut=oc}
+    const oc=document.createElement('canvas');oc.width=W;oc.height=H;const ox=oc.getContext('2d'),od=hc.getImageData(0,0,W,H),dd2=od.data;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const nx=(x-HDX)/ah,ny=(y-G.cy)/bh;if(nx*nx+ny*ny<=1)dd2[(y*W+x)*4+3]=0}ox.putImageData(od,0,0);F._hOut=oc;[['L',0,HDX],['R',HDX,W]].forEach(q=>{const c2=document.createElement('canvas');c2.width=W;c2.height=H;c2.getContext('2d').drawImage(oc,q[1],0,q[2]-q[1],H,q[1],0,q[2]-q[1],H);F['_hOut'+q[0]]=c2})}
    const HS=F._hs,hsh={c:R.hair.deep,k:.55*Math.min(1,(Math.abs(yaw)+Math.abs(pit)*25)/22)};
    {const o3=tfx.createImageData(hw,hhh);hdWarpH(HS.Sf,HS.Sb,HS.Fa,HS.fw,o3,hx0,hy0,hw,hhh,HDX,G.cy,ah,bh,yD,pD*.72,'back',hsh,HS.ol,HS.hb,HS.fyMax,G.cy+16);tfx.clearRect(0,0,W,H);tfx.putImageData(o3,hx0,hy0);dh(tfC,0,0)}
    /* 귀: 돌아간 반대쪽 뺨에 보인다. 얼굴 뒤에 먼저 깐다 */
@@ -493,7 +493,8 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
      dh(tfC,0,0)}}
    {const o4=tfx.createImageData(hw,hhh);hdWarpH(HS.Sf,HS.Sb,HS.Fa,HS.fw,o4,hx0,hy0,hw,hhh,HDX,G.cy,ah,bh,yD,pD*.72,'front',hsh,HS.ol,HS.hb,HS.fyMax,G.cy+16);tfx.clearRect(0,0,W,H);tfx.putImageData(o4,hx0,hy0);dh(tfC,0,0)}
    /* 구체 밖으로 늘어진 옆머리·잔머리: 시차 이동 */
-   tfx.clearRect(0,0,W,H);tfx.save();tfx.translate(HDX+shX*.5,68);tfx.scale((1+sX)/2,1);tfx.translate(-HDX,-68);tfx.drawImage(F._hOut,0,0);tfx.restore();dh(tfC,0,Math.round(pit*5))}
+   {const far=yaw>0?F._hOutL:F._hOutR,near=yaw>0?F._hOutR:F._hOutL,put=(cvx,k,under)=>{tfx.clearRect(0,0,W,H);tfx.save();tfx.translate(HDX+shX*k,68);tfx.scale(1-(1-(1+sX)/2)*(under?.6:1),1);tfx.translate(-HDX,-68);tfx.drawImage(cvx,0,0);tfx.restore();if(under)bx.globalCompositeOperation='destination-over';dh(tfC,0,Math.round(pit*5));bx.globalCompositeOperation='source-over'};
+    put(far,.3,true);put(near,.5,false)}}
   {const py=ty+lean-cy+96;ctx.save();ctx.translate(HDX-cx,py);ctx.scale(HK,HK);ctx.translate(-(HDX-cx),-py);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(hb,-cx-20,ty+lean-cy+(pit<0?Math.round(-pit*9):0));ctx.restore();ctx.imageSmoothingEnabled=false}
   if(o.arms){const cw=o.cw||W,ch=o.ch||H;F._arc=F._arc||{};
    ['L','R'].forEach(k=>{const a=o.arms[k];if(!a)return;const pts=[a.S,a.E,a.H].map(q=>[q[0]-cx,q[1]-cy]),xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),
@@ -592,14 +593,14 @@ function hdWarpH(Sf,Sb,Fa,fw,D,x0,y0,w,h,cx,cy,a,b,yaw,pit,pass,sh,ol,hb,fyMax,y
   dd[di]=c0;dd[di+1]=c1;dd[di+2]=c2;dd[di+3]=255}}}
 /* 뒤통수 머리카락 질감(세로 가닥 + 정수리 가르마 + 아래로 갈수록 어둡게) */
 function hdBackTex(R,w,h,x0,y0,cx,cy,a,b){const im=new ImageData(w,h),d=im.data,C=R.hair;
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){const nx=(x+x0-cx)/a,ny=(y+y0-cy)/b;if(nx*nx+ny*ny>1)continue;const k=Math.floor((x+x0)/3),rn=hdRnd(k,7,5);let c=C.base;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const nx=(x+x0-cx)/a,ny=(y+y0-cy)/b;if(nx*nx+ny*ny>1)continue;const ln=nx/Math.max(.25,Math.sqrt(Math.max(0,1-ny*ny))),k=Math.floor(ln*13+20),rn=hdRnd(k,7,5);let c=C.base;
   if(ny>.35)c=C.sh;if(rn<.22)c=C.lt;else if(rn<.45)c=ny>.1?C.deep:C.sh;
   if(Math.abs(nx)<.04&&ny<.2)c=C.deep;if(ny<-.55&&rn>.7)c=C.hi;
   const i=(y*w+x)*4;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255}
  return im}
 /* ---- 옆얼굴 입체 모델: 얼굴을 '행마다 타원 단면'으로 보되, 앞쪽 깊이를 높이별로 다르게 둔다(이마·코끝·입술·턱이 앞으로 튀어나온 옆선).
    고개를 돌리면 정면 텍스처가 그 단면 위에서 돌아가고, 얼굴 가장자리 뒤로는 뺨·턱선 옆면 파츠가 이어진다. ---- */
-const HD_PROF=[[0,.92],[.12,1.0],[.3,1.06],[.48,1.1],[.6,1.3],[.72,1.1],[.9,1.18],[1,.9]];
+const HD_PROF=[[0,.92],[.12,1.0],[.3,1.06],[.48,1.1],[.6,1.17],[.72,1.07],[.9,1.1],[1,.9]];
 function hdProf(t){t=Math.max(0,Math.min(1,t));for(let i=1;i<HD_PROF.length;i++)if(t<=HD_PROF[i][0]){const a=HD_PROF[i-1],b=HD_PROF[i],u=(t-a[0])/(b[0]-a[0]||1);return a[1]+(b[1]-a[1])*u}return HD_PROF[HD_PROF.length-1][1]}
 function hdFaceMap(G,yaw,pit){const r=Math.PI/180,cY=Math.cos(yaw*r),sY=Math.sin(yaw*r),cP=Math.cos(pit*r),sP=Math.sin(pit*r),DL=.62,cx=HDX,cy=G.cy,a0=G.a;
  const mx0=Math.max(0,Math.floor(HDX-a0*1.32-4)),mw=Math.ceil(a0*2.64+8),my0=G.y0,mh=G.h;
