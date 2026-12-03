@@ -2,17 +2,14 @@
 G.scene.title=(function(){
   const T={},ST=G.state,A=G.audio;
   /* 예전 웹판 타이틀: 크림색 벽·기둥·법원 문양·법대·타일 바닥(인물 없음). 로고는 가운데 위, 버튼은 그 아래. */
-  /* 타이틀: 남색 포스터 배경 + 금색 사선 + 붉은 원 위에 살아 있는 세 인물(법정 배경은 숨김). 영문 SHAMELESS COURT가 중심, 한글은 붉은 리본 */
-  const TS='<div class="tn"><div class="tn-desk"></div></div>',TB='<div class="tn-bg"></div><div class="tn-st"></div><div class="tn-circ"></div>';
-  T.restore=function(){const s=G.engine.Stage,b=document.getElementById('tnb');if(b)b.remove();const j=s.slots.JUDGE;if(j&&j.dataset.t0)j.style.top=j.dataset.t0;if(s.bgCanvas)s.bgCanvas.style.display='';if(s.deskCanvas)s.deskCanvas.style.display=''};
+  /* 타이틀: 붉은 법정 무대 위에 세 인물이 서 있고, 붉은 색조·스포트라이트 빔·하프톤 점을 얹는다. 영문 SHAMELESS COURT가 중심, 한글은 붉은 리본 */
+  const TS='<div class="tn"><div class="tn-tint"></div><div class="tn-beam"></div><div class="tn-dots"></div></div>';
+  T.restore=function(){const b=document.getElementById('tnb');if(b)b.remove()};
   T.show=function(){G.engine.Director.abort();G.engine.dialog.hide();G.ui.hud(null);G.scene.office&&G.scene.office.stop();G.$('cine').innerHTML=TS;
     const s=G.engine.Stage;s.stageEl.classList.remove('rv','slowmo');['JUDGE','PROSECUTOR','LAWYER'].forEach(r=>s.slots[r].style.opacity=1);G.ui.hudH=0;G.ui.dockH=0;
     try{s.setBackground('hd')}catch(e){}
-    s.bgCanvas.style.display='none';s.deskCanvas.style.display='none';
-    {const j=s.slots.JUDGE;if(!j.dataset.t0)j.dataset.t0=j.style.top;j.style.top=(parseFloat(j.dataset.t0)+125)+'px'}
-    if(!document.getElementById('tnb')){const b=document.createElement('div');b.id='tnb';b.className='tn';b.innerHTML=TB;s.stageEl.insertBefore(b,s.stageEl.firstChild)}
     try{s.pose('JUDGE','main',{snap:true});s.pose('PROSECUTOR','point',{snap:true});s.pose('LAWYER','smug',{snap:true});s.expr('JUDGE','neutral');s.expr('PROSECUTOR','angry');s.expr('LAWYER','smirk')}catch(e){}
-    s.shot(s.vw<s.vh?{cx:640,cy:350,w:780,h:860*s.vh/s.vw}:{cx:640,cy:372,w:1180,h:664},{dur:0});
+    s.shot(s.vw<s.vh?{cx:640,cy:470,w:860,h:860*s.vh/s.vw}:{cx:640,cy:390,w:1180,h:664},{dur:0});
     const scr=G.ui.screen('<div class="title-wrap"><div class="tn-top"><div class="tn-e1">SHAMELESS</div><div class="tn-e2">COURT</div><div class="tn-rb">이불킥 법정</div></div>'
       +'<div class="tn-low"><div class="tn-sub">― 내 흑역사를 AI 법정이 재판해 드립니다 ―</div><div class="menu"><button class="btn main big" id="t_start">▶ 시  작</button><button class="btn big" id="t_story">📖 스토리 보기'+(ST.data.story_seen?'':' ✨')+'</button></div></div></div>','title');
     scr.querySelector('#t_start').onclick=()=>{T.restore();A.unlock();A.sfx('ok');ST.resetRun();if(ST.data.story_guide)G.scene.lobby.show();else T.ask()};
