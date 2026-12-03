@@ -1925,7 +1925,7 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
      tfx.fillStyle='rgb('+R.skin.sh.join(',')+')';const ix=dd>0?ex+2:ex-2;tfx.fillRect(ix,ey+2,1,3);tfx.fillRect(ix+(dd>0?1:-1),ey+5,1,1)});
     if(any)dh(tfC,0,0)}
    const MP=hdFaceMap(G,yD,pD*.78),FW=cv.face.width,fI=F._faceFull||(F._faceFull=cv.face.getContext('2d').getImageData(0,0,FW,cv.face.height)),oI=tfx.createImageData(MP.w,MP.h);
-   hdApplyMap(MP,fI.data,FW,oI,{sc:R.skin.sh,sd:R.skin.deep,ol:R.ol,k:.75*Math.min(1,(Math.abs(yaw)+Math.abs(pit)*25)/22)});tfx.clearRect(0,0,W,H);tfx.putImageData(oI,MP.x0,MP.y0);dh(tfC,0,0);
+   hdApplyMap(MP,fI.data,FW,oI,{tex:(F.key==='JUDGE'||!F._hs)?null:{data:F._hs.Sb.data,w:F._hs.Sb.width,h:F._hs.Sb.height,x0:hx0,y0:hy0},sc:R.skin.sh,sd:(F.key==='JUDGE'?R.skin.deep:R.hair.deep),ol:(F.key==='JUDGE'?R.ol:R.hair.deep),k:.75*Math.min(1,(Math.abs(yaw)+Math.abs(pit)*25)/22)});tfx.clearRect(0,0,W,H);tfx.putImageData(oI,MP.x0,MP.y0);dh(tfC,0,0);
    /* 이목구비(+눈썹 겹침)도 같은 회전 */
    {const ov=F.ovFor(F.state.ov),tc=F._ftmp||(F._ftmp=document.createElement('canvas'));tc.width=W;tc.height=H;const tx=tc.getContext('2d');tx.drawImage(featC,0,0);if(ov)tx.drawImage(ov,0,0);
     const sI=tx.getImageData(0,0,W,H),o2=tfx.createImageData(MP.w,MP.h);hdApplyMap(MP,sI.data,W,o2,null);tfx.clearRect(0,0,W,H);tfx.putImageData(o2,MP.x0,MP.y0);dh(tfC,0,0)}
@@ -2033,7 +2033,7 @@ function hdWarpH(Sf,Sb,Fa,fw,D,x0,y0,w,h,cx,cy,a,b,yaw,pit,pass,sh,ol,hb,fyMax,y
   if(bk){c0=Sb.data[si];c1=Sb.data[si+1];c2=Sb.data[si+2]}
   else if(Sf.data[si+3]>0){c0=Sf.data[si];c1=Sf.data[si+1];c2=Sf.data[si+2]}
   else{const ax=sx+x0,ay=sy+y0;if(ay<fyMax&&ax>=0&&Fa[(ay*fw+ax)*4+3]===0){c0=hb[0];c1=hb[1];c2=hb[2];fillp=true}else continue}
-  if(r2>.93&&(bk||fillp)){c0=ol[0];c1=ol[1];c2=ol[2]}else if(r2>.8&&(bk||fillp)){c0=c0*.55+ol[0]*.45;c1=c1*.55+ol[1]*.45;c2=c2*.55+ol[2]*.45}
+  if(r2>.8&&(bk||fillp)){c0=c0*.55+ol[0]*.45;c1=c1*.55+ol[1]*.45;c2=c2*.55+ol[2]*.45}
   else if(sh){const lum=nz*.72-nx*.28-ny*.12,f=Math.max(0,Math.min(1,.62-lum))*sh.k;if(f>0){c0+=(sh.c[0]-c0)*f;c1+=(sh.c[1]-c1)*f;c2+=(sh.c[2]-c2)*f}}
   dd[di]=c0;dd[di+1]=c1;dd[di+2]=c2;dd[di+3]=255}}}
 /* 뒤통수 머리카락 질감(세로 가닥 + 정수리 가르마 + 아래로 갈수록 어둡게) */
@@ -2066,7 +2066,7 @@ function hdFaceMap(G,yaw,pit){const r=Math.PI/180,cY=Math.cos(yaw*r),sY=Math.sin
    const nzn=Math.max(0,Math.min(1,best.z2/Math.max(1,best.dz))),nxn=xs/best.R;sh[i]=Math.round(Math.max(0,Math.min(1,.62-(nzn*.72-nxn*.28)))*255)}}
  return {x0:mx0,y0:my0,w:mw,h:mh,sx:sx,sy:sy,kd:kd,sd:sd,sh:sh}}
 function hdApplyMap(M,Sd,SW,D,side){const dd=D.data;for(let i=0;i<M.sx.length;i++){const k=M.kd[i];if(!k)continue;const di=i*4;
-  if(k>=2){if(!side)continue;let c=side.sc;if(k===3)c=side.ol;else{const t=M.sd[i]/255;c=[side.sc[0]+(side.sd[0]-side.sc[0])*t*.6,side.sc[1]+(side.sd[1]-side.sc[1])*t*.6,side.sc[2]+(side.sd[2]-side.sc[2])*t*.6]}
+  if(k>=2){if(!side)continue;let c=side.sc;if(side.tex&&k===2){const tx=M.sx[i]-side.tex.x0,ty=M.sy[i]-side.tex.y0;if(tx>=0&&ty>=0&&tx<side.tex.w&&ty<side.tex.h){const ti=(ty*side.tex.w+tx)*4,t=M.sd[i]/255*.55;c=[side.tex.data[ti]*(1-t)+side.sd[0]*t*.5,side.tex.data[ti+1]*(1-t)+side.sd[1]*t*.5,side.tex.data[ti+2]*(1-t)+side.sd[2]*t*.5];dd[di]=c[0];dd[di+1]=c[1];dd[di+2]=c[2];dd[di+3]=255;continue}}if(k===3)c=side.ol;else{const t=M.sd[i]/255;c=[side.sc[0]+(side.sd[0]-side.sc[0])*t*.6,side.sc[1]+(side.sd[1]-side.sc[1])*t*.6,side.sc[2]+(side.sd[2]-side.sc[2])*t*.6]}
    dd[di]=c[0];dd[di+1]=c[1];dd[di+2]=c[2];dd[di+3]=255;continue}
   const si=(M.sy[i]*SW+M.sx[i])*4;if(Sd[si+3]===0)continue;let r0=Sd[si],g0=Sd[si+1],b0=Sd[si+2];
   if(side){const f=M.sh[i]/255*side.k;if(f>0){r0+=(side.sd[0]-r0)*f;g0+=(side.sd[1]-g0)*f;b0+=(side.sd[2]-b0)*f}}
