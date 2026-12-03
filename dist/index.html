@@ -1936,6 +1936,15 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
     const sd=yD>0?1:-1,cYl=Math.cos(yD*Math.PI/180),lim=Math.round(cxs-MP.x0-sd*G.a*cYl*1.0);
     for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){if(sd>0?x<lim-1:x>lim+1)od[(y*ow+x)*4+3]=0}
     let x0=ow,x1=-1,y1=-1;for(let y=0;y<oh;y++)for(let x=0;x<ow;x++)if(od[(y*ow+x)*4+3]){if(x<x0)x0=x;if(x>x1)x1=x;if(y>y1)y1=y}
+    {/* 슬림: 볼~턱 구간을 아래로 갈수록 안쪽으로 깎아 V턱에 가깝게(뒤쪽 볼을 더 많이) */
+     const ky=Math.min(1,Math.abs(yD)/30),yt=Math.round(y1-(y1-G.fy0*0-MP.y0)*0+0);let ytop=oh;for(let y=0;y<oh&&ytop===oh;y++)for(let x=0;x<ow;x++)if(od[(y*ow+x)*4+3]){ytop=y;break}
+     const ys=ytop+(y1-ytop)*.5,span2=Math.max(1,y1-ys);
+     for(let y=Math.ceil(ys);y<=y1;y++){const f=Math.pow((y-ys)/span2,1.15),tb=Math.round((9+4*ky)*f),tf=Math.round((4+2*ky)*f);
+      for(let k=0;k<ow;k++){}
+      let a0=-1,a1=-1;for(let x=0;x<ow;x++)if(od[(y*ow+x)*4+3]){if(a0<0)a0=x;a1=x}
+      if(a0<0)continue;const bl=sd>0?tb:tf,br=sd>0?tf:tb;
+      for(let x=a0;x<a0+bl;x++)od[(y*ow+x)*4+3]=0;for(let x=a1-br+1;x<=a1;x++)od[(y*ow+x)*4+3]=0}
+     x0=ow;x1=-1;for(let y=0;y<oh;y++)for(let x=0;x<ow;x++)if(od[(y*ow+x)*4+3]){if(x<x0)x0=x;if(x>x1)x1=x}}
     const kk=Math.min(1,Math.abs(yD)/35),rf=Math.round(5+9*kk),rb=Math.round(3+4*kk),front=sd>0?x1:x0,back=sd>0?x0:x1;
     [[front,rf],[back,rb]].forEach(q=>{const ex=q[0],r=q[1],dir=ex===front?sd:-sd,cx2=ex-dir*r,cy2=y1-r;for(let y=cy2;y<=y1;y++)for(let x=Math.min(ex,cx2);x<=Math.max(ex,cx2);x++){if((x-cx2)*dir<0)continue;const dx=x-cx2,dy=y-cy2;if(dx*dx+dy*dy>r*r)od[(y*ow+x)*4+3]=0}})}
    const yb=new Int16Array(ow).fill(-1);for(let x=0;x<ow;x++)for(let y=oh-2;y>=0;y--)if(od[(y*ow+x)*4+3]){yb[x]=y;break}
@@ -1947,6 +1956,13 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
     for(let y=lo+1;y<=hi+1;y++)putp(x,y,jc,240);
     const t2=pw>.25;if(t2)putp(x,b0+2,jc,200);
     if(pw>.04){const al=Math.round(200*Math.min(1,pw*1.5)),o2=t2?1:0;putp(x,b0+2+o2,sc,al);putp(x,b0+3+o2,sc,Math.round(al*.6));if(pw>.4)putp(x,b0+4+o2,sc,Math.round(al*.3))}}}
+   if(Math.abs(yD)>8){/* 목: 돌아간 얼굴 아래에 목 살색을 깔아 머리카락 갈색 경계 없이 옷깃과 이어지게 한다 */
+    const ow=oI.width,oh=oI.height,od=oI.data;let ym=0;for(let y=oh-1;y>=0&&!ym;y--)for(let x=0;x<ow;x++)if(od[(y*ow+x)*4+3]){ym=y;break}
+    const sd=yD>0?1:-1,nw=Math.round(G.a*.46),nx0=Math.round(cxs-sd*G.a*.12-nw/2),ny0=MP.y0+ym-4,nh=11;
+    tfx.clearRect(0,0,W,H);
+    for(let j=0;j<nh;j++){const t=j/nh,c=t<.25?R.skin.deep:t<.6?R.skin.sh:R.skin.base;tfx.fillStyle='rgb('+c.join(',')+')';tfx.fillRect(nx0,ny0+j,nw,1)}
+    tfx.fillStyle='rgb('+hdMix(R.ol,R.skin.deep,.4).join(',')+')';tfx.fillRect(nx0-1,ny0,1,nh);tfx.fillRect(nx0+nw,ny0,1,nh);
+    dh(tfC,0,0)}
    tfx.clearRect(0,0,W,H);tfx.putImageData(oI,MP.x0,MP.y0);dh(tfC,0,0);
    /* 이목구비(+눈썹 겹침)도 같은 회전 */
    {const ov=F.ovFor(F.state.ov),tc=F._ftmp||(F._ftmp=document.createElement('canvas'));tc.width=W;tc.height=H;const tx=tc.getContext('2d');tx.drawImage(featC,0,0);if(ov)tx.drawImage(ov,0,0);
