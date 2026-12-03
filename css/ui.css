@@ -589,3 +589,30 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
  .cv-main{flex-direction:row}.cv-stage{flex:0 0 44%;padding:8px 52px}.cv-fig{width:min(100%,300px)}
  .cv-info{padding:10px 16px 16px}}
 .dexseg{gap:3px!important}.dexseg .btn{padding:0 2px!important;font-size:12px!important;white-space:nowrap}
+
+/* ===== 타이틀(법정 무대판) ===== */
+.tt{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.tt-rays{position:absolute;left:50%;top:-10%;width:220%;height:70%;transform:translateX(-50%);background:repeating-conic-gradient(from 0deg at 50% 0,rgba(255,226,160,.20) 0 6deg,transparent 6deg 14deg);-webkit-mask:radial-gradient(ellipse 60% 100% at 50% 0,#000,transparent 80%);mask:radial-gradient(ellipse 60% 100% at 50% 0,#000,transparent 80%);animation:ttspin 40s linear infinite}
+@keyframes ttspin{to{transform:translateX(-50%) rotate(360deg)}}
+.tt-vig{position:absolute;inset:0;background:linear-gradient(rgba(10,6,18,.78),rgba(10,6,18,0) 38%,rgba(10,6,18,0) 52%,rgba(10,6,18,.88) 88%),radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(0,0,0,.55))}
+.tt-bub{position:absolute;padding:6px 12px;border:3px solid #1a1f4a;border-radius:14px;background:#fff;color:#1a1f4a;font:900 15px var(--f-family);box-shadow:3px 3px 0 #000;animation:ttbob 2.6s ease-in-out infinite}
+.tt-bub.b1{left:6%;top:47%;background:#c1121f;color:#fff;border-color:#fff;transform:rotate(-6deg);font-size:18px}
+.tt-bub.b2{left:50%;top:41%;transform:translateX(-50%)}
+.tt-bub.b3{right:6%;top:47%;transform:rotate(5deg);background:#fff6d6;animation-delay:-1.3s}
+@keyframes ttbob{50%{translate:0 -5px}}
+.tt-copy{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:10px;color:#d8cfbf;text-shadow:1px 1px 0 #000}
+.title-wrap{justify-content:space-between;padding-top:7vh;padding-bottom:9vh}
+.tt-top{display:flex;flex-direction:column;align-items:center}
+
+.tt-bub.b2{top:33%}
+.tt-bub.b1{top:50%;left:3%}.tt-bub.b3{top:50%;right:3%}
+@media (min-aspect-ratio:1/1){
+ .title-wrap{flex-direction:column;justify-content:space-between;padding-top:3vh;padding-bottom:5vh}
+ .title-wrap .logo{font-size:clamp(26px,10vh,46px);line-height:1;letter-spacing:3px}
+ .title-wrap .logo br{display:none}
+ .title-wrap .logo-sub{font-size:11px;margin-top:4px;padding:2px 8px}
+ .title-wrap .menu{flex-direction:row;gap:12px;width:min(92vw,520px)}
+ .title-wrap .menu .btn{flex:1;min-height:42px;font-size:15px}
+ .tt-bub.b2{top:27%}.tt-bub.b1{top:46%;left:4%}.tt-bub.b3{top:46%;right:4%}
+}
+@media (max-aspect-ratio:1/1){.tt-bub.b2{display:none}.tt-bub.b1{top:34%;left:2%;font-size:15px}.tt-bub.b3{top:34%;right:2%}}
