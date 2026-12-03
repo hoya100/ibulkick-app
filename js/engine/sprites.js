@@ -467,9 +467,9 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
    /* 머리카락 구체: 뒤통수는 머리카락 질감으로 덮는다(맨 구체가 보이지 않게). 얼굴·앞머리와 같은 회전 */
    const ah=G.a+2.8,bh=G.cy-3,hx0=Math.max(0,Math.floor(HDX-ah-3)),hy0=Math.max(0,Math.floor(G.cy-bh-3)),hw=Math.min(W-hx0,Math.ceil(ah*2+6)),hhh=Math.min(H-hy0,Math.ceil(bh*2+6));
    if(!F._hs){const hc=cv.hairF.getContext('2d'),fc=cv.face.getContext('2d');F._hs={Sf:hc.getImageData(hx0,hy0,hw,hhh),Sb:hdBackTex(R,hw,hhh,hx0,hy0,HDX,G.cy,ah,bh),Fa:fc.getImageData(0,0,cv.face.width,cv.face.height).data,fw:cv.face.width,hb:R.hair.base,ol:R.ol,fyMax:G.fy0+(G.fy1-G.fy0)*.72};
-    const oc=document.createElement('canvas');oc.width=W;oc.height=H;const ox=oc.getContext('2d'),od=hc.getImageData(0,0,W,H),dd2=od.data;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const nx=(x-HDX)/ah,ny=(y-G.cy)/bh;if(nx*nx+ny*ny<=1)dd2[(y*W+x)*4+3]=0}ox.putImageData(od,0,0);F._hOut=oc;[['L',0,HDX],['R',HDX,W]].forEach(q=>{const c2=document.createElement('canvas');c2.width=W;c2.height=H;c2.getContext('2d').drawImage(oc,q[1],0,q[2]-q[1],H,q[1],0,q[2]-q[1],H);F['_hOut'+q[0]]=c2})}
+    const oc=document.createElement('canvas');oc.width=W;oc.height=H;const ox=oc.getContext('2d'),od=hc.getImageData(0,0,W,H),dd2=od.data;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const nx=(x-HDX)/ah,ny=(y-G.cy)/bh;const q4=(y*W+x)*4;if(nx*nx+ny*ny<=1)dd2[q4+3]=0;else if(dd2[q4+3]){const e0=dd2[q4]-R.ol[0],e1=dd2[q4+1]-R.ol[1],e2=dd2[q4+2]-R.ol[2];if(e0*e0+e1*e1+e2*e2<3000){const m=R.hair.deep;dd2[q4]=(dd2[q4]+m[0]*2)/3;dd2[q4+1]=(dd2[q4+1]+m[1]*2)/3;dd2[q4+2]=(dd2[q4+2]+m[2]*2)/3}}}ox.putImageData(od,0,0);F._hOut=oc;[['L',0,HDX],['R',HDX,W]].forEach(q=>{const c2=document.createElement('canvas');c2.width=W;c2.height=H;c2.getContext('2d').drawImage(oc,q[1],0,q[2]-q[1],H,q[1],0,q[2]-q[1],H);F['_hOut'+q[0]]=c2})}
    const HS=F._hs,hsh={c:R.hair.deep,k:.55*Math.min(1,(Math.abs(yaw)+Math.abs(pit)*25)/22)};
-   {const o3=tfx.createImageData(hw,hhh);hdWarpH(HS.Sf,HS.Sb,HS.Fa,HS.fw,o3,hx0,hy0,hw,hhh,HDX,G.cy,ah,bh,yD,pD*.72,'back',hsh,HS.ol,HS.hb,HS.fyMax,G.cy+16);tfx.clearRect(0,0,W,H);tfx.putImageData(o3,hx0,hy0);dh(tfC,0,0)}
+   {const o3=tfx.createImageData(hw,hhh);hdWarpH(HS.Sf,HS.Sb,HS.Fa,HS.fw,o3,hx0,hy0,hw,hhh,HDX,G.cy,ah,bh,yD,pD*.72,'back',hsh,HS.ol,HS.hb,HS.fyMax,G.cy+16,R.hair.deep);tfx.clearRect(0,0,W,H);tfx.putImageData(o3,hx0,hy0);dh(tfC,0,0)}
    /* 귀: 돌아간 반대쪽 뺨에 보인다. 얼굴 뒤에 먼저 깐다 */
    {tfx.clearRect(0,0,W,H);const r=Math.PI/180,cY=Math.cos(yD*r),sY=Math.sin(yD*r),cP=Math.cos(pD*r),sP=Math.sin(pD*r);let any=false;
     if(key==='JUDGE')[-1,1].forEach(sd=>{const nx0=sd*1.0,ny0=.12,y1=ny0,z0=0,xr=nx0*cY+z0*sY,zr=-nx0*sY+z0*cY,yr2=y1*cP+zr*sP,zr2=-y1*sP+zr*cP;if(zr2<.08)return;any=true;
@@ -479,7 +479,7 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
      tfx.fillStyle='rgb('+R.skin.sh.join(',')+')';const ix=dd>0?ex+2:ex-2;tfx.fillRect(ix,ey+2,1,3);tfx.fillRect(ix+(dd>0?1:-1),ey+5,1,1)});
     if(any)dh(tfC,0,0)}
    const MP=hdFaceMap(G,yD,pD*.78),FW=cv.face.width,fI=F._faceFull||(F._faceFull=cv.face.getContext('2d').getImageData(0,0,FW,cv.face.height)),oI=tfx.createImageData(MP.w,MP.h);
-   hdApplyMap(MP,fI.data,FW,oI,{tex:(F.key==='JUDGE'||!F._hs)?null:{data:F._hs.Sb.data,w:F._hs.Sb.width,h:F._hs.Sb.height,x0:hx0,y0:hy0},sc:R.skin.sh,sd:(F.key==='JUDGE'?R.skin.deep:R.hair.deep),ol:(F.key==='JUDGE'?R.ol:R.hair.deep),k:.75*Math.min(1,(Math.abs(yaw)+Math.abs(pit)*25)/22)});tfx.clearRect(0,0,W,H);tfx.putImageData(oI,MP.x0,MP.y0);dh(tfC,0,0);
+   hdApplyMap(MP,fI.data,FW,oI,{tex:(F.key==='JUDGE'||!F._hs)?null:{data:F._hs.Sb.data,w:F._hs.Sb.width,h:F._hs.Sb.height,x0:hx0,y0:hy0},sc:R.skin.sh,sd:(F.key==='JUDGE'?R.skin.deep:hdMix(R.hair.sh,R.hair.deep,.4)),ol:(F.key==='JUDGE'?R.ol:hdMix(R.hair.sh,R.hair.deep,.5)),k:.75*Math.min(1,(Math.abs(yaw)+Math.abs(pit)*25)/22)});tfx.clearRect(0,0,W,H);tfx.putImageData(oI,MP.x0,MP.y0);dh(tfC,0,0);
    /* 이목구비(+눈썹 겹침)도 같은 회전 */
    {const ov=F.ovFor(F.state.ov),tc=F._ftmp||(F._ftmp=document.createElement('canvas'));tc.width=W;tc.height=H;const tx=tc.getContext('2d');tx.drawImage(featC,0,0);if(ov)tx.drawImage(ov,0,0);
     const sI=tx.getImageData(0,0,W,H),o2=tfx.createImageData(MP.w,MP.h);hdApplyMap(MP,sI.data,W,o2,null);tfx.clearRect(0,0,W,H);tfx.putImageData(o2,MP.x0,MP.y0);dh(tfC,0,0)}
@@ -491,7 +491,7 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
      if(Math.abs(yaw)>22){tfx.fillStyle='rgb('+R.skin.base.join(',')+')';tfx.fillRect(t.x-(yaw>0?1:0),t.y-1,2,2);tfx.fillStyle='rgb('+R.ol.join(',')+')';tfx.fillRect(t.x+(yaw>0?1:-1),t.y-1,1,3);tfx.fillRect(t.x-(yaw>0?1:0),t.y+1,3,1)}
      else{tfx.fillStyle=sh;tfx.fillRect(t.x-1,t.y,3,1)}
      dh(tfC,0,0)}}
-   {const o4=tfx.createImageData(hw,hhh);hdWarpH(HS.Sf,HS.Sb,HS.Fa,HS.fw,o4,hx0,hy0,hw,hhh,HDX,G.cy,ah,bh,yD,pD*.72,'front',hsh,HS.ol,HS.hb,HS.fyMax,G.cy+16);tfx.clearRect(0,0,W,H);tfx.putImageData(o4,hx0,hy0);dh(tfC,0,0)}
+   {const o4=tfx.createImageData(hw,hhh);hdWarpH(HS.Sf,HS.Sb,HS.Fa,HS.fw,o4,hx0,hy0,hw,hhh,HDX,G.cy,ah,bh,yD,pD*.72,'front',hsh,HS.ol,HS.hb,HS.fyMax,G.cy+16,R.hair.deep);tfx.clearRect(0,0,W,H);tfx.putImageData(o4,hx0,hy0);dh(tfC,0,0)}
    /* 구체 밖으로 늘어진 옆머리·잔머리: 시차 이동 */
    {const far=yaw>0?F._hOutL:F._hOutR,near=yaw>0?F._hOutR:F._hOutL,put=(cvx,k,under)=>{tfx.clearRect(0,0,W,H);tfx.save();tfx.translate(HDX+shX*k,68);tfx.scale(1-(1-(1+sX)/2)*(under?.6:1),1);tfx.translate(-HDX,-68);tfx.drawImage(cvx,0,0);tfx.restore();if(under)bx.globalCompositeOperation='destination-over';dh(tfC,0,Math.round(pit*5));bx.globalCompositeOperation='source-over'};
     put(far,.3,true);put(near,.5,false)}}
@@ -582,17 +582,18 @@ function hdWarp(S,D,x0,y0,w,h,cx,cy,a,b,yaw,pit,sh){const r=Math.PI/180,cY=Math.
   dd[di]=r0;dd[di+1]=g0;dd[di+2]=b0;dd[di+3]=sd[si+3]}}}
 /* 머리카락 구체: 얼굴보다 약간 큰 타원체. 뒤통수(z<0)는 머리카락 질감으로 덮고, 앞머리(hairF)는 같은 구체 표면에 붙어 얼굴과 함께 돌아간다.
    pass='back' → 뒤쪽 반구만, pass='front' → 앞쪽 반구만(앞머리 + 얼굴 윤곽 밖 두피 채움) */
-function hdWarpH(Sf,Sb,Fa,fw,D,x0,y0,w,h,cx,cy,a,b,yaw,pit,pass,sh,ol,hb,fyMax,yLim){const r=Math.PI/180,cY=Math.cos(yaw*r),sY=Math.sin(yaw*r),cP=Math.cos(pit*r),sP=Math.sin(pit*r),dd=D.data;
+function hdWarpH(Sf,Sb,Fa,fw,D,x0,y0,w,h,cx,cy,a,b,yaw,pit,pass,sh,ol,hb,fyMax,yLim,dp){const sh2=[(dp[0]+hb[0])/2,(dp[1]+hb[1])/2,(dp[2]+hb[2])/2],r=Math.PI/180,cY=Math.cos(yaw*r),sY=Math.sin(yaw*r),cP=Math.cos(pit*r),sP=Math.sin(pit*r),dd=D.data;
  for(let y=0;y<h;y++){const ny=(y+y0-cy)/b;for(let x=0;x<w;x++){const nx=(x+x0-cx)/a,r2=nx*nx+ny*ny;if(r2>1)continue;const nz=Math.sqrt(1-r2),y1=ny*cP-nz*sP,z1=ny*sP+nz*cP,xs=nx*cY-z1*sY,z0=nx*sY+z1*cY,bk=z0<0;if((pass==='back')!==bk)continue;
   const sx=Math.round(cx+xs*a-x0),sy=Math.round(cy+y1*b-y0);if(bk&&sy+y0>yLim)continue;if(sx<0||sy<0||sx>=w||sy>=h)continue;const si=(sy*w+sx)*4,di=(y*w+x)*4;let c0,c1,c2,fillp=false;
-  if(bk){c0=Sb.data[si];c1=Sb.data[si+1];c2=Sb.data[si+2]}
+  if(bk){c0=Sb.data[si];c1=Sb.data[si+1];c2=Sb.data[si+2];const tz=Math.max(0,1-Math.abs(z0)/.45);if(tz>0){c0+=(hb[0]-c0)*tz;c1+=(hb[1]-c1)*tz;c2+=(hb[2]-c2)*tz}}
   else if(Sf.data[si+3]>0){c0=Sf.data[si];c1=Sf.data[si+1];c2=Sf.data[si+2]}
-  else{const ax=sx+x0,ay=sy+y0;if(ay<fyMax&&ax>=0&&Fa[(ay*fw+ax)*4+3]===0){c0=hb[0];c1=hb[1];c2=hb[2];fillp=true}else continue}
-  if(r2>.8&&(bk||fillp)){c0=c0*.55+ol[0]*.45;c1=c1*.55+ol[1]*.45;c2=c2*.55+ol[2]*.45}
+  else{const ax=sx+x0,ay=sy+y0;if(ay<fyMax&&ax>=0&&(Fa[(ay*fw+ax)*4+3]===0||r2>.8)){c0=hb[0];c1=hb[1];c2=hb[2];fillp=true}else continue}
+  {const L=.3*c0+.59*c1+.11*c2,Ld=.3*dp[0]+.59*dp[1]+.11*dp[2];if(!bk&&!fillp&&L<Ld+34){const t=Math.min(.75,(Ld+34-L)/34*.75);c0+=(sh2[0]-c0)*t;c1+=(sh2[1]-c1)*t;c2+=(sh2[2]-c2)*t}}
+  if(r2>.8&&(bk||fillp)){c0=c0*.75+dp[0]*.25;c1=c1*.75+dp[1]*.25;c2=c2*.75+dp[2]*.25}
   else if(sh){const lum=nz*.72-nx*.28-ny*.12,f=Math.max(0,Math.min(1,.62-lum))*sh.k;if(f>0){c0+=(sh.c[0]-c0)*f;c1+=(sh.c[1]-c1)*f;c2+=(sh.c[2]-c2)*f}}
   dd[di]=c0;dd[di+1]=c1;dd[di+2]=c2;dd[di+3]=255}}}
 /* 뒤통수 머리카락 질감(세로 가닥 + 정수리 가르마 + 아래로 갈수록 어둡게) */
-function hdBackTex(R,w,h,x0,y0,cx,cy,a,b){const im=new ImageData(w,h),d=im.data,C=R.hair;
+function hdBackTex(R,w,h,x0,y0,cx,cy,a,b){const im=new ImageData(w,h),d=im.data,C=Object.assign({},R.hair);C.deep=hdMix(R.hair.sh,R.hair.deep,.35);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const nx=(x+x0-cx)/a,ny=(y+y0-cy)/b;if(nx*nx+ny*ny>1)continue;const ln=nx/Math.max(.25,Math.sqrt(Math.max(0,1-ny*ny))),k=Math.floor(ln*13+20),rn=hdRnd(k,7,5);let c=C.base;
   if(ny>.35)c=C.sh;if(rn<.22)c=C.lt;else if(rn<.45)c=ny>.1?C.deep:C.sh;
   if(Math.abs(nx)<.04&&ny<.2)c=C.deep;if(ny<-.55&&rn>.7)c=C.hi;
