@@ -494,7 +494,7 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
    {const o4=tfx.createImageData(hw,hhh);hdWarpH(HS.Sf,HS.Sb,HS.Fa,HS.fw,o4,hx0,hy0,hw,hhh,HDX,G.cy,ah,bh,yD,pD*.72,'front',hsh,HS.ol,HS.hb,HS.fyMax,G.cy+16);tfx.clearRect(0,0,W,H);tfx.putImageData(o4,hx0,hy0);dh(tfC,0,0)}
    /* 구체 밖으로 늘어진 옆머리·잔머리: 시차 이동 */
    tfx.clearRect(0,0,W,H);tfx.save();tfx.translate(HDX+shX*.5,68);tfx.scale((1+sX)/2,1);tfx.translate(-HDX,-68);tfx.drawImage(F._hOut,0,0);tfx.restore();dh(tfC,0,Math.round(pit*5))}
-  {const py=ty+lean-cy+96;ctx.save();ctx.translate(HDX-cx,py);ctx.scale(HK,HK);ctx.translate(-(HDX-cx),-py);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(hb,-cx-20,ty+lean-cy+(pit<0?Math.round(-pit*4):0));ctx.restore();ctx.imageSmoothingEnabled=false}
+  {const py=ty+lean-cy+96;ctx.save();ctx.translate(HDX-cx,py);ctx.scale(HK,HK);ctx.translate(-(HDX-cx),-py);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(hb,-cx-20,ty+lean-cy+(pit<0?Math.round(-pit*9):0));ctx.restore();ctx.imageSmoothingEnabled=false}
   if(o.arms){const cw=o.cw||W,ch=o.ch||H;F._arc=F._arc||{};
    ['L','R'].forEach(k=>{const a=o.arms[k];if(!a)return;const pts=[a.S,a.E,a.H].map(q=>[q[0]-cx,q[1]-cy]),xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),
     x0=Math.max(0,Math.floor(Math.min.apply(null,xs))-12),y0=Math.max(0,Math.floor(Math.min.apply(null,ys))-12),x1=Math.min(cw,Math.ceil(Math.max.apply(null,xs))+12),y1=Math.min(ch,Math.ceil(Math.max.apply(null,ys))+12),bw=x1-x0,bh=y1-y0;if(bw<=0||bh<=0)return;
@@ -587,7 +587,7 @@ function hdWarpH(Sf,Sb,Fa,fw,D,x0,y0,w,h,cx,cy,a,b,yaw,pit,pass,sh,ol,hb,fyMax,y
   if(bk){c0=Sb.data[si];c1=Sb.data[si+1];c2=Sb.data[si+2]}
   else if(Sf.data[si+3]>0){c0=Sf.data[si];c1=Sf.data[si+1];c2=Sf.data[si+2]}
   else{const ax=sx+x0,ay=sy+y0;if(ay<fyMax&&ax>=0&&Fa[(ay*fw+ax)*4+3]===0){c0=hb[0];c1=hb[1];c2=hb[2];fillp=true}else continue}
-  if(r2>.84&&(bk||fillp)){c0=ol[0];c1=ol[1];c2=ol[2]}
+  if(r2>.93&&(bk||fillp)){c0=ol[0];c1=ol[1];c2=ol[2]}else if(r2>.8&&(bk||fillp)){c0=c0*.55+ol[0]*.45;c1=c1*.55+ol[1]*.45;c2=c2*.55+ol[2]*.45}
   else if(sh){const lum=nz*.72-nx*.28-ny*.12,f=Math.max(0,Math.min(1,.62-lum))*sh.k;if(f>0){c0+=(sh.c[0]-c0)*f;c1+=(sh.c[1]-c1)*f;c2+=(sh.c[2]-c2)*f}}
   dd[di]=c0;dd[di+1]=c1;dd[di+2]=c2;dd[di+3]=255}}}
 /* 뒤통수 머리카락 질감(세로 가닥 + 정수리 가르마 + 아래로 갈수록 어둡게) */
@@ -615,7 +615,7 @@ function hdFaceMap(G,yaw,pit){const r=Math.PI/180,cY=Math.cos(yaw*r),sY=Math.sin
    if(!best||out)continue;const ph=best.ph,i=y*mw+x;let kind=1,s_=0;
    if(ph<0){kind=2;s_=-ph/DL}else if(ph>Math.PI){kind=2;s_=(ph-Math.PI)/DL}
    const row=Math.round(cy+Y);if(row<fy0||row>fy1)continue;
-   if(kind===2){const lim=fy1-s_*(fy1-(cy+14));if(row>lim)continue;if(row>lim-1.1||s_>.9)kd[i]=3;else kd[i]=2}else kd[i]=1;
+   if(kind===2){const lim=fy1-s_*(fy1-(cy+14));if(row>lim||row<fy0+span*.44)continue;if(row>lim-1.1||s_>.9)kd[i]=3;else kd[i]=2}else kd[i]=1;
    sx[i]=Math.round(cx+best.a*Math.cos(Math.max(0,Math.min(Math.PI,ph))));sy[i]=row;sd[i]=Math.round(s_*255);
    const nzn=Math.max(0,Math.min(1,best.z2/Math.max(1,best.dz))),nxn=xs/best.R;sh[i]=Math.round(Math.max(0,Math.min(1,.62-(nzn*.72-nxn*.28)))*255)}}
  return {x0:mx0,y0:my0,w:mw,h:mh,sx:sx,sy:sy,kd:kd,sd:sd,sh:sh}}
