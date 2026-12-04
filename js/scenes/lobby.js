@@ -131,11 +131,17 @@ G.scene.lobby=(function(){
   const ROLE={PROSECUTOR:{t:'검사',c:'#e0584f',ic:'🗡️',eff:'공격 스타일과 난이도가 바뀌어요',desc:'냉정한 팩트 폭격기 — 증거를 던져요'},JUDGE:{t:'판사',c:'#9a78e6',ic:'🔨',eff:'법정 성격이 바뀌어요 (어떤 변명에 약한지)',desc:'나른한 퇴근 요정 — 졸리면 관대해져요'},LAWYER:{t:'변호사',c:'#4aa8f0',ic:'🛡️',eff:'방어 스타일과 고유 스킬이 바뀌어요',desc:'능청스러운 포장 장인 — 내 편이에요'}};
   function bust(el,k){try{const f=hdBust(el,k);if(f&&f.pose)f.pose(k==='LAWYER'?'smug':'main',{snap:true})}catch(e){el.textContent='🙂'}}
   /* ================= 캐릭터 탭: 호감도 · 프로필 · 에피소드 · 관계 ================= */
+  /* 출시 후 추가 예정 섹션(실루엣 카드). 데이터: G.data.upcoming */
+  function upcoming(){const U=G.data.upcoming||[];if(!U.length)return '';
+    const ACC={wig:'<path d="M26 30c-4-14 4-22 14-22s18 8 14 22c-3-8-8-11-14-11s-11 3-14 11z"/>',hat:'<path d="M27 26c0-10 6-15 13-15s13 5 13 15z"/><rect x="24" y="25" width="32" height="4" rx="2"/>',glass:'',none:''};
+    const sil=a=>'<svg viewBox="0 0 80 96" aria-hidden="true"><g fill="#0b0814"><circle cx="40" cy="34" r="15"/><path d="M8 96c0-22 14-34 32-34s32 12 32 34z"/>'+(ACC[a]||'')+'</g><text x="40" y="43" text-anchor="middle" font-size="22" font-weight="800" fill="#c9a24a">?</text></svg>';
+    return '<section class="up-sec"><h3>출시 후 추가 예정</h3><p class="up-note">'+G.esc(G.data.upcomingNote||'')+'</p><div class="up-grid">'
+      +U.map(u=>'<button class="up-card" data-up="'+G.esc(u.id)+'"><div class="up-sil">'+sil(u.acc)+'</div><span class="up-role">'+G.esc(u.role)+'</span><b>'+G.esc(u.name)+'</b><small>'+G.esc(u.line)+'</small><em>'+G.esc(u.when)+'</em></button>').join('')+'</div></section>'}
   L.chars=function(sel,dir){sel=sel||'LAWYER';const b=page('캐릭터',{tab:'chars',theme:'navy'}),N=G.data.cast,CH=G.data.chars,ORD=['JUDGE','LAWYER','PROSECUTOR'],R=ROLE[sel],c=CH[sel],lv=ST.favLv(sel),pt=ST.fav(sel),nx=ST.favNext(sel),LV=G.data.favLv;
     const base=LV[lv-1],pct=nx==null?100:Math.round((pt-base)/(nx-base)*100),idx=ORD.indexOf(sel);
     let info='<div class="rec"><b>📖 프로필</b>'+c.bio.map(x=>'<div class="rn">'+(lv>=x[0]?x[1]:G.redact(x[1],20)+' <small>호감도 Lv.'+x[0]+'에서 공개</small>')+'</div>').join('')+'</div>'
      +'<div class="rec"><b>🎬 에피소드</b>'+c.eps.map((e,i)=>({e:e,i:i})).sort((a,b)=>a.e.lv-b.e.lv).map(({e,i})=>{const id=sel+':'+i,ok=lv>=e.lv,seen=ST.epSeen(id);return '<div class="ep-row"><span>'+(ok?(seen?'✅ ':'▶ ')+G.esc(e.title):G.redact(e.title,14)+' <small>Lv.'+e.lv+'</small>')+'</span>'+(ok?'<button class="btn sm main" data-ep="'+i+'">'+(seen?'다시 보기':'보기')+'</button>':'')+'</div>'}).join('')+'</div>'
-     +'<div class="rec"><b>🔗 관계</b>'+G.data.rels.filter(r=>r.a===sel||r.b===sel).map(r=>{const o=r.a===sel?r.b:r.a,ok=ST.favLv(r.a)>=r.need&&ST.favLv(r.b)>=r.need;return '<div class="rn">'+(ok?'<b>'+r.name+'</b> · '+G.esc(N[o].name)+'<br>'+r.t:G.redact(r.name+' '+N[o].name,16)+' <small>두 사람 모두 Lv.'+r.need+' 필요</small>')+'</div>'}).join('')+'</div>';
+     +'<div class="rec"><b>🔗 관계</b>'+G.data.rels.filter(r=>r.a===sel||r.b===sel).map(r=>{const o=r.a===sel?r.b:r.a,ok=ST.favLv(r.a)>=r.need&&ST.favLv(r.b)>=r.need;return '<div class="rn">'+(ok?'<b>'+r.name+'</b> · '+G.esc(N[o].name)+'<br>'+r.t:G.redact(r.name+' '+N[o].name,16)+' <small>두 사람 모두 Lv.'+r.need+' 필요</small>')+'</div>'}).join('')+'</div>'+upcoming();
     b.style.overflow='hidden';b.style.padding='0';
     b.innerHTML='<div class="cv" style="--rc:'+R.c+'"><div class="cv-tabs">'+ORD.map(k=>'<button class="cv-tab'+(k===sel?' on':'')+'" data-k="'+k+'" style="--rc:'+ROLE[k].c+'">'+ROLE[k].t+'</button>').join('')+'<button class="cv-tab" id="cv_gear" style="--rc:#c9a24a">🎒 장비</button></div>'
      +'<div class="cv-main"><div class="cv-stage"><button class="cv-arrow l" aria-label="이전">‹</button><div class="cv-fig'+(dir?' sl'+dir:'')+'"><div class="cp"></div></div><button class="cv-arrow r" aria-label="다음">›</button>'
@@ -148,6 +154,7 @@ G.scene.lobby=(function(){
     b.querySelector('.cv-arrow.l').onclick=()=>go(-1);b.querySelector('.cv-arrow.r').onclick=()=>go(1);
     b.querySelectorAll('.cv-tab[data-k]').forEach(x=>x.onclick=()=>{if(x.dataset.k!==sel){A.sfx('tap');const t=ORD.indexOf(x.dataset.k);L.chars(x.dataset.k,t>idx?'R':'L')}});
     b.querySelector('#cv_gear').onclick=()=>{A.sfx('tap');L.gear()};
+    b.querySelectorAll('[data-up]').forEach(x=>x.onclick=()=>{A.sfx('tap');G.ui.toast('준비 중이에요')});
     {let x0=null,y0=0;const st=b.querySelector('.cv-stage');st.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});st.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4)go(dx<0?1:-1)},{passive:true});
       let m0=null;st.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')m0=e.clientX});st.addEventListener('pointerup',e=>{if(m0==null)return;const dx=e.clientX-m0;m0=null;if(Math.abs(dx)>70)go(dx<0?1:-1)})}
     b.querySelectorAll('[data-ep]').forEach(x=>x.onclick=()=>{A.sfx('ok');const i=+x.dataset.ep;G.scene.episode.play(sel+':'+i,c.eps[i])})};
