@@ -3,7 +3,7 @@ G.scene.trial=(function(){
   const C=G.cfg,ST=G.state,A=G.audio,T={};
   const D=()=>G.engine.Director,S=()=>G.engine.Stage,dl=()=>G.engine.dialog;
   const ACT2_OPEN=[{s:'JUDGE',t:'2막을 시작합니다!',k:'act2',cam:'WIDE'}];
-  const LS_OPEN=[{s:'JUDGE',t:'…좋습니다. 최후의 변론을 허가합니다. 기회는 딱 한 번뿐이니, 가진 진심을 전부 쏟아 보세요. 저는 점심 생각을 잠시 접어 두겠습니다.',k:'ls',cam:'J'}];
+  const LS_OPEN=[{s:'JUDGE',t:'…좋습니다. 최후의 변론을 허가합니다. 기회는 딱 한 번뿐이니, 가진 진심을 전부 쏟아 보세요.',k:'ls',cam:'J'}];
   let alive=false,hud=null,gg=null,tm=null,giveUp=null;
 
   /* ---------- HUD: 게이지 · 타이머 · 메뉴 ---------- */
