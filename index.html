@@ -2613,7 +2613,7 @@ function hdEnhance(src,dst){const w=src.width,h=src.height,sd=src.getContext('2d
 const HD_POSES={
  JUDGE:{
   main:{docs:.6,ty:12,lean:3,tilt:4,turn:-3,doze:2.4,la:1,lx:HDX-38,ly:178,ra:1,rx:HDX+38,ry:178},
-  sigh:{docs:.6,ty:14,lean:7,tilt:7,turn:-3,doze:.9,la:1,lx:HDX-38,ly:178,ra:1,rx:HDX+20,ry:64},
+  sigh:{docs:.6,ty:14,lean:7,tilt:7,turn:-3,doze:.9,la:1,lx:HDX-38,ly:178,ra:1,rx:HDX+14,ry:74},
   sleep:{docs:1,desk:1,ty:22,lean:70,tilt:8,turn:-2,la:1,lx:HDX-30,ly:166,ra:1,rx:HDX+30,ry:166},
   gavUp:{docs:.5,desk:1,ty:0,lean:-3,tilt:-3,turn:-4,la:1,lx:HDX-38,ly:178,ra:1,rx:HDX+56,ry:78,gon:1,gv:24},
   gavHit:{docs:.5,desk:1,ty:5,lean:6,tilt:2,turn:-6,la:1,lx:HDX-38,ly:178,ra:1,rx:HDX+36,ry:150,gon:1,gv:-62,burst:1},
@@ -2622,7 +2622,7 @@ const HD_POSES={
   immerse:{docs:.9,desk:.2,ty:17,lean:12,tilt:-5,turn:-3,la:1,lx:HDX+4,ly:130,ra:1,rx:HDX+12,ry:134,jit:.1},
   immerse2:{docs:.9,desk:.2,ty:16,lean:10,tilt:-6,turn:-3,la:1,lx:HDX+4,ly:130,ra:1,rx:HDX-12,ry:92,jit:.15},
   watch:{docs:.6,ty:12,lean:5,tilt:7,turn:-5,la:1,lx:HDX-38,ly:178,ra:1,rx:HDX+14,ry:134},
-  rub:{docs:.6,ty:13,lean:6,tilt:-2,turn:-3,la:1,lx:HDX-38,ly:178,ra:1,rx:HDX+4,ry:58,jit:.5},
+  rub:{docs:.6,ty:13,lean:6,tilt:-2,turn:-3,la:1,lx:HDX-38,ly:178,ra:1,rx:HDX+8,ry:68,jit:.5},
   sip:{docs:.6,ty:12,lean:2,tilt:4,turn:-3,la:1,lx:HDX-38,ly:178,ra:1,rx:HDX+22,ry:112},
   stretch:{docs:.6,ty:8,lean:-5,tilt:-5,turn:-3,la:1,lx:HDX-54,ly:66,ra:1,rx:HDX+54,ry:66}},
  PROSECUTOR:{
@@ -2646,8 +2646,8 @@ const HD_POSES={
  LAWYER:{
   smug:{turn:-6,lean:1,tilt:3,la:1,lx:HDX+25,ly:142,ra:1,rx:HDX-24,ry:146},
   cross:{turn:-9,lean:-3,tilt:-5,la:1,lx:HDX+26,ly:138,ra:1,rx:HDX-25,ry:144},
-  panic:{turn:-4,lean:4,tilt:5,ty:2,la:1,lx:HDX-30,ly:176,ra:1,rx:HDX+17,ry:44},
-  plead:{turn:-5,lean:-2,tilt:-3,ty:0,la:1,lx:HDX+32,ly:118,ra:1,rx:HDX-30,ry:122},
+  panic:{turn:-4,lean:4,tilt:5,ty:2,la:1,lx:HDX-30,ly:176,ra:1,rx:HDX+14,ry:56},
+  plead:{turn:-5,lean:-2,tilt:-3,ty:0,la:1,lx:HDX-5,ly:126,ra:1,rx:HDX+5,ry:128},
   despair:{turn:-3,lean:7,tilt:15,ty:7,la:1,lx:HDX-30,ly:178,ra:1,rx:HDX+30,ry:178},
   stand:{turn:-6,lean:0,tilt:2,ty:1,la:1,lx:HDX-30,ly:176,ra:1,rx:HDX+30,ry:176},
   /* 거만·능글 계열: 팔짱 끼고 상체를 뒤로 젖힘 · 턱 괴기 · 머리 쓸어넘김 · 어깨 으쓱 · 검지 흔들기 · 손 휘휘 */
@@ -2655,7 +2655,7 @@ const HD_POSES={
   lean2:{turn:-8,lean:-4,tilt:-4,ty:-1,la:1,lx:HDX+30,ly:138,ra:1,rx:HDX-30,ry:142},
   chin:{turn:-6,lean:2,tilt:9,ty:2,la:1,lx:HDX+20,ly:150,ra:1,rx:HDX-16,ry:88},
   flip:{turn:-7,lean:-2,tilt:-7,ty:0,la:1,lx:HDX-36,ly:66,ra:1,rx:HDX-26,ry:146},
-  shrug:{turn:-5,lean:-1,tilt:7,ty:-1,la:1,lx:HDX-52,ly:120,ra:1,rx:HDX+52,ry:120},
+  shrug:{turn:-5,lean:-1,tilt:7,ty:-1,la:1,lx:HDX-54,ly:152,ra:1,rx:HDX+54,ry:152},
   point:{turn:-6,lean:-3,tilt:-4,ty:0,la:1,lx:HDX-78,ly:104,pl:1,pa:-70,ra:1,rx:HDX-28,ry:146},
   wave:{turn:-6,lean:-4,tilt:-6,ty:0,la:1,lx:HDX+28,ly:142,ra:1,rx:HDX-46,ry:98}}};
 HD_POSES.LAWYER.main=HD_POSES.LAWYER.smug;
