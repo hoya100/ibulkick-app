@@ -29,12 +29,15 @@ G.scene.office=(function(){
     const gDesk=E('g',{},desk),gMugDesk=E('g',{},desk),gMugHand=E('g',{},desk);
     const DK=mode==='day'?['#6a4a2c','#b88555','#4a2f1a']:['#3a2214','#7a4a2c','#24130b'];A(gDesk,0,138,200,22,DK[0]);A(gDesk,0,138,200,4,DK[1]);A(gDesk,0,154,200,6,DK[2]);A(gDesk,0,139,200,1,'#ffffff55');A(gDesk,0,141,200,1,'#d9a95a');A(gDesk,0,152,200,1,'#d9a95a');
     R(gDesk,-26,146,52,9,'#ffd23f',OUT);E('text',{x:CX,y:153,'font-size':6,'text-anchor':'middle',fill:INK,'font-weight':'bold'},gDesk).textContent=cast.name+' 법률사무소';
-    R(gDesk,-30,112,60,28,'#cfd3e6',OUT);R(gDesk,-27,115,54,22,'#e6e9f5');R(gDesk,-34,139,68,3,'#9aa0bb');
-    E('text',{x:CX,y:132,'font-size':15,'text-anchor':'middle'},gDesk).textContent='⚖';
+    R(gDesk,-30,112,60,28,'#8e93a6',OUT);R(gDesk,-28,114,56,24,'#d9dded');R(gDesk,-28,114,56,2,'#ffffff');R(gDesk,-28,114,2,24,'#f4f6fc');R(gDesk,26,114,2,24,'#aeb3c8');R(gDesk,-28,136,56,2,'#aeb3c8');R(gDesk,-28,120,56,1,'#ffffff55');
+    R(gDesk,-34,139,68,3,'#8e93a6');R(gDesk,-34,139,68,1,'#c9cde0');R(gDesk,-3,113,6,1,'#6a7090');
+    /* 뚜껑 위 금빛 저울 문장 */
+    R(gDesk,-1,122,2,9,'#d9a95a');R(gDesk,-9,122,18,2,'#d9a95a');R(gDesk,-9,122,18,1,'#f6dc7a');R(gDesk,-10,124,1,5,'#d9a95a');R(gDesk,9,124,1,5,'#d9a95a');R(gDesk,-12,129,6,2,'#d9a95a');R(gDesk,6,129,6,2,'#d9a95a');R(gDesk,-4,131,8,2,'#d9a95a');
     const led=R(gDesk,24,117,3,3,'#59f08a');
     A(gDesk,150,131,10,7,'#d9a95a');A(gDesk,154,118,2,14,'#d9a95a');A(gDesk,144,108,22,10,'#2f8a4a');A(gDesk,144,108,22,2,'#6fd08a');A(gDesk,146,118,18,1,'#ffe9a8');
-    R(gDesk,-92,132,28,6,'#fff',OUT);R(gDesk,-90,127,26,6,'#f3f3ff',OUT);R(gDesk,-58,124,9,14,'#4aa8ff',OUT);R(gDesk,-56,118,2,8,'#d2336b');R(gDesk,-53,119,2,7,'#222');
-    function mug(g){A(g,-7,-14,14,14,'#efe6cc',OUT);A(g,7,-11,4,8,'#efe6cc',OUT);A(g,-5,-12,10,3,'#5a2d0c');const st=[];for(let i=0;i<3;i++)st.push(A(g,-4+i*4,-20,2,4,'#fff',{opacity:.7}));return st}
+    R(gDesk,-96,132,34,6,'#efe6cc',OUT);R(gDesk,-95,133,32,1,'#fff');R(gDesk,-95,136,32,1,'#c9bd9a');R(gDesk,-94,128,6,2,'#b8453a');R(gDesk,-93,126,30,6,'#fffaf0',OUT);R(gDesk,-92,127,28,1,'#fff');R(gDesk,-90,129,16,1,'#8d96b8');R(gDesk,-90,131,10,1,'#b9bfd6');R(gDesk,-72,125,6,3,'#c9ccd8');R(gDesk,-72,124,2,4,'#8e93a6');R(gDesk,-67,124,1,4,'#8e93a6');
+    R(gDesk,-60,124,12,15,'#2f6ad0',OUT);R(gDesk,-59,125,3,13,'#74a6f4');R(gDesk,-51,125,2,13,'#1f4a98');R(gDesk,-59,136,10,2,'#1f4a98');for(let my=127;my<136;my+=3)R(gDesk,-57,my,6,1,'#1f4a98');R(gDesk,-58,115,2,10,'#d2336b');R(gDesk,-55,118,2,7,'#222');R(gDesk,-52,114,2,11,'#59f08a');R(gDesk,-49,117,2,8,'#ffd23f');R(gDesk,-61,123,14,2,'#9fc0f8');
+    function mug(g){A(g,7,-11,6,9,INK);A(g,7,-10,5,2,'#f4efe6');A(g,11,-10,1,7,'#f4efe6');A(g,7,-5,4,1,'#f4efe6');A(g,-7,-14,14,14,'#f4efe6',OUT);A(g,-6,-13,3,12,'#fff');A(g,3,-13,3,12,'#d3c9b8');A(g,-6,-2,12,1,'#bfb4a0');A(g,-6,-14,12,3,'#5a2d0c');A(g,-4,-13,4,1,'#9a6a3c');A(g,-7,-14,14,1,'#fff');A(g,-4,-9,1,3,'#2f6ad0');A(g,-2,-8,1,2,'#d23a3a');const st=[];for(let i=0;i<3;i++)st.push(A(g,-4+i*4,-20,2,4,'#fff',{opacity:.7}));return st}
     gMugDesk.setAttribute('transform','translate('+(CX+62)+' 138)');const steamD=mug(gMugDesk),steamH=mug(gMugHand);
     /* 역기구학 */
     function ik(S,T){const dx=T[0]-S[0],dy=T[1]-S[1],d=Math.hypot(dx,dy),maxd=L1+L2-0.6,mind=Math.abs(L1-L2)+2,reach=Math.max(mind,Math.min(maxd,d));

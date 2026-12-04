@@ -148,10 +148,10 @@ function drawHDDesks(d,B){
     d.fillStyle='rgba(0,0,0,.5)';d.fillRect(px+3,py+4,pwid,pht);d.fillStyle=LG(d,0,py,0,py+pht,[[0,'#3a3030'],[1,'#16110f']]);d.fillRect(px,py,pwid,pht);d.strokeStyle=GOLD;d.lineWidth=2;d.strokeRect(px+3,py+3,pwid-6,pht-6);
     d.fillStyle='#f6ead0';d.font='700 13px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';d.textAlign='center';d.textBaseline='middle';d.fillText(pl,px+pwid/2,py+pht/2+1);
   }
-  /* 검사석 서류·변호사석 서류 */
-  d.save();d.translate(B.seats.PROSECUTOR.x+90,dy-3);R(d,0,0,60,8,'#efe6cc');R(d,6,-4,50,5,'#fff');d.restore();
-  d.save();d.translate(B.seats.LAWYER.x-150,dy-3);R(d,0,0,64,8,'#efe6cc');R(d,6,-4,52,5,'#fff');d.fillStyle='#2a3a8a';d.fillRect(70,-5,34,13);d.restore();
-};
+  /* 검사석 서류·변호사석 서류: 클립 꽂힌 서류 뭉치·바인더·펜 */
+  const SH=(x0,y0,w,col,tab)=>{R(d,x0,y0,w,8,'#2a1a10');R(d,x0+1,y0+1,w-2,6,col);R(d,x0+1,y0+1,w-2,1.5,'#fff');R(d,x0+1,y0+5,w-2,2,'#c9bd9a');if(tab)R(d,x0+6,y0-2,12,3,tab)};
+  d.save();d.translate(B.seats.PROSECUTOR.x+90,dy-9);SH(0,6,64,'#efe6cc','#b8453a');SH(4,0,56,'#fffaf0');R(d,10,3,30,1.5,'#8d96b8');R(d,10,6,20,1.5,'#b9bfd6');R(d,46,-3,8,3,'#c9ccd8');R(d,46,-4,2,4,'#8e93a6');R(d,70,6,22,2.5,'#2a1a10');R(d,71,6.5,20,1.5,'#b8453a');R(d,90,6,4,2.5,'#e8c25a');d.restore();
+  d.save();d.translate(B.seats.LAWYER.x-156,dy-9);SH(0,6,66,'#efe6cc');SH(5,0,54,'#fffaf0');R(d,11,3,28,1.5,'#8d96b8');R(d,11,6,18,1.5,'#b9bfd6');R(d,72,-3,34,14,'#1e2a66');R(d,73,-2,32,12,'#2a3a8a');R(d,73,-2,32,2,'#4a5ab0');R(d,73,7,32,3,'#161f50');R(d,76,-2,4,12,'#d9a95a');R(d,86,1,14,6,'#efe6cc');R(d,88,3,10,1,'#8d96b8');d.restore()};
 
 /* ===== 법원 건물 바깥(스토리 컷신용) — 법정 안과 같은 방식으로 직접 그린 고해상도 그림 ===== */
 G.engine.drawCourtExt=function(c){
