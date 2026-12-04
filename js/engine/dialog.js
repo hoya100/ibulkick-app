@@ -5,7 +5,7 @@ G.engine.dialog=(function(){
   D.show=function(){if(!box)D.build();G.ui.dock(box);return box};
   D.hide=function(){G.ui.dock(null)};
   D.node=()=>box;
-  D.setName=function(n,narr){if(!box)return;tag.textContent=n||'—';box.classList.toggle('narr',!!narr);let r='';try{const c=G.data.cast;for(const k in c)if(c[k].name===n)r=k}catch(e){}if(r&&!narr)box.dataset.r=r;else delete box.dataset.r};
+  D.setName=function(n,narr){if(!box)return;tag.textContent=n||'—';box.classList.toggle('narr',!!narr);};
   D.clear=function(){if(!txt)return;finalHtml=null;txt.textContent='';arrow.style.visibility='hidden'};
   D.isTyping=()=>typing;
   /* tp={m,p} 말속도·쉼 배수. tp.rush={cut,hold,from,to,after,beats,onCut,onResume}: 천천히 시작해 점점 빨라지다가 cut 글자에서 hold(ms) 동안 멈추고(눈 감고 한숨),
