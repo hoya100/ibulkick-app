@@ -202,9 +202,9 @@ G.engine.Director=(function(){
     let from=0;for(let i=Math.floor(L*.25);i<Math.floor(L*.65);i++){if(/[.!?…]/.test(t[i])&&!/[.!?…]/.test(t[i+1]||'')){from=i+1;break}}
     if(!from)for(let i=Math.floor(L*.3);i<Math.floor(L*.6);i++){if(/[,，]/.test(t[i])){from=i+1;break}}
     if(!from)from=Math.floor(L*.45);IMMN=n;
-    return {from:from,fast:.42,onStart:()=>{D.runCombo(role,'j_absorb');D.callout(role,'(몰입 중)',{cls:'imm',ms:0});G.engine.dialog.setName(G.data.cast.JUDGE.name+' · 혼잣말')}}};
+    return {from:from,fast:.6,hold:2800,onStart:()=>{D.runCombo(role,'j_absorb');D.callout(role,'(몰입 중)',{cls:'imm',ms:0});G.engine.dialog.setName(G.data.cast.JUDGE.name+' · 혼잣말')}}};
   D.immerseEnd=async function(role,st,my){const dl=G.engine.dialog;
-    await G.sleep(1000);if(my!==token)return;D.calloutOff(role);D.callout(role,'(정신 차림)',{cls:'imm2',ms:3000});dl.setName(G.data.cast.JUDGE.name);D.runCombo(role,'j_aware');await G.sleep(1500);if(my!==token)return;
+    await G.sleep(1800);if(my!==token)return;D.calloutOff(role);D.callout(role,'(정신 차림)',{cls:'imm2',ms:3000});dl.setName(G.data.cast.JUDGE.name);D.runCombo(role,'j_aware');await G.sleep(1500);if(my!==token)return;
     await waitTap();if(my!==token)return;
     let k=Math.floor(Math.random()*AWK.length);if(k===LASTAWK)k=(k+1)%AWK.length;LASTAWK=k;
     dl.clear();D.runCombo(role,'j_awk');await dl.type(AWK[k],{m:1.5,p:1.4});if(my!==token)return;D.setExpr(role,exprFor(st))};
