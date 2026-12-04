@@ -136,7 +136,7 @@ G.scene.lobby=(function(){
     const ACC={wig:'<path d="M26 30c-4-14 4-22 14-22s18 8 14 22c-3-8-8-11-14-11s-11 3-14 11z"/>',hat:'<path d="M27 26c0-10 6-15 13-15s13 5 13 15z"/><rect x="24" y="25" width="32" height="4" rx="2"/>',glass:'',none:''};
     const sil=a=>'<svg viewBox="0 0 80 96" aria-hidden="true"><g fill="#0b0814"><circle cx="40" cy="34" r="15"/><path d="M8 96c0-22 14-34 32-34s32 12 32 34z"/>'+(ACC[a]||'')+'</g><text x="40" y="43" text-anchor="middle" font-size="22" font-weight="800" fill="#c9a24a">?</text></svg>';
     return '<section class="up-sec"><h3>출시 후 추가 예정</h3><p class="up-note">'+G.esc(G.data.upcomingNote||'')+'</p><div class="up-grid">'
-      +U.map(u=>'<button class="up-card" data-up="'+G.esc(u.id)+'"><div class="up-sil">'+sil(u.acc)+'</div><span class="up-role">'+G.esc(u.role)+'</span><b>'+G.esc(u.name)+'</b><small>'+G.esc(u.line)+'</small><em>'+G.esc(u.when)+'</em></button>').join('')+'</div></section>'}
+      +U.map(u=>'<button class="up-card" data-up="'+G.esc(u.id)+'"><div class="up-sil">'+sil(u.acc)+'</div><span class="up-role">???</span><b>???</b><small>???</small><em>'+G.esc(u.when)+'</em></button>').join('')+'</div></section>'}
   L.chars=function(sel,dir){sel=sel||'LAWYER';const b=page('캐릭터',{tab:'chars',theme:'navy'}),N=G.data.cast,CH=G.data.chars,ORD=['JUDGE','LAWYER','PROSECUTOR'],R=ROLE[sel],c=CH[sel],lv=ST.favLv(sel),pt=ST.fav(sel),nx=ST.favNext(sel),LV=G.data.favLv;
     const base=LV[lv-1],pct=nx==null?100:Math.round((pt-base)/(nx-base)*100),idx=ORD.indexOf(sel);
     let info='<div class="rec"><b>📖 프로필</b>'+c.bio.map(x=>'<div class="rn">'+(lv>=x[0]?x[1]:G.redact(x[1],20)+' <small>호감도 Lv.'+x[0]+'에서 공개</small>')+'</div>').join('')+'</div>'
