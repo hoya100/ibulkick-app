@@ -197,27 +197,25 @@ G.scene.lobby=(function(){
     const sum=t=>rows.filter(r=>r.i.t===t).reduce((a,r)=>a+r.p,0);
     const m=G.ui.modal('<h3>📊 '+G.esc(P.name)+' 확률표</h3><div class="odd-sum"><span class="t3">★★★ '+sum(3).toFixed(1)+'%</span><span class="t2">★★ '+sum(2).toFixed(1)+'%</span><span class="t1">★ '+sum(1).toFixed(1)+'%</span></div><table class="odds">'+rows.map(r=>'<tr class="t'+r.i.t+'"><td>'+r.i.ic+' '+G.esc(r.i.n)+'</td><td>'+STAR(r.i.t)+'</td><td>'+r.p.toFixed(1)+'%</td></tr>').join('')+'</table><div class="sub">중복 조수·조명은 🪙 '+SH.dupCoin+'로 바뀌어요.'+(P.pity?'<br>천장 '+P.pity+'회: 그동안 신규가 안 나오면 다음 뽑기에 신규 조수·조명이 확정이에요.':'')+'</div><div class="acts"><button class="btn main" id="od_ok">닫기</button></div>');
     m.querySelector('#od_ok').onclick=()=>G.ui.closeModal()};
-  /* 뽑기 연출: 워프 → 섬광 → 소환진 위 카드 뒷면 → 뒤집기 → 공개 (js/engine/gachafx.js) */
+  /* 뽑기 연출: 충전(오브) → 플래시 → 카드 공개(1장/10장) */
   L.pullPlay=function(id,n){const SH=G.data.shop,P=SH.pulls[id];const raw=n===10?ST.pull10(id):ST.pull(id);if(!raw){A.sfx('no');G.ui.toast('재화가 부족해요');return}
-    const res=n===10?raw:[raw],best=Math.max.apply(null,res.map(r=>resInfo(r).t)),hero=res.find(r=>resInfo(r).t===best),hi=resInfo(hero);
-    const old=document.querySelector('.gfx');if(old)old.remove();
-    const KIND={asst:'조수',theme:'조명',item:'아이템',item3:'아이템 묶음',coin:'합의금'};
-    const isNew=!hero.dup&&(hero.type==='asst'||hero.type==='theme');
-    let fx;const done=()=>{if(fx)fx.remove();L.shop('pull')};
-    const again=n===10?(P.cost10||P.cost):P.cost;
-    const gridView=()=>{fx.hideFx();const h=fx.host,cnt=[0,0,0,0];res.forEach(r=>cnt[resInfo(r).t]++);
-      h.querySelector('.gfx-acts').innerHTML='';h.querySelector('.gfx-skip').style.display='none';
-      const st=G.el('div','pv-stage','',h);
-      st.innerHTML='<div class="pv-grid">'+res.map((r,k)=>{const i=resInfo(r);return '<div class="pg-c t'+i.t+'"><div class="pg-f"><div class="pg-bk">?</div><div class="pg-fr"><span class="pg-ic">'+i.ic+'</span><em>'+STAR(i.t)+'</em><small>'+G.esc(i.n)+'</small>'+(r.dup?'<b class="pz-own">중복</b>':(r.type==='asst'||r.type==='theme')?'<b class="pz-new">NEW</b>':'')+'</div></div></div>'}).join('')+'</div>'
-        +'<div class="pv-info"><b class="t3">★★★ '+cnt[3]+'</b> · <b class="t2">★★ '+cnt[2]+'</b> · <b class="t1">★ '+cnt[1]+'</b></div>'
-        +'<div class="pv-acts"><button class="pbtn p10" id="pv_ok"><b>확인</b></button><button class="pbtn p1" id="pv_again" '+(ST.canPay(again)?'':'disabled')+'><small>10회 더</small><b>'+costTxt(again)+'</b></button></div>';
-      res.forEach((r,k)=>setTimeout(()=>{if(!h.isConnected)return;const c=st.querySelectorAll('.pg-c')[k];if(!c)return;c.classList.add('open');const t=resInfo(r).t;A.sfx(t===3?'sparkle':'tap')},250+k*170));
-      st.querySelector('#pv_ok').onclick=done;st.querySelector('#pv_again').onclick=()=>{fx.remove();L.pullPlay(id,n)}};
-    fx=G.engine.gachaFx.play({tier:hi.t,name:hi.n,kind:KIND[hero.type]||'',icon:hi.ic,isNew,onEnd:api=>{
-      const info=hero.dup?'<div class="gfx-info">이미 가진 것! 🪙 '+hero.coin+'로 바뀌었어요.</div>':(isNew?'<div class="gfx-info">🎉 캐릭터 탭 ▸ 장비에서 적용하세요.</div>':'');
-      if(n===10)api.acts.innerHTML=info+'<div class="gfx-btns"><button class="pbtn p10" id="gx_all"><b>10장 모두 보기</b></button></div>';
-      else api.acts.innerHTML=info+'<div class="gfx-btns"><button class="pbtn p10" id="gx_ok"><b>확인</b></button><button class="pbtn p1" id="gx_again" '+(ST.canPay(again)?'':'disabled')+'><small>한 번 더</small><b>'+costTxt(again)+'</b></button></div>';
-      const q=x=>api.acts.querySelector(x);if(q('#gx_all'))q('#gx_all').onclick=gridView;if(q('#gx_ok'))q('#gx_ok').onclick=done;if(q('#gx_again'))q('#gx_again').onclick=()=>{fx.remove();L.pullPlay(id,n)}}})};
+    const res=n===10?raw:[raw],best=Math.max.apply(null,res.map(r=>resInfo(r).t)),old=document.getElementById('pv');if(old)old.remove();
+    const pv=document.createElement('div');pv.id='pv';pv.className='pv b'+best+' '+id;pv.innerHTML='<div class="pv-bg"></div><div class="pv-rays"></div><div class="pv-stage"><div class="pv-orb"><i></i></div><div class="pv-cap">판 결 중 …</div></div><div class="pv-flash"></div>';
+    document.body.appendChild(pv);A.sfx('whoosh');A.vib(30);
+    let phase=0,tm=setTimeout(reveal,n===10?2000:1500);pv.addEventListener('click',()=>{if(phase===0){clearTimeout(tm);reveal()}});
+    function done(){clearTimeout(tm);pv.remove();L.shop('pull')}
+    function reveal(){if(phase)return;phase=1;const st=pv.querySelector('.pv-stage');pv.classList.add('flash');A.sfx(best===3?'sparkle':'ok');A.vib(best===3?[40,30,80]:20);if(best===3)A.fanfare();
+      setTimeout(()=>{pv.classList.add('shown');
+        const tags=r=>r.dup?'중복 · 🪙 '+r.coin:(r.type==='asst'||r.type==='theme')?'NEW!':'';
+        if(n===1){const r=res[0],i=resInfo(r);st.innerHTML='<div class="pv-card t'+i.t+'"><div class="pc-st">'+STAR(i.t)+'</div><div class="pc-ic">'+i.ic+'</div><b>'+G.esc(i.n)+'</b><small>'+(tags(r)||(i.t===1?'일반':'레어'))+'</small>'+(i.t===3?[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>'<u class="bst" style="--a:'+(k*30)+'deg;--d:'+(60+(k%3)*18)+'px"></u>').join(''):'')+'</div>'
+          +'<div class="pv-info">'+(r.dup?'이미 가진 것! 🪙 '+r.coin+'로 바뀌었어요.':(i.t>=2&&(r.type==='asst'||r.type==='theme')?'🎉 캐릭터 탭 ▸ 장비에서 적용하세요.':''))+'</div>'
+          +'<div class="pv-acts"><button class="pbtn p10" id="pv_ok"><b>확인</b></button><button class="pbtn p1" id="pv_again" '+(ST.canPay(P.cost)?'':'disabled')+'><small>한 번 더</small><b>'+costTxt(P.cost)+'</b></button></div>';
+        }else{const cnt=[0,0,0,0];res.forEach(r=>cnt[resInfo(r).t]++);
+          st.innerHTML='<div class="pv-grid">'+res.map((r,k)=>{const i=resInfo(r);return '<div class="pg-c t'+i.t+'" style="--k:'+k+'"><div class="pg-f"><div class="pg-bk">?</div><div class="pg-fr"><span class="pg-ic">'+i.ic+'</span><em>'+STAR(i.t)+'</em><small>'+G.esc(i.n)+'</small>'+(r.dup?'<b class="pz-own">중복</b>':(r.type==='asst'||r.type==='theme')?'<b class="pz-new">NEW</b>':'')+'</div></div></div>'}).join('')+'</div>'
+            +'<div class="pv-info"><b class="t3">★★★ '+cnt[3]+'</b> · <b class="t2">★★ '+cnt[2]+'</b> · <b class="t1">★ '+cnt[1]+'</b></div>'
+            +'<div class="pv-acts"><button class="pbtn p10" id="pv_ok"><b>확인</b></button><button class="pbtn p1" id="pv_again" '+(ST.canPay(P.cost10||P.cost)?'':'disabled')+'><small>10회 더</small><b>'+costTxt(P.cost10||P.cost)+'</b></button></div>';
+          res.forEach((r,k)=>setTimeout(()=>{if(!pv.isConnected)return;const c=st.querySelectorAll('.pg-c')[k];if(!c)return;c.classList.add('open');const t=resInfo(r).t;A.sfx(t===3?'sparkle':'tap');if(t===3)A.vib(30)},300+k*190))}
+        st.querySelector('#pv_ok').onclick=done;st.querySelector('#pv_again').onclick=()=>{pv.remove();L.pullPlay(id,n)}},380)}};
   L.shop=function(tab){tab=tab||'shop';const b=page('상점',{tab:'shop',theme:'gold'});ST.regen();const SH=G.data.shop,full=ST.data.fee>=C.FEE_MAX,eta=ST.feeEta();
     const TB=[['shop','🛒 상점'],['pull','🎰 뽑기']];
     let h='<div class="tabs">'+TB.map(t=>'<button class="tb'+(t[0]===tab?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
