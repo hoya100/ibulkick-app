@@ -16,7 +16,7 @@ G.engine.dialog=(function(){
     const chHtml=n=>{if(!M)return esc(text.slice(0,n))+'<span class="rest">'+esc(text.slice(n))+'</span>';let h=esc(text.slice(0,Math.min(n,M.from)));for(let i=M.from;i<n;i++){const q=(i-M.from)/Math.max(1,LEN-M.from);h+='<span style="font-size:'+(1-.3*q).toFixed(2)+'em;opacity:'+(1-.55*q).toFixed(2)+'">'+esc(text[i])+'</span>'}return h+'<span class="rest">'+esc(text.slice(n))+'</span>'};
     if(M)finalHtml=chHtml(LEN);
     const fac=()=>{if(!R)return (M&&k>=M.from)?1+(M.fast-1)*Math.min(1,(k-M.from)/Math.max(1,LEN-M.from)*1.5):1;if(k<R.cut){const q=k/R.cut;return R.from+(R.to-R.from)*q*q}if(!cutDone)return R.to;const q=Math.min(1,(k-R.cut)/14);return R.after+(1-R.after)*q};
-    const step=()=>{k++;txt.innerHTML=chHtml(k);if(M&&!M.done&&k>=M.from){M.done=true;try{M.onStart&&M.onStart()}catch(e){}}txt.scrollTop=txt.scrollHeight;const f=fac();
+    const step=()=>{k++;txt.innerHTML=chHtml(k);if(M&&!M.done&&k>=M.from){M.done=true;try{M.onStart&&M.onStart()}catch(e){}if(M.hold){txt.innerHTML=chHtml(k)+'<span class="sfxt"> …</span>';timer=setTimeout(step,M.hold);return}}txt.scrollTop=txt.scrollHeight;const f=fac();
       if(k%2===0&&sfx!==false)G.audio.beep(480+Math.random()*140+(R?Math.max(0,(R.from-f))*120:0),.04);
       if(k>=text.length){finish();return}
       if(R&&R.beats)R.beats.forEach(b=>{if(!b.done&&k>=b.k){b.done=true;try{b.fn()}catch(e){}}});

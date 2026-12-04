@@ -485,6 +485,8 @@ const HD_POSES={
   gavHit:{docs:.5,desk:1,ty:5,lean:6,tilt:2,turn:-6,la:1,lx:HDX-38,ly:178,ra:1,rx:HDX+36,ry:150,gon:1,gv:-62,burst:1},
   write:{docs:.6,desk:.5,ty:14,lean:12,tilt:10,turn:-3,la:1,lx:HDX-40,ly:152,ra:1,rx:HDX+14,ry:150,jit:.35},
   /* 지문(괄호 속 행동)에 맞춘 동작: 손목시계 힐끗 · 눈 비비기 · 차 마시기 · 기지개 */
+  immerse:{docs:.9,desk:.2,ty:17,lean:12,tilt:-5,turn:-3,la:1,lx:HDX+4,ly:130,ra:1,rx:HDX+12,ry:134,jit:.1},
+  immerse2:{docs:.9,desk:.2,ty:16,lean:10,tilt:-6,turn:-3,la:1,lx:HDX+4,ly:130,ra:1,rx:HDX-12,ry:92,jit:.15},
   watch:{docs:.6,ty:12,lean:5,tilt:7,turn:-5,la:1,lx:HDX-38,ly:178,ra:1,rx:HDX+14,ry:134},
   rub:{docs:.6,ty:13,lean:6,tilt:-2,turn:-3,la:1,lx:HDX-38,ly:178,ra:1,rx:HDX+4,ry:58,jit:.5},
   sip:{docs:.6,ty:12,lean:2,tilt:4,turn:-3,la:1,lx:HDX-38,ly:178,ra:1,rx:HDX+22,ry:112},
