@@ -152,11 +152,16 @@ G.engine.Director=(function(){
   D.rushFor=function(role,st,n,pk0,steps){if(role!=='PROSECUTOR'||st.rush===false||st.c)return null;
     if(st.pose&&CD()[st.pose])return null;if(dirCombo(st,'P'))return null;if(pk0==='p_panic'||pk0==='p_slam')return null;
     if(st.rush!==true&&(n-RUSHN<4||Math.random()>.55))return null;
-    const cut=pickCut(String(st.t||''));if(!cut)return null;RUSHN=n;const F=S.figs[role];
-    return {cut:cut,hold:2600,hint:'(…후)',from:2,to:.38,after:1.4,
-      beats:[{k:Math.max(2,Math.round(cut*.55)),fn:()=>{D.setExpr(role,'angry');F.pose({lean:8,ty:5,turn:5},{rate:5});F.setJit(.14);D.callout(role,'(발끈)',{cls:'heat',ms:0});G.engine.dialog.setName(G.data.cast.PROSECUTOR.name+' · 발끈');const sl=S.slots[role];if(sl)sl.classList.add('steam')}}],
-      onCut:()=>{D.talk(role,false);D.runCombo(role,'p_calm');D.calloutOff(role);D.callout(role,'(숨 고르는 중)',{cls:'calm',ms:2200});G.engine.dialog.setName(G.data.cast.PROSECUTOR.name);const sl=S.slots[role];if(sl)sl.classList.remove('steam')},
-      onResume:()=>{D.setExpr(role,exprFor(st));F.pose('main',{rate:5});D.talk(role,true)}}};
+    const T0=String(st.t||''),L0=T0.length;if(L0<30)return null;let cut=0;for(let i=Math.floor(L0*.55);i<Math.floor(L0*.9);i++){if(/[.!?…,，]/.test(T0[i])&&!/[.!?…,，]/.test(T0[i+1]||'')){cut=i+1;break}}if(!cut)cut=Math.floor(L0*.72);
+    RUSHN=n;const F=S.figs[role],sl=()=>S.slots[role],name=G.data.cast.PROSECUTOR.name;
+    /* ① 평소 → ② 말이 점점 빨라지고 ③ 표정·자세가 굳어지며 ④ 터질 듯 떨리다가 ⑤ 뚝 멈추고 눈 감고 한숨 → ⑥ 한 톤 낮춰 재개 */
+    return {cut:cut,hold:3000,hint:'(…후우)',from:1.7,to:.26,after:1.5,
+      beats:[
+       {k:Math.max(2,Math.round(cut*.22)),fn:()=>{D.setExpr(role,'impatient');F.pose({lean:3,ty:4,turn:4},{rate:3})}},
+       {k:Math.max(3,Math.round(cut*.5)),fn:()=>{D.setExpr(role,'angry');F.pose({lean:6,ty:5,turn:5},{rate:3});F.setJit(.06);G.engine.dialog.setName(name+' · 열이 오름')}},
+       {k:Math.max(4,Math.round(cut*.78)),fn:()=>{F.pose({lean:10,ty:6,turn:6,tilt:2},{rate:4});F.setJit(.2);D.callout(role,'(발끈)',{cls:'heat',ms:0});const e=sl();if(e)e.classList.add('steam')}}],
+      onCut:()=>{D.talk(role,false);F.setJit(0);D.calloutOff(role);D.setExpr(role,'steady');D.runCombo(role,'p_calm');D.callout(role,'(숨 고르는 중)',{cls:'calm',ms:3000});G.engine.dialog.setName(name);const e=sl();if(e)e.classList.remove('steam');setTimeout(()=>{try{D.setExpr(role,'bored')}catch(_){}},1300)},
+      onResume:()=>{D.setExpr(role,exprFor(st));F.pose('main',{rate:3});D.talk(role,true)}}};
   /* ---- 차냉정 웃음 참기: 한유리의 어이없는 반박 직후, 말을 시작하기 전에 잠깐 ①멈춤 ②입꼬리 씰룩+시선 돌림 ③헛기침 등으로 수습 ④첫 글자가 살짝 떨리다 평소 톤 ---- */
   const HDX_P=100;
   let LAUGHN=-9,LASTCOV='';
