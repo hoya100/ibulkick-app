@@ -1620,15 +1620,15 @@ G.data.upcoming=[
 
 /* 상점 데이터: 가격·확률은 여기서만 바꾼다. 결제는 '테스트 구매'(더미). */
 G.data.shop={
- items:{coffee:{ic:'☕',n:'커피 한 잔',price:60,fx:'졸린 판사를 깨워요 · 게이지 −6',g:-6},
-        hanky:{ic:'🤧',n:'손수건',price:70,fx:'게이지 −4 · 눈물 태도로 제출하면 −12 더',g:-4,tears:-12},
-        bomb:{ic:'💣',n:'서류 폭탄',price:80,fx:'검사의 공격을 지연시켜요 · 게이지 −10',g:-10},
-        tea:{ic:'🍵',n:'녹차 한 잔',price:55,fx:'마음이 차분해져요 · 게이지 −5',g:-5},
-        band:{ic:'🩹',n:'반창고',price:40,fx:'작은 위로 · 게이지 −3',g:-3},
-        drink:{ic:'⚡',n:'에너지 드링크',price:75,fx:'정신이 번쩍! · 게이지 −8',g:-8},
-        horn:{ic:'📢',n:'확성기',price:70,fx:'목소리가 커져요 · 게이지 −7',g:-7},
-        letter:{ic:'📜',n:'반성문',price:95,fx:'진심 어린 반성문 · 게이지 −12',g:-12},
-        sand:{ic:'⏳',n:'모래시계',price:65,fx:'시간을 벌어요 · 게이지 −6',g:-6}},
+ /* 아이템: 전부 효과 메커니즘이 다르다. ph=쓸 수 있는 변명 차례(생략하면 1·2차 모두). 실제 규칙은 trial.js itemPlan */
+ items:{coffee:{ic:'☕',n:'커피 한 잔',price:60,fx:'졸던 판사가 눈을 번쩍! · 태도와 상관없이 판사 읽기 적중 (−6)',use:'졸던 판사가 눈을 번쩍 떴다',tip:'판사 기분이 이미 맞으면 아껴 둬요'},
+        hanky:{ic:'🤧',n:'손수건',price:70,fx:'눈물이 터진다 · 눈물 태도로 내면 −14 (다른 태도면 아껴 둠)',use:'훌쩍… 눈물이 멈추질 않는다',tip:'😭 눈물 태도로 제출해야 써요'},
+        bomb:{ic:'💣',n:'서류 폭탄',price:80,fx:'검사가 서류에 파묻힌다 · 다음 반박 3번 무효 (1차 변명 전용)',use:'검사석에 서류 더미가 쏟아졌다',tip:'1차 변명에만 쓸 수 있어요',ph:[1]},
+        band:{ic:'🩹',n:'반창고',price:40,fx:'아야! 그래도 버틴다 · 시간 초과·모순 페널티 1번 방어',use:'찰싹! 상처에 반창고를 붙였다',tip:'다음 페널티 1번을 막아 줘요'},
+        sand:{ic:'⏳',n:'모래시계',price:65,fx:'째깍째깍… 멈춘다 · 이 변명의 제한시간 정지',use:'모래가 멈췄다. 시간도 멈췄다',tip:'제출할 때까지 제한시간이 멈춰요'},
+        horn:{ic:'📢',n:'확성기',price:70,fx:'목소리가 법정을 울린다 · 변명 점수 +20 (시간 초과면 무효)',use:'확성기가 찌직— 법정을 울렸다',tip:'변명 점수에 가중이 붙어요'}},
+ /* 예전 아이템 id → 지금 아이템 (저장 데이터 이관용) */
+ itemMig:{tea:'sand',drink:'horn',letter:'bomb'},
  asst:{clerk:{ic:'📝',n:'서기',fx:'변명 제한시간 +10초'},guard:{ic:'💂',n:'경비원',fx:'재판 시작 게이지 −5'},intern:{ic:'🧑‍🎓',n:'인턴',fx:'재판 시작 때 커피 1개 지급'}},
  themes:{dusk:{ic:'🌇',n:'노을 조명',c:'rgba(255,150,70,.30)'},mint:{ic:'🌿',n:'민트 조명',c:'rgba(90,220,170,.26)'},rose:{ic:'🌸',n:'벚꽃 조명',c:'rgba(255,140,190,.28)'},
   moon:{ic:'🌙',n:'달빛 조명',c:'rgba(140,160,255,.28)'},flame:{ic:'🔥',n:'불꽃 조명',c:'rgba(255,90,60,.28)'},star:{ic:'🌟',n:'별빛 조명',c:'rgba(255,225,120,.28)'},party:{ic:'🎉',n:'파티 조명',c:'rgba(190,120,255,.28)'},spark:{ic:'✨',n:'반짝 조명',c:'rgba(120,220,255,.26)'},heart:{ic:'💗',n:'하트 조명',c:'rgba(255,110,150,.28)'}},
@@ -1636,8 +1636,8 @@ G.data.shop={
  gold:[{n:10,won:1200},{n:35,won:3900},{n:80,won:8900}],
  /* 확률(가중치, 합 100). kind: item(해당 아이템)/randItem3(아이템 3개)/asst/theme/coin */
  pulls:{
-  normal:{name:'일반 뽑기',sub:'매일 가볍게 · 합의금으로 뽑아요',cost:{coin:100},cost10:{coin:900},feat:['theme','dusk'],pity:0,pool:[['item','coffee',9],['item','tea',9],['item','band',9],['item','hanky',8],['item','bomb',7],['item','drink',7],['item','horn',6],['item','sand',5],['item','letter',4],['coin',50,8],['coin',80,6],['coin',200,2.5],['theme','dusk',1.5],['theme','mint',1.5],['theme','rose',1.5],['theme','moon',1.5],['theme','flame',1.5],['theme','star',1.5],['theme','party',1.5],['theme','spark',1.5],['theme','heart',1.5],['rand3','',3],['gold',1,1.8],['asst','clerk',0.4],['asst','guard',0.4],['asst','intern',0.4]]},
-  premium:{name:'프리미엄 뽑기',sub:'조수·조명 신규 획득! · 천장 20회',cost:{gold:5},cost10:{gold:45},feat:['asst','clerk'],pity:20,pool:[['item','coffee',6.5],['item','tea',6.5],['item','band',6.5],['item','hanky',6],['item','bomb',5.5],['item','drink',5.5],['item','horn',5],['item','sand',4.5],['item','letter',4],['coin',150,4.6],['coin',300,4],['theme','dusk',2.2],['theme','mint',2.2],['theme','rose',2.2],['theme','moon',2.2],['theme','flame',2.2],['theme','star',2.2],['theme','party',2.2],['theme','spark',2.2],['theme','heart',2.2],['rand3','',8],['gold',1,3],['gold',2,1.5],['asst','clerk',1.7],['asst','guard',1.7],['asst','intern',1.7]]}},
+  normal:{name:'일반 뽑기',sub:'매일 가볍게 · 합의금으로 뽑아요',cost:{coin:100},cost10:{coin:900},feat:['theme','dusk'],pity:0,pool:[['item','coffee',12],['item','band',12],['item','hanky',11],['item','bomb',10],['item','sand',10],['item','horn',9],['coin',50,8],['coin',80,6],['coin',200,2.5],['theme','dusk',1.5],['theme','mint',1.5],['theme','rose',1.5],['theme','moon',1.5],['theme','flame',1.5],['theme','star',1.5],['theme','party',1.5],['theme','spark',1.5],['theme','heart',1.5],['rand3','',3],['gold',1,1.8],['asst','clerk',0.4],['asst','guard',0.4],['asst','intern',0.4]]},
+  premium:{name:'프리미엄 뽑기',sub:'조수·조명 신규 획득! · 천장 20회',cost:{gold:5},cost10:{gold:45},feat:['asst','clerk'],pity:20,pool:[['item','coffee',9],['item','band',9],['item','hanky',8.5],['item','bomb',8],['item','sand',8],['item','horn',7.5],['coin',150,4.6],['coin',300,4],['theme','dusk',2.2],['theme','mint',2.2],['theme','rose',2.2],['theme','moon',2.2],['theme','flame',2.2],['theme','star',2.2],['theme','party',2.2],['theme','spark',2.2],['theme','heart',2.2],['rand3','',8],['gold',1,3],['gold',2,1.5],['asst','clerk',1.7],['asst','guard',1.7],['asst','intern',1.7]]}},
  dupCoin:60
 };
 
@@ -3711,8 +3711,11 @@ G.script=(function(){
     if(n1<10&&n2<10)score=Math.min(score,40);else if(n1<10||n2<10)score=Math.min(score,70);
     const extra=[];const contr=String(data.contradiction).toLowerCase()==='true'||data.contradiction===true;
     const guilt0=parseInt(ctx.guilt!=null?ctx.guilt:50,10);let shift=Math.round((50-score)*C.VERDICT_K);
-    if(ctx.timeout2)shift+=12;
-    if(contr){shift+=10;extra.push(['JUDGE','잠깐… 1차 변명과 지금 하신 말씀이 서로 맞지 않는군요. 듣다 보니 머리가 아파서 이마를 좀 박겠습니다…','j_sleep','asleep',''])}
+    /* 반창고(ctx.shield): 시간 초과·모순 중 먼저 나온 페널티 1번을 막는다 */
+    let sh=!!ctx.shield;ctx.blocked=null;
+    if(ctx.timeout2){if(sh){sh=false;ctx.blocked='timeout';extra.push(['LAWYER','(반창고를 톡 붙이며) 방금 시간 초과는… 기록에서 빼 주세요! 아직 안 아프거든요!','l_smug','smug',''])}else shift+=12}
+    if(contr){if(sh){sh=false;ctx.blocked='contra';extra.push(['LAWYER','(반창고를 만지작) 앞뒤가 좀 안 맞았지만… 이 정도는 상처도 아니죠! 못 들은 걸로 해 주세요!','l_smug','smug',''])}
+      else{shift+=10;extra.push(['JUDGE','잠깐… 1차 변명과 지금 하신 말씀이 서로 맞지 않는군요. 듣다 보니 머리가 아파서 이마를 좀 박겠습니다…','j_sleep','asleep',''])}}
     let lsOk=null;
     if(ctx.last_stand){let lss=score0(data.last_stand_score);lss=lss==null?50:lss;if(n2<15)lss=Math.min(lss,30);lsOk=lss>=60;
       if(lsOk){shift-=30+Math.floor((lss-60)*.3);extra.push(['LAWYER','이게 바로 최후의 한 방이죠! 판을 뒤집었어요, 피고인!','l_cross','smug','S'])}
@@ -3860,7 +3863,7 @@ G.state=(function(){
   X.pay=cost=>{if(cost.coin){if(X.coin()<cost.coin)return false;S.coin-=cost.coin}if(cost.gold){if(X.gold()<cost.gold)return false;S.gold-=cost.gold}X.save();return true};
   X.canPay=cost=>(!cost.coin||X.coin()>=cost.coin)&&(!cost.gold||X.gold()>=cost.gold);
   X.addGold=n=>{S.gold=(S.gold||0)+n;X.save()};
-  X.items=()=>S.items=S.items||{};X.itemN=k=>X.items()[k]||0;
+  X.items=()=>{const I=S.items=S.items||{},M=SH().itemMig||{};for(const o in M)if(o in I){if(I[o]>0)I[M[o]]=(I[M[o]]||0)+I[o];delete I[o]}return I};X.itemN=k=>X.items()[k]||0;
   X.addItem=(k,n)=>{X.items()[k]=X.itemN(k)+(n||1);X.save()};X.useItem=k=>{if(X.itemN(k)<1)return false;S.items[k]--;X.save();return true};
   X.own=(kind,k)=>!!((S[kind]||{}).own||{})[k];
   X.grant=(kind,k)=>{S[kind]=S[kind]||{own:{},eq:''};S[kind].own=S[kind].own||{};const dup=!!S[kind].own[k];S[kind].own[k]=1;if(!dup&&!S[kind].eq)S[kind].eq=k;X.save();return !dup};
@@ -4122,11 +4125,13 @@ G.scene.trial=(function(){
           if(!c.used)b.onclick=()=>{A.sfx('tap');picked=picked===c?null:c;upd();G.ui.closeModal();G.ui.toast(picked?'📎 증거 카드 장전! 변명을 제출하면 함께 제시돼요':'증거 카드 선택을 해제했어요')}});
         m.querySelector('#cd_clr').onclick=()=>{picked=null;upd();G.ui.closeModal()};m.querySelector('#cd_ok').onclick=()=>G.ui.closeModal()};
       upd()}
-    if(ST.unlocked('shop')){let pitem=null;const SHI=G.data.shop.items,bag=G.el('button','cd-fab bag','<span style="font-size:30px;line-height:62px">🎒</span><em class="n"></em>',sh);
+    if(ST.unlocked('shop')){let pitem=null;const SHI=G.data.shop.items,ph=o.ph||1,bag=G.el('button','cd-fab bag','<span style="font-size:30px;line-height:62px">🎒</span><em class="n"></em>',sh);
       const bu=()=>{const n=Object.keys(SHI).reduce((a,k)=>a+ST.itemN(k),0);bag.querySelector('.n').textContent=pitem?'✓':n;bag.classList.toggle('has',!!pitem);bag.style.display=(n||pitem)?'':'none'};
-      bag.onclick=()=>{A.sfx('tap');const m=G.ui.modal('<h3>🎒 법정 아이템</h3><div class="sub">한 번에 1개 사용할 수 있어요. 상점에서 살 수 있어요.</div><div class="cd-list"></div><div class="cd-act"><button class="btn" id="bg_clr">선택 해제</button><button class="btn main" id="bg_ok">닫기</button></div>','cd-pop'),list=m.querySelector('.cd-list');
-        Object.keys(SHI).forEach(k=>{const it=SHI[k],n=ST.itemN(k);const b=G.el('button','cd-item'+(pitem===k?' on':'')+(n?'':' used'),'<span class="ic">'+G.pic('item',k)+'</span><span class="tx"><b>'+it.n+' <small>×'+n+'</small></b>'+it.fx+'</span>',list);if(n)b.onclick=()=>{A.sfx('tap');pitem=pitem===k?null:k;bu();G.ui.closeModal();G.ui.toast(pitem?'🎒 '+it.n+' 준비! 변명을 제출하면 사용돼요':'아이템 선택을 해제했어요')}});
-        m.querySelector('#bg_clr').onclick=()=>{pitem=null;bu();G.ui.closeModal()};m.querySelector('#bg_ok').onclick=()=>G.ui.closeModal()};
+      /* 모래시계는 고르는 순간 제한시간이 멈춘다(해제하면 다시 흐른다) */
+      const pick=k=>{pitem=k;try{tm.freeze(k==='sand')}catch(e){}bu()};
+      bag.onclick=()=>{A.sfx('tap');const m=G.ui.modal('<h3>🎒 법정 아이템</h3><div class="sub">한 번에 1개 사용할 수 있어요. 아이템마다 효과가 달라요.</div><div class="cd-list"></div><div class="cd-act"><button class="btn" id="bg_clr">선택 해제</button><button class="btn main" id="bg_ok">닫기</button></div>','cd-pop'),list=m.querySelector('.cd-list');
+        Object.keys(SHI).forEach(k=>{const it=SHI[k],n=ST.itemN(k),can=!it.ph||it.ph.indexOf(ph)>=0;const b=G.el('button','cd-item'+(pitem===k?' on':'')+(n&&can?'':' used'),'<span class="ic">'+G.pic('item',k)+'</span><span class="tx"><b>'+it.n+' <small>×'+n+(can?'':' · 1차 변명 전용')+'</small></b>'+it.fx+'</span>',list);if(n&&can)b.onclick=()=>{A.sfx('tap');pick(pitem===k?null:k);G.ui.closeModal();G.ui.toast(pitem?'🎒 '+it.n+' 준비! '+(it.tip||'변명을 제출하면 사용돼요'):'아이템 선택을 해제했어요')}});
+        m.querySelector('#bg_clr').onclick=()=>{pick(null);G.ui.closeModal()};m.querySelector('#bg_ok').onclick=()=>G.ui.closeModal()};
       sh.__item=()=>pitem;bu()}
     const mode=o.sug?G.el('div','md','<button class="btn md-b" data-m="q"><span>⚡</span>빠른 변명<small>후보 중 탭 한 번</small></button><button class="btn md-b" data-m="t"><span>✍️</span>직접 쓰기<small>창의성 보너스</small></button>',sh):null;
     const pq=G.el('div','pane','',sh),pt=G.el('div','pane','<textarea rows="3" maxlength="'+o.max+'" placeholder="'+o.ph+'"></textarea><div class="cnt">0/'+o.max+'</div>',sh);
@@ -4170,7 +4175,7 @@ G.scene.trial=(function(){
   function useFx(o){return new Promise(res=>{const st=G.$('stage')||document.body,w=G.el('div','usefx '+(o.cls||''),'<i class="uf-fl"></i><div class="uf-card"><div class="uf-ic">'+o.ic+'</div><div class="uf-tx"><small>'+G.esc(o.tag)+'</small><b>'+G.esc(o.title)+'</b><em>'+G.esc(o.sub||'')+'</em></div></div>',st);
     try{A.sfx(o.sfx||'ok');if(A.vib)A.vib(25)}catch(e){}setTimeout(()=>{w.remove();res()},o.ms||1400)})}
   const itemUse=async(k,f)=>{const Sg=G.engine.Stage,F=Sg.figs&&Sg.figs.LAWYER;try{G.engine.Director.look('L');if(F){F.pose({turn:-4,lean:2,tilt:3,la:1,lx:100-30,ly:184,ra:1,rx:100+40,ry:92},{rate:6});setTimeout(()=>F.holdCard(['#ffd36a','#ffd36a','#ffd36a','item']),350)}}catch(e){}await G.sleep(1100);try{if(F){F.holdCard(null);F.pose('smug',{rate:5})}}catch(e){}return itemUse0(k,f)};
-  const itemUse0=(k,f)=>{const it=G.data.shop.items[k];return useFx({cls:'item',ic:G.pic('item',k),tag:'🎒 아이템 사용',title:it.n,sub:(f<0?'게이지 '+f:'게이지 +'+f).replace('-','−'),sfx:'ok'})};
+  const itemUse0=(k,msg)=>{const it=G.data.shop.items[k];return useFx({cls:'item',ic:G.pic('item',k),tag:it.use||'아이템 사용',title:it.n,sub:msg||'',sfx:'ok',ms:1700})};
   const CARD_TAG={'드립':'웃기는 한 방','감정':'마음을 건드리는 한 줄','사실':'팩트 그 자체'};
   const CC_ART={
    '사실':'<svg viewBox="0 0 64 64"><rect x="14" y="8" width="30" height="40" rx="3" fill="#f6f1e2" stroke="#3a2c14" stroke-width="3"/><path d="M20 18h18M20 25h18M20 32h12" stroke="#7a6a48" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="42" r="9" fill="#bfe6ff55" stroke="#2a4a7a" stroke-width="4"/><path d="M49 49l9 9" stroke="#2a4a7a" stroke-width="5" stroke-linecap="round"/></svg>',
@@ -4191,7 +4196,25 @@ G.scene.trial=(function(){
     T.push(setTimeout(fin,4700));
     setTimeout(()=>{w.style.pointerEvents='auto';w.addEventListener('pointerdown',fin)},1500)})}
   const HDX_L=100;G.trialFx={cardUse:cardUse,itemUse:itemUse};
-  const itemFx=(k,st)=>{if(!k)return 0;const it=G.data.shop.items[k];if(!it||!ST.useItem(k))return 0;ST.bump('item');G.ui.toast(it.ic+' '+it.n+' 사용!');A.sfx('ok');return it.g+(k==='hanky'&&st==='tears'?it.tears:0)};
+  /* 아이템 규칙: 아이템마다 메커니즘이 다르다. 조건이 안 맞으면 소모하지 않고(null) 알려 준다.
+     c={ph:1|2, stance, timeout, hit(판사 읽기 이미 적중), q(변명 점수), base(1차 게이지 변화)}
+     결과 {k,add(게이지 가산),msg(배너),shield,bombs} */
+  const fg=n=>'게이지 '+(n<0?'−'+(-n):'+'+n);
+  const itemPlan=(k,c)=>{if(!k)return null;const it=G.data.shop.items[k];if(!it||ST.itemN(k)<1)return null;
+    const no=m=>{G.ui.toast('🎒 '+m);return null},st=c.stance,to=c.timeout,B=c.base||0,P={k:k,add:0,msg:'',shield:false,bombs:0};
+    if(it.ph&&it.ph.indexOf(c.ph)<0)return no(it.n+'은(는) 1차 변명에만 쓸 수 있어요');
+    if(k==='coffee'){if(!st||to)return no('시간 초과라 커피는 아껴 뒀어요');if(c.hit)return no('판사 기분을 이미 맞혀서 커피는 아껴 뒀어요');
+      P.add=G.cfg.JUDGE_PROFILE.JUDGE.bonus;P.msg='판사 읽기 적중 · '+fg(P.add)}
+    else if(k==='hanky'){if(st!=='tears')return no('눈물 태도가 아니라서 손수건은 아껴 뒀어요');
+      P.add=c.ph===1?Math.min(0,-14-B):-12;P.msg=c.ph===1?'눈물 호소 극대화 · 이번 변명 '+fg(B+P.add):'눈물 호소 극대화 · '+fg(P.add)}
+    else if(k==='bomb'){P.bombs=3;P.msg='검사의 다음 반박 3번 무효'}
+    else if(k==='band'){if(c.ph===1&&to){P.add=-12;P.msg='시간 초과 페널티 무효 · '+fg(0)}else{P.shield=true;P.msg=to?'시간 초과 페널티 방어':'다음 페널티(시간 초과·모순) 1번 방어 대기'}}
+    else if(k==='sand'){P.msg='제한시간 정지 · 시간 초과 걱정 없이 제출'}
+    else if(k==='horn'){if(to)return no('시간 초과라 확성기는 아껴 뒀어요');
+      if(c.ph===1){const q0=c.q==null?40:c.q;P.add=Math.min(0,G.script.gaugeDelta(Math.min(100,q0+20),st,false)-G.script.gaugeDelta(q0,st,false))}else P.add=-8;
+      P.msg='변명 점수 +20'+(P.add?' · '+fg(P.add):'')}
+    return P};
+  const useItemPlan=async P=>{if(!P||!ST.useItem(P.k))return false;ST.bump('item');await itemUse(P.k,P.msg);return true};
   T.start=async function(name,history,opts){A.bgm('trial');const R=ST.data&&ST.run;ST.resetRun();const run=ST.run;run.case_name=name;run.history=history;run.opts=opts||null;alive=true;
     const SP=opts&&C.SPECIAL[opts.kind];run.maxc=(SP&&SP.max)||200;run.sec=(SP&&SP.sec)||C.TIMER_SEC;run.mw=SP&&SP.weights;
     const asst=ST.eq('asst');if(asst==='clerk')run.sec+=10;run.gs=C.GUILT_START-(asst==='guard'?5:0);if(asst==='intern')ST.addItem('coffee',1);
@@ -4210,16 +4233,20 @@ G.scene.trial=(function(){
       G.ui.hud(hud);gg.set(run.gs,true);tm.hide();await intro();if(!alive)return;G.ui.hud(hud);gg.set(run.gs,true);
       await playActs(p1.steps,{hint:'🚨 태도를 고르고 변명을 제출하세요 ▼'},my);if(!alive)return;
       run.mood1=G.script.rollMood(null,run.mw);
-      const e1=await excuseSheet({hint:run.first?'💬 한유리: 쓰기 귀찮으면 ‘빠른 변명’을 탭하세요. 직접 쓰면 보너스가 붙어요!':undefined,title:'1차 변명 · 쓰고 → 태도를 눌러 제출',ph:'1차 변명을 입력하세요 (최대 '+run.maxc+'자)',max:run.maxc,sec:run.sec,stances:true,defStance:'logic',timer:true,sug:run.sug1,cards:run.cards,mood:run.mood1});if(!alive)return;
+      const e1=await excuseSheet({hint:run.first?'💬 한유리: 쓰기 귀찮으면 ‘빠른 변명’을 탭하세요. 직접 쓰면 보너스가 붙어요!':undefined,title:'1차 변명 · 쓰고 → 태도를 눌러 제출',ph:'1차 변명을 입력하세요 (최대 '+run.maxc+'자)',max:run.maxc,sec:run.sec,stances:true,defStance:'logic',timer:true,ph:1,sug:run.sug1,cards:run.cards,mood:run.mood1});if(!alive)return;
       run.ex1=e1.text;run.stance1=e1.stance;run.timeout1=e1.timeout;
       /* p2 */
       const r2=await waitScene('p2',G.ai.call('p2',{name:run.case_name,history:run.history,facts:run.facts,tr1:TR(p1.steps),ex1:run.ex1,stance:run.stance1}),KEY(p1.steps));if(!alive)return;
       let p2;try{p2=G.script.normalizePhase2(r2.raw)}catch(e){console.warn('p2 대본 형식 오류, 예비 대본 사용',e);p2=G.script.normalizePhase2(G.script.fallbackRaw('p2',{name:run.case_name,history:run.history,facts:run.facts,tr1:TR(p1.steps),ex1:run.ex1,stance:run.stance1}))}let q=p2.quality;q=q==null?G.script.fallbackQuality(run.ex1):q;if(run.ex1.trim().length<10&&!run.timeout1)q=Math.min(q,20);else if(e1.typed&&q>20){q=Math.min(100,q+6);G.ui.toast('✍️ 직접 쓴 변명! 창의성 보너스')}
       const JPB=G.cfg.JUDGE_PROFILE.JUDGE.bonus,hit1=ST.unlocked('cast')&&e1.stance&&e1.stance===run.mood1&&!run.timeout1;if(hit1){ST.readHit(e1.stance);G.ui.toast('🎯 판사 읽기 적중! 게이지가 더 내려가요')}
-      const itf1=itemFx(e1.item,e1.stance);if(e1.item&&itf1)await itemUse(e1.item,itf1);if(!alive)return;const g0=run.guilt,delta=G.script.gaugeDelta(q,run.stance1,run.timeout1)+(hit1?JPB:0)+itf1,rs=G.script.reactionSteps(run.stance1,q,run.timeout1);
+      const base1=G.script.gaugeDelta(q,run.stance1,run.timeout1)+(hit1?JPB:0);let pl1=itemPlan(e1.item,{ph:1,stance:e1.stance,timeout:e1.timeout,hit:hit1,q,base:base1});
+      if(pl1&&await useItemPlan(pl1)){if(pl1.shield)run.shield=1}else pl1=null;if(!alive)return;
+      const itf1=pl1?pl1.add:0,g0=run.guilt,delta=base1+itf1;let rs=G.script.reactionSteps(run.stance1,q,run.timeout1);
+      if(pl1&&pl1.k==='band'&&run.timeout1)rs=[{s:'LAWYER',t:'(반창고를 찰싹 붙이며) 방금은 못 들은 걸로 해 주세요! 이 정도는 안 아프거든요…!',c:'',pose:'l_smug',e:'smug'},{s:'PROSECUTOR',t:'…이번 시간 초과는 기록에서 지우겠습니다. 이번 한 번만입니다.',c:'',e:'neutral'}];
       if(rs.length){const half=Math.round(delta/2);rs[0].g=half;if(rs.length>1)rs[1].g=delta-half}
       let cs1=[];if(e1.card){e1.card.used=true;ST.bump('card');cs1=G.script.cardSteps(e1.card);await cardUse(e1.card);if(!alive)return}
       if(run.guide)p2.steps.unshift({s:'LAWYER',t:'(속삭이며) 방금 변명이 게이지에 반영됐어요. 잘 쓰면 내려가고, 앞뒤가 안 맞으면 올라가요. 한 번만 더 해명하면 판결이에요!',c:'',e:'smug',g:0});
+      if(pl1&&pl1.bombs){let n=pl1.bombs;p2.steps.forEach(x=>{if(n>0&&x.s==='PROSECUTOR'&&(x.g==null||x.g>0)){x.g=0;x.c='';x.e='panic';x.pose='p_panic';x.note='🗂️ 서류 더미에 파묻힌 검사… 반박이 먹히지 않았다 (게이지 +0)';n--}})}
       p2.steps=rs.concat(cs1,p2.steps);const g1=G.script.gaugeWalk(p2.steps,g0,5,100);const hit=p2.steps.findIndex(x=>x.gv>=C.LAST_STAND_AT);
       run.sug2=G.ai.suggest({name:run.case_name,history:run.history,facts:run.facts,ex1:run.ex1,question:p2.question});p2.ls_idx=hit>=0?hit:null;p2.ls_g=hit>=0?p2.steps[hit].gv:g1;run.g0=g0;run.guilt=g1;run.p2=p2;
       /* 2막 */
@@ -4229,15 +4256,16 @@ G.scene.trial=(function(){
       run.mood2=G.script.rollMood(null,run.mw);let ex2;
       if(res2==='ls'){ex2=await lastStand(p2);if(!alive)return}
       else if(res2==='cut'){run.cut=true;run.guilt=p2.ls_g;ex2={text:'(변론할 기회를 얻지 못하고 판결이 내려짐)',stance:null,timeout:false}}
-      else ex2=await excuseSheet({title:'최후 변명 · 쓰고 → 태도를 눌러 제출',ph:'최후 변명을 입력하세요 (최대 '+run.maxc+'자)',max:run.maxc,sec:run.sec,stances:true,defStance:'logic',timer:true,sug:run.sug2,cards:run.cards,mood:run.mood2});
+      else ex2=await excuseSheet({title:'최후 변명 · 쓰고 → 태도를 눌러 제출',ph:'최후 변명을 입력하세요 (최대 '+run.maxc+'자)',max:run.maxc,sec:run.sec,stances:true,defStance:'logic',timer:true,ph:2,sug:run.sug2,cards:run.cards,mood:run.mood2});
       if(!alive)return;
-      if(ex2.stance&&res2==='end'&&ST.unlocked('cast')&&ex2.stance===run.mood2&&!ex2.timeout){ST.readHit(ex2.stance);run.guilt=G.clamp(run.guilt+G.cfg.JUDGE_PROFILE.JUDGE.bonus,0,100);gg.set(run.guilt);G.ui.toast('🎯 판사 읽기 적중! 게이지가 더 내려가요')}
-      if(ex2.item&&res2==='end'){const f=itemFx(ex2.item,ex2.stance);if(f){await itemUse(ex2.item,f);if(!alive)return;run.guilt=G.clamp(run.guilt+f,0,100);gg.set(run.guilt)}}
+      const hit2=!!(ex2.stance&&res2==='end'&&ST.unlocked('cast')&&ex2.stance===run.mood2&&!ex2.timeout);
+      if(hit2){ST.readHit(ex2.stance);run.guilt=G.clamp(run.guilt+G.cfg.JUDGE_PROFILE.JUDGE.bonus,0,100);gg.set(run.guilt);G.ui.toast('🎯 판사 읽기 적중! 게이지가 더 내려가요')}
+      if(ex2.item&&res2==='end'){const pl2=itemPlan(ex2.item,{ph:2,stance:ex2.stance,timeout:ex2.timeout,hit:hit2});if(pl2&&await useItemPlan(pl2)){if(!alive)return;if(pl2.shield)run.shield=1;if(pl2.add){run.guilt=G.clamp(run.guilt+pl2.add,0,100);gg.step(run.guilt)}}}
       if(ex2.card&&res2==='end'){ex2.card.used=true;ST.bump('card');await cardUse(ex2.card);if(!alive)return;const cs=G.script.cardSteps(ex2.card);run.guilt=G.script.gaugeWalk(cs,run.guilt,0,100);await playActs(cs,{},my);if(!alive)return}
       run.ex2=ex2.text;run.typed2=!!ex2.typed;run.stance2=ex2.stance;run.timeout2=ex2.timeout;
       /* 판결 */
       const r3=await waitScene('verdict',G.ai.call('verdict',{name:run.case_name,history:run.history,facts:run.facts,tr1:TR(p1.steps),tr2:TR(run.p2.steps),ls_text:run.ls_text||'',ex1:run.ex1,ex2:run.ex2,guilt:run.guilt,stance1:run.stance1,stance2:run.stance2,timeout2:run.timeout2,ls:!!run.ls_text,cut:run.cut}),KEY(steps2));if(!alive)return;
-      const ctx={timeout2:!!run.timeout2,last_stand:!!run.ls_text,cut:!!run.cut,guilt:run.guilt};
+      const ctx={timeout2:!!run.timeout2,last_stand:!!run.ls_text,cut:!!run.cut,guilt:run.guilt,shield:!!run.shield};
       const vctx={name:run.case_name,history:run.history,facts:run.facts,tr1:TR(p1.steps),tr2:TR(run.p2.steps),ls_text:run.ls_text||'',ex1:run.ex1,ex2:run.ex2,guilt:run.guilt,stance1:run.stance1,stance2:run.stance2,timeout2:run.timeout2,ls:!!run.ls_text,cut:run.cut};try{run.verdict=G.script.normalizeVerdict(r3.raw,run.ex1,run.ex2,ctx)}catch(e){console.warn('판결 형식 오류, 예비 판결 사용',e);run.verdict=G.script.normalizeVerdict(G.script.fallbackRaw('verdict',vctx),run.ex1,run.ex2,ctx)}run.verdict=run.verdict;if(run.typed2&&run.verdict.score!=null)run.verdict.score=Math.min(100,run.verdict.score+5);run.verdict.gauge=[run.guilt,run.verdict.final_guilt];
       const res=ST.finishTrial();
       await verdictScene(run.verdict,res);
@@ -4248,7 +4276,7 @@ G.scene.trial=(function(){
   G._trialId=0;
 
   async function playActs(steps,o,my){
-    const r=await D().play(steps,{mode:'debate',stopAtEnd:true,onGauge:v=>gg.step(v),hook:async(i,st)=>{if(i===o.lsIdx){const x=await lsEvent();return x}}});
+    const r=await D().play(steps,{mode:'debate',stopAtEnd:true,onGauge:v=>gg.step(v),onStep:(i,st)=>{if(st&&st.note)G.ui.toast(st.note)},hook:async(i,st)=>{if(i===o.lsIdx){const x=await lsEvent();return x}}});
     if(r==='aborted')return 'aborted';
     if(r==='stopped')return lsResult;
     /* 마지막 줄 끝: 카메라를 질문한 사람 쪽으로 천천히 밀고 힌트 */
@@ -5119,7 +5147,7 @@ G.scene.lobby=(function(){
       h+='<h3>⚖️ 변호사 선임비</h3><div class="rec"><div class="row"><b>보유 '+ST.data.fee+' / '+C.FEE_MAX+'</b><span class="sub">'+(eta!=null?'다음 +1까지 '+fmtT(eta):'가득 참')+'</span></div><div class="sub">10분마다 1개씩 자동으로 충전돼요.</div></div>'
        +'<div class="sgrid"><div class="item"><div class="ic">📺</div><b>광고 보고 충전</b><small>+1 · 연출용 가상 광고</small><button class="btn sm main" id="sp_ad" '+(full?'disabled':'')+'>보기</button><div class="bar2" id="sp_bar" style="display:none;width:100%"><i style="width:0"></i></div></div>'
        +'<div class="item"><div class="ic">⚖️</div><b>선임비 +1</b><small>🪙 '+SH.feePrice+'</small><button class="btn sm main" id="sp_fee" '+(full?'disabled':'')+'>구매</button></div></div>'
-       +'<h3>🎒 법정 아이템</h3><div class="sub">재판 중 변명 화면의 🎒 버튼으로 써요. 효과는 약하지만 연출은 확실해요.</div><div class="sgrid">'
+       +'<h3>🎒 법정 아이템</h3><div class="sub">재판 중 변명 화면의 🎒 버튼으로 써요. 아이템마다 효과가 달라요. 조건이 안 맞으면 소모되지 않아요.</div><div class="sgrid">'
        +Object.keys(SH.items).map(k=>{const it=SH.items[k];return '<div class="item"><div class="ic">'+G.pic('item',k)+'</div><b>'+it.n+' <small>×'+ST.itemN(k)+'</small></b><small>'+it.fx+'</small><button class="btn sm main" data-buy="'+k+'">🪙 '+it.price+'</button></div>'}).join('')+'</div>'
        +'<h3>🔨 황금 법봉 (테스트 구매)</h3><div class="sgrid">'+SH.gold.map((g,i)=>'<div class="item"><div class="ic">🔨</div><b>법봉 '+g.n+'개</b><small>₩'+g.won.toLocaleString()+' · 데모</small><button class="btn sm" data-gold="'+i+'">테스트 구매</button></div>').join('')+'</div>'
        +'<div class="sub" style="margin-top:8px">※ 지금은 결제가 없는 데모예요. 테스트 구매는 돈이 나가지 않아요.</div>';
