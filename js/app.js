@@ -9,7 +9,7 @@ G.app=(function(){
     if(q.has('dev'))X.devPanel(S);
     window.S=S;
     try{const so=G.scene.lobby.summonDecode(location.hash);if(so){G._summon=so;history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
-    setTimeout(()=>{try{G.ops.apply()}catch(e){}},2500);
+    setTimeout(()=>{try{G.ops.apply()}catch(e){}},2500);try{G.tm.log('app_open',ST.data.profile.trials?'ret':'new')}catch(e){}
     const go=q.get('go');   /* 개발·시험용: ?go=lobby 처럼 바로 해당 화면으로 */
     if(go==='lobby')G.scene.lobby.show();else if(go==='story')X.story();else G.scene.title.show()};
   X.title=()=>{G.scene.lobby.hide();G.scene.title.show()};

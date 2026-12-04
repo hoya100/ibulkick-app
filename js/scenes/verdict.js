@@ -39,7 +39,7 @@ G.scene.verdict=(function(){
       sc.scrollTo&&sc.scrollTo({top:sc.scrollHeight,behavior:'smooth'})}
     const addRep=()=>{const s=G.el('button','btn sm ghost','🚩 신고',foot);s.onclick=()=>{A.sfx('tap');G.scene.lobby.help('[판결문] '+card.title+' / 죄목: '+card.crime+' / 선고: '+card.sentence)}};
     const addShare=()=>{const s=G.el('button','btn','📤 공유',foot);s.onclick=()=>{A.sfx('tap');V.share(card,res)}};
-    const home=()=>{G.scene.trial.exit()};
+    const home=()=>{const go=()=>G.scene.trial.exit();if(!(o.live&&res&&G.tm.maybeAsk(go)))go()};
     if(o.live&&res){const b=G.el('button','btn main big','📊 평판 · 랭크 결과 확인',foot);b.onclick=()=>{reveal();foot.innerHTML='';addShare();addRep();const h=G.el('button','btn big','🏠 로비로',foot);h.onclick=home}}
     else if(res){reveal();addShare();addRep();const h=G.el('button','btn big','🏠 로비로',foot);h.onclick=()=>{G.scene.lobby.show()}}
     else{const h=G.el('button','btn big','🏠 로비로',foot);h.onclick=()=>{G.scene.lobby.show()}}

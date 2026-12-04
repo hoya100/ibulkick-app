@@ -3,7 +3,7 @@ G.state=(function(){
   const C=G.cfg,KEY='ibk_save_v1',X={};
   const fresh=()=>({v:1,user_name:'익명의 피고인',fee:C.FEE_MAX,fee_ts:null,daily:'',att:{n:0,last:''},coin:0,story_seen:false,story_asked:false,
     profile:{rep:C.REP_START,trials:0,wins:0,streak:0,records:[],badges:[]},
-    settings:{sound:true,bgm:true,vib:true,speed:'보통',shake:true}});
+    settings:{sound:true,bgm:true,vib:true,speed:'보통',shake:true,telemetry:true}});
   let S=Object.assign(fresh(),G.store.get(KEY,{}));S.profile=Object.assign(fresh().profile,S.profile||{});S.att=Object.assign({n:0,last:''},S.att||{});S.coin=S.coin||0;S.settings=Object.assign(fresh().settings,S.settings||{});
   if(!S.welcome){S.welcome=1;if(!S.profile.trials&&!S.coin&&!S.gold){S.coin=C.WELCOME.coin;S.gold=C.WELCOME.gold;S.gift=1}G.store.set(KEY,S)}   /* 가입 선물(새 저장 데이터만): 상점·뽑기를 바로 써 보게 */
   X.data=S;X.run={};            /* run: 한 판 동안만 쓰는 값(변명·대본·게이지…) */
@@ -61,7 +61,7 @@ G.state=(function(){
   X.eq=kind=>(S[kind]||{}).eq||'';
   /* 뽑기: 결과 {type,key,dup,coin,items} 를 돌려준다 */
   const roll=function(id){const P=SH().pulls[id];let pool=P.pool;
-    X.bump('pull');if(P.pity){S.pity=S.pity||{};const miss=S.pity[id]||0;if(miss>=P.pity-1){const un=pool.filter(e=>(e[0]==='asst'&&!X.own('asst',e[1]))||(e[0]==='theme'&&!X.own('themes',e[1])));if(un.length)pool=un}}
+    X.bump('pull');try{G.tm.log('gacha',id)}catch(e){}if(P.pity){S.pity=S.pity||{};const miss=S.pity[id]||0;if(miss>=P.pity-1){const un=pool.filter(e=>(e[0]==='asst'&&!X.own('asst',e[1]))||(e[0]==='theme'&&!X.own('themes',e[1])));if(un.length)pool=un}}
     const tot=pool.reduce((a,e)=>a+e[2],0);let r=Math.random()*tot,e=pool[pool.length-1];for(const x of pool){r-=x[2];if(r<=0){e=x;break}}
     const out={type:e[0],key:e[1]};
     if(e[0]==='item'){X.addItem(e[1],1)}

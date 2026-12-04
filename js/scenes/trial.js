@@ -138,7 +138,7 @@ G.scene.trial=(function(){
       P.msg='변명 점수 +20'+(P.add?' · '+fg(P.add):'')}
     return P};
   const useItemPlan=async P=>{if(!P||!ST.useItem(P.k))return false;ST.bump('item');await itemUse(P.k,P.msg);return true};
-  T.start=async function(name,history,opts){A.bgm('trial');const R=ST.data&&ST.run;ST.resetRun();const run=ST.run;run.case_name=name;run.history=history;run.opts=opts||null;alive=true;
+  T.start=async function(name,history,opts){A.bgm('trial');const R=ST.data&&ST.run;ST.resetRun();const run=ST.run;run.stage='start';G.tm&&G.tm.log('trial_start',opts&&opts.kind||'');run.case_name=name;run.history=history;run.opts=opts||null;alive=true;
     const SP=opts&&C.SPECIAL[opts.kind];run.maxc=(SP&&SP.max)||200;run.sec=(SP&&SP.sec)||C.TIMER_SEC;run.mw=SP&&SP.weights;
     const asst=ST.eq('asst');if(asst==='clerk')run.sec+=10;run.gs=C.GUILT_START-(asst==='guard'?5:0);if(asst==='intern')ST.addItem('coffee',1);
     try{const th=ST.eq('themes');S().stageEl.className=S().stageEl.className.replace(/\bth-\w+/g,'').trim();if(th&&!(opts&&opts.kind==='night'))S().stageEl.classList.add('th-'+th)}catch(e){}
@@ -157,7 +157,7 @@ G.scene.trial=(function(){
       await playActs(p1.steps,{hint:'🚨 태도를 고르고 변명을 제출하세요 ▼'},my);if(!alive)return;
       run.mood1=G.script.rollMood(null,run.mw);
       const e1=await excuseSheet({hint:run.first?'💬 한유리: 쓰기 귀찮으면 ‘빠른 변명’을 탭하세요. 직접 쓰면 보너스가 붙어요!':undefined,title:'1차 변명 · 쓰고 → 태도를 눌러 제출',ph:'1차 변명을 입력하세요 (최대 '+run.maxc+'자)',max:run.maxc,sec:run.sec,stances:true,defStance:'logic',timer:true,ph:1,sug:run.sug1,cards:run.cards,mood:run.mood1});if(!alive)return;
-      run.ex1=e1.text;run.stance1=e1.stance;run.timeout1=e1.timeout;
+      run.stage='ex1';G.tm&&G.tm.log('ex1_done');run.ex1=e1.text;run.stance1=e1.stance;run.timeout1=e1.timeout;
       /* p2 */
       const r2=await waitScene('p2',G.ai.call('p2',{name:run.case_name,history:run.history,facts:run.facts,tr1:TR(p1.steps),ex1:run.ex1,stance:run.stance1}),KEY(p1.steps));if(!alive)return;
       let p2;try{p2=G.script.normalizePhase2(r2.raw)}catch(e){console.warn('p2 대본 형식 오류, 예비 대본 사용',e);p2=G.script.normalizePhase2(G.script.fallbackRaw('p2',{name:run.case_name,history:run.history,facts:run.facts,tr1:TR(p1.steps),ex1:run.ex1,stance:run.stance1}))}let q=p2.quality;q=q==null?G.script.fallbackQuality(run.ex1):q;if(run.ex1.trim().length<10&&!run.timeout1)q=Math.min(q,20);else if(e1.typed&&q>20){q=Math.min(100,q+6);G.ui.toast('✍️ 직접 쓴 변명! 창의성 보너스')}
@@ -185,12 +185,12 @@ G.scene.trial=(function(){
       if(hit2){ST.readHit(ex2.stance);run.guilt=G.clamp(run.guilt+G.cfg.JUDGE_PROFILE.JUDGE.bonus,0,100);gg.set(run.guilt);G.ui.toast('🎯 판사 읽기 적중! 게이지가 더 내려가요')}
       if(ex2.item&&res2==='end'){const pl2=itemPlan(ex2.item,{ph:2,stance:ex2.stance,timeout:ex2.timeout,hit:hit2});if(pl2&&await useItemPlan(pl2)){if(!alive)return;if(pl2.shield)run.shield=1;if(pl2.add){run.guilt=G.clamp(run.guilt+pl2.add,0,100);gg.step(run.guilt)}}}
       if(ex2.card&&res2==='end'){ex2.card.used=true;ST.bump('card');await cardUse(ex2.card);if(!alive)return;const cs=G.script.cardSteps(ex2.card);run.guilt=G.script.gaugeWalk(cs,run.guilt,0,100);await playActs(cs,{},my);if(!alive)return}
-      run.ex2=ex2.text;run.typed2=!!ex2.typed;run.stance2=ex2.stance;run.timeout2=ex2.timeout;
+      run.stage='ex2';G.tm&&G.tm.log('ex2_done');run.ex2=ex2.text;run.typed2=!!ex2.typed;run.stance2=ex2.stance;run.timeout2=ex2.timeout;
       /* 판결 */
       const r3=await waitScene('verdict',G.ai.call('verdict',{name:run.case_name,history:run.history,facts:run.facts,tr1:TR(p1.steps),tr2:TR(run.p2.steps),ls_text:run.ls_text||'',ex1:run.ex1,ex2:run.ex2,guilt:run.guilt,stance1:run.stance1,stance2:run.stance2,timeout2:run.timeout2,ls:!!run.ls_text,cut:run.cut}),KEY(steps2));if(!alive)return;
       const ctx={timeout2:!!run.timeout2,last_stand:!!run.ls_text,cut:!!run.cut,guilt:run.guilt,shield:!!run.shield};
       const vctx={name:run.case_name,history:run.history,facts:run.facts,tr1:TR(p1.steps),tr2:TR(run.p2.steps),ls_text:run.ls_text||'',ex1:run.ex1,ex2:run.ex2,guilt:run.guilt,stance1:run.stance1,stance2:run.stance2,timeout2:run.timeout2,ls:!!run.ls_text,cut:run.cut};try{run.verdict=G.script.normalizeVerdict(r3.raw,run.ex1,run.ex2,ctx)}catch(e){console.warn('판결 형식 오류, 예비 판결 사용',e);run.verdict=G.script.normalizeVerdict(G.script.fallbackRaw('verdict',vctx),run.ex1,run.ex2,ctx)}run.verdict=run.verdict;if(run.typed2&&run.verdict.score!=null)run.verdict.score=Math.min(100,run.verdict.score+5);run.verdict.gauge=[run.guilt,run.verdict.final_guilt];
-      const res=ST.finishTrial();
+      const res=ST.finishTrial();run.stage='done';try{G.tm.log('trial_end',run.verdict&&run.verdict.ruling||'')}catch(e){}
       await verdictScene(run.verdict,res);
     }catch(e){console.error(e);if(alive){G.lastErr=String(e&&e.stack||e);try{localStorage.setItem('ibk_last_err',G.lastErr.slice(0,800))}catch(_){}G.ui.toast('😴 재판 중 문제가 생겼어요: '+String(e&&e.message||e).slice(0,60)+' · 로비로 돌아갑니다. (선임비는 차감되지 않았습니다)');T.exit()}}
   };
@@ -242,6 +242,6 @@ G.scene.trial=(function(){
     G.scene.verdict.show(card,res,{live:true});}
   const cardData=v=>({title:v.title,name:ST.run.case_name,crime:v.crime,sentence:v.sentence,badge:v.badge,ruling:C.RULING_LABEL[v.ruling]});
   T.cardData=cardData;
-  T.exit=function(){alive=false;G.scene.wait.stop();D().abort();tm&&tm.stop();G.paused=false;G.ui.closeModal();G.ui.hud(null);dl().hide();G.$('shout').className='';setCaption('');G.$('vig').style.opacity=0;S().stageEl.classList.remove('rv','slowmo','night');ST.resetRun();G.scene.lobby.show()};
+  T.exit=function(){try{const r=ST.run;if(alive&&r&&r.stage&&r.stage!=='done')G.tm.log('trial_abort',r.stage)}catch(e){}alive=false;G.scene.wait.stop();D().abort();tm&&tm.stop();G.paused=false;G.ui.closeModal();G.ui.hud(null);dl().hide();G.$('shout').className='';setCaption('');G.$('vig').style.opacity=0;S().stageEl.classList.remove('rv','slowmo','night');ST.resetRun();G.scene.lobby.show()};
   T.abortSilently=()=>{alive=false;D().abort()};
   return T})();
