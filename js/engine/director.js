@@ -153,7 +153,7 @@ G.engine.Director=(function(){
     if(st.pose&&CD()[st.pose])return null;if(dirCombo(st,'P'))return null;if(pk0==='p_panic'||pk0==='p_slam')return null;
     if(st.rush!==true&&(n-RUSHN<4||Math.random()>.55))return null;
     const cut=pickCut(String(st.t||''));if(!cut)return null;RUSHN=n;const F=S.figs[role];
-    return {cut:cut,hold:1500,hint:'(…후)',from:2,to:.38,after:1.4,
+    return {cut:cut,hold:2600,hint:'(…후)',from:2,to:.38,after:1.4,
       beats:[{k:Math.max(2,Math.round(cut*.55)),fn:()=>{D.setExpr(role,'angry');F.pose({lean:8,ty:5,turn:5},{rate:5});F.setJit(.14);D.callout(role,'(발끈)',{cls:'heat',ms:0});G.engine.dialog.setName(G.data.cast.PROSECUTOR.name+' · 발끈');const sl=S.slots[role];if(sl)sl.classList.add('steam')}}],
       onCut:()=>{D.talk(role,false);D.runCombo(role,'p_calm');D.calloutOff(role);D.callout(role,'(숨 고르는 중)',{cls:'calm',ms:2200});G.engine.dialog.setName(G.data.cast.PROSECUTOR.name);const sl=S.slots[role];if(sl)sl.classList.remove('steam')},
       onResume:()=>{D.setExpr(role,exprFor(st));F.pose('main',{rate:5});D.talk(role,true)}}};
@@ -167,13 +167,13 @@ G.engine.Director=(function(){
     const funny=pv.c==='S'||/ㅋ|웃|농담|터무니|말도 안|독창|기발|귀엽/.test(String(pv.t||''));
     if(!funny||n-LAUGHN<4||Math.random()>.55)return false;LAUGHN=n;return true};
   D.laughHold=async function(role,my){const F=S.figs[role],dl=G.engine.dialog;if(!F)return false;
-    D.setExpr(role,'suppress');D.callout(role,'(웃음 참는 중)',{cls:'laugh',ms:2600});F.setJit(.22);F.pose({lean:5,ty:6,turn:-4,tilt:5,la:1,lx:HDX_P-31,ly:186,ra:1,rx:HDX_P-9,ry:86},{rate:6});
+    D.setExpr(role,'suppress');D.callout(role,'(웃음 참는 중)',{cls:'laugh',ms:4200});F.setJit(.22);F.pose({lean:5,ty:6,turn:-4,tilt:5,la:1,lx:HDX_P-31,ly:186,ra:1,rx:HDX_P-9,ry:86},{rate:6});
     let on=true;const iv=setInterval(()=>{on=!on;F.state.mouth=on?'smile':'flat';F.redraw()},150);
-    await G.sleep(900);clearInterval(iv);if(my!==token){F.setJit(0);return false}
+    await G.sleep(2000);clearInterval(iv);if(my!==token){F.setJit(0);return false}
     const TH=['(…웃으면 안 돼. 참자, 참자.)','(표정 관리… 표정 관리…)','(…이걸 지금 변명이라고 하는 건가.)'];F.setJit(.1);
-    await D.thought(role,TH[Math.floor(Math.random()*TH.length)],my,650);F.setJit(0);if(my!==token)return false;D.calloutOff(role);
+    await D.thought(role,TH[Math.floor(Math.random()*TH.length)],my,1300);F.setJit(0);if(my!==token)return false;D.calloutOff(role);
     const o=COVERS.filter(c=>c.k!==LASTCOV),c=o[Math.floor(Math.random()*o.length)];LASTCOV=c.k;
-    D.runCombo(role,c.combo);await dl.type(c.t,{m:1.1,p:1},false);if(my!==token)return false;await G.sleep(650);if(my!==token)return false;
+    D.runCombo(role,c.combo);await dl.type(c.t,{m:1.5,p:1},false);if(my!==token)return false;await G.sleep(1200);if(my!==token)return false;
     F.pose('main',{rate:5});return true};
   /* ---- 한유리 말 꼬임: 검사가 정곡을 찌른 직후 ①팔이 풀리며 같은 말이 겹쳐 나옴 ②지우고 ③머리 쓸어 넘기며 허세 웃음으로 수습 ---- */
   let STUN=-9;
@@ -183,10 +183,10 @@ G.engine.Director=(function(){
     if(!(pv.c||/증거|기록|거짓|모순|인정|맞습니다|정확히/.test(String(pv.t||''))))return false;
     if(Math.random()>.5)return false;STUN=n;return true};
   D.stumbleRun=async function(role,st,my){const dl=G.engine.dialog,F=S.figs[role],t=String(st.t||'').replace(/^\(.*?\)\s*/,''),w=(t.split(/[\s,]/)[0]||'그').slice(0,3),junk=w+', '+w+'… '+w.slice(0,1)+'…';
-    D.runCombo(role,'l_fluster');D.callout(role,'(말이 꼬임)',{cls:'stum',ms:2600});D.talk(role,true);await dl.type(junk,{m:.8,p:1},false);D.talk(role,false);if(my!==token)return false;
-    await G.sleep(420);if(my!==token)return false;
-    const el=document.querySelector('.dlg .txt');for(let k=junk.length;k>0;k--){if(el)el.textContent=junk.slice(0,k-1);await G.sleep(28);if(my!==token)return false}
-    await G.sleep(200);if(my!==token)return false;await D.thought(role,'(…큰일이다. 정곡을 찔렸어. 침착하자.)',my,650);if(my!==token)return false;D.runCombo(role,'l_recover');D.callout(role,'(허세 수습)',{cls:'stum2',ms:1500});D.setExpr(role,exprFor(st));await G.sleep(350);return my===token};
+    D.runCombo(role,'l_fluster');D.callout(role,'(말이 꼬임)',{cls:'stum',ms:3800});D.talk(role,true);await dl.type(junk,{m:.8,p:1},false);D.talk(role,false);if(my!==token)return false;
+    await G.sleep(1100);if(my!==token)return false;
+    const el=document.querySelector('.dlg .txt');for(let k=junk.length;k>0;k--){if(el)el.textContent=junk.slice(0,k-1);await G.sleep(60);if(my!==token)return false}
+    await G.sleep(600);if(my!==token)return false;await D.thought(role,'(…큰일이다. 정곡을 찔렸어. 침착하자.)',my,1300);if(my!==token)return false;D.runCombo(role,'l_recover');D.callout(role,'(허세 수습)',{cls:'stum2',ms:2400});D.setExpr(role,exprFor(st));await G.sleep(1200);return my===token};
   /* ---- 서판결 과몰입: 감정적인 대목에서 ①핵심을 짚다가 ②말이 빨라지고 글자가 작고 흐려지는 혼잣말 ③고개·시선을 숙이고 서류에 몰두 ④문득 눈치채고 끊김 ⑤뻘쭘하게 수습 ---- */
   let IMMN=-9,LASTAWK=-1;
   const AWK=['(헛기침) …계속하세요.','…크흠. 계속하시죠.','(보리차를 한 모금 마시며) …못 들은 걸로 하세요.','…아무튼, 계속하세요.'];
@@ -199,7 +199,7 @@ G.engine.Director=(function(){
     if(!from)from=Math.floor(L*.45);IMMN=n;
     return {from:from,fast:.42,onStart:()=>{D.runCombo(role,'j_absorb');D.callout(role,'(몰입 중)',{cls:'imm',ms:0});G.engine.dialog.setName(G.data.cast.JUDGE.name+' · 혼잣말')}}};
   D.immerseEnd=async function(role,st,my){const dl=G.engine.dialog;
-    await G.sleep(450);if(my!==token)return;D.calloutOff(role);D.callout(role,'(정신 차림)',{cls:'imm2',ms:2000});dl.setName(G.data.cast.JUDGE.name);D.runCombo(role,'j_aware');await G.sleep(750);if(my!==token)return;
+    await G.sleep(1000);if(my!==token)return;D.calloutOff(role);D.callout(role,'(정신 차림)',{cls:'imm2',ms:3000});dl.setName(G.data.cast.JUDGE.name);D.runCombo(role,'j_aware');await G.sleep(1500);if(my!==token)return;
     await waitTap();if(my!==token)return;
     let k=Math.floor(Math.random()*AWK.length);if(k===LASTAWK)k=(k+1)%AWK.length;LASTAWK=k;
     dl.clear();D.runCombo(role,'j_awk');await dl.type(AWK[k],{m:1.5,p:1.4});if(my!==token)return;D.setExpr(role,exprFor(st))};

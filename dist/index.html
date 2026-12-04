@@ -1091,6 +1091,44 @@ svg.pic *{vector-effect:none}
 .dlg.thought .txt{font-style:italic!important;color:#c8d8ff!important;opacity:.95}.dlg.thought .tag{background:linear-gradient(#6a7ab8,#3a4678)!important;color:#fff!important}
 .dlg.thought:after{background:linear-gradient(rgba(24,26,60,.96),rgba(12,14,36,.98))!important}
 .dlg .rp-h{position:absolute;left:18px;bottom:8px;z-index:3;font:400 13px var(--f-ui2);color:#ffd36a;letter-spacing:.5px;animation:blink 1s steps(2) infinite}
+
+/* ── 증거 카드 제시 연출 ── */
+.hc{position:absolute;left:56%;top:34%;width:19%;aspect-ratio:3/4;z-index:25;border-radius:6px;background:linear-gradient(135deg,#fffbe8,#d8e8ff);border:2px solid #fff;box-shadow:0 0 14px 4px #9fd8ff,0 0 34px 10px #9fd8ff88;transform:rotate(14deg);animation:hcin .5s cubic-bezier(.2,1.5,.4,1) both,hcglow .5s ease-in-out .5s infinite alternate;pointer-events:none}
+.hc i{position:absolute;inset:14%;border-radius:4px;background:linear-gradient(#fff,#bfd6ff);opacity:.7}
+.hc.t-감정{box-shadow:0 0 14px 4px #ff9ec4,0 0 34px 10px #ff9ec488}.hc.t-드립{box-shadow:0 0 14px 4px #ffe066,0 0 34px 10px #ffe06688}
+.hc.go{animation:hcgo .35s ease-in both}
+@keyframes hcin{from{opacity:0;transform:rotate(14deg) translateY(20px) scale(.4)}to{opacity:1;transform:rotate(14deg)}}
+@keyframes hcglow{from{filter:brightness(1)}to{filter:brightness(1.5)}}
+@keyframes hcgo{to{opacity:0;transform:rotate(14deg) scale(1.6);filter:brightness(2.4)}}
+.cc{position:absolute;inset:0;z-index:72;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+.cc-dim{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,#0000 10%,#000d 85%);opacity:0;transition:opacity .35s}
+.cc.s1 .cc-dim{opacity:1}
+.cc-burst{position:absolute;left:50%;top:46%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--cc) 55%,transparent) 0 6deg,#0000 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,#0000 38%);mask:radial-gradient(circle,#000 0,#0000 38%);opacity:0;transform:scale(.3) rotate(0)}
+.cc.s1 .cc-burst{animation:ccburst 3.2s ease-out both}
+@keyframes ccburst{0%{opacity:0;transform:scale(.3) rotate(0)}12%{opacity:1}100%{opacity:.45;transform:scale(1) rotate(40deg)}}
+.cc-card{position:relative;width:min(58%,250px);aspect-ratio:3/4.3;border-radius:16px;padding:7px;background:linear-gradient(145deg,#fff6cf,var(--cc) 40%,#fff3 60%,var(--cc));box-shadow:0 0 0 3px #0d0a20,0 0 40px 6px var(--cc),0 14px 0 #0008;opacity:0;transform:translate(40%,40%) scale(.1) rotate(25deg);transform-style:preserve-3d}
+.cc.s1 .cc-card{animation:cccard .9s cubic-bezier(.2,1.2,.3,1) both}
+@keyframes cccard{0%{opacity:0;transform:translate(40%,40%) scale(.1) rotateY(0) rotate(25deg)}30%{opacity:1}100%{opacity:1;transform:translate(0,0) scale(1) rotateY(720deg) rotate(0)}}
+.cc-in{height:100%;border-radius:11px;background:linear-gradient(#25204a,#120e2a);display:flex;flex-direction:column;padding:9px 10px;gap:6px;border:2px solid #0d0a20;overflow:hidden}
+.cc-top{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 6px;border-radius:6px;background:linear-gradient(#fff2,#fff0);border:2px solid color-mix(in srgb,var(--cc) 70%,#000)}
+.cc-top b{font:400 17px/1.1 var(--f-title);color:#fff;text-shadow:0 2px 0 #000;word-break:keep-all}
+.cc-ty{flex:none;font:400 12px var(--f-title);padding:2px 7px;border-radius:10px;background:var(--cc);color:#1a1030}
+.cc-art{flex:1;min-height:0;border-radius:8px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--cc) 75%,#fff),color-mix(in srgb,var(--cc) 30%,#120e2a) 75%);border:2px solid color-mix(in srgb,var(--cc) 70%,#000);box-shadow:inset 0 0 18px #0008}
+.cc-art svg{width:62%;height:auto;max-height:90%;filter:drop-shadow(0 4px 0 #0006)}
+.cc-tag{font:400 11px var(--f-ui2);color:var(--cc);text-align:center;letter-spacing:.3px}
+.cc-in p{margin:0;padding:6px 8px;border-radius:6px;background:#0007;border:1px solid #fff3;font:500 12px/1.35 'Noto Sans KR',var(--f-ui2);color:#f4f0ff;min-height:3.9em}
+.cc-shine{position:absolute;inset:0;border-radius:16px;overflow:hidden;pointer-events:none}
+.cc-shine:before{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;background:linear-gradient(100deg,#fff0,#fffd,#fff0);transform:skewX(-18deg)}
+.cc.s2 .cc-shine:before{animation:ccshine .8s ease-out both}
+@keyframes ccshine{to{left:130%}}
+.cc-ban{position:absolute;left:0;right:0;top:12%;text-align:center;font:400 38px/1 var(--f-title);color:#fff;letter-spacing:2px;-webkit-text-stroke:2px #1a1030;paint-order:stroke fill;text-shadow:0 0 18px var(--cc),0 5px 0 #000a;opacity:0;transform:scale(2.4)}
+.cc.s2 .cc-ban{animation:ccban .45s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes ccban{to{opacity:1;transform:scale(1)}}
+.cc-fx{position:absolute;left:50%;bottom:17%;transform:translateX(-50%) translateY(14px);padding:7px 20px;border-radius:24px;font:400 20px var(--f-title);color:#1a1030;background:linear-gradient(#fff,var(--cc));border:3px solid #1a1030;box-shadow:0 4px 0 #000a,0 0 22px var(--cc);white-space:nowrap;opacity:0}
+.cc.s3 .cc-fx{animation:ccfx .4s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes ccfx{to{opacity:1;transform:translateX(-50%)}}
+.cc.out{animation:ccout .38s ease-in both}
+@keyframes ccout{to{opacity:0;transform:scale(1.06)}}
 </style></head><body>
 <div id="stage">
  <div id="cine"></div>
@@ -3345,7 +3383,7 @@ G.engine.Director=(function(){
     if(st.pose&&CD()[st.pose])return null;if(dirCombo(st,'P'))return null;if(pk0==='p_panic'||pk0==='p_slam')return null;
     if(st.rush!==true&&(n-RUSHN<4||Math.random()>.55))return null;
     const cut=pickCut(String(st.t||''));if(!cut)return null;RUSHN=n;const F=S.figs[role];
-    return {cut:cut,hold:1500,hint:'(…후)',from:2,to:.38,after:1.4,
+    return {cut:cut,hold:2600,hint:'(…후)',from:2,to:.38,after:1.4,
       beats:[{k:Math.max(2,Math.round(cut*.55)),fn:()=>{D.setExpr(role,'angry');F.pose({lean:8,ty:5,turn:5},{rate:5});F.setJit(.14);D.callout(role,'(발끈)',{cls:'heat',ms:0});G.engine.dialog.setName(G.data.cast.PROSECUTOR.name+' · 발끈');const sl=S.slots[role];if(sl)sl.classList.add('steam')}}],
       onCut:()=>{D.talk(role,false);D.runCombo(role,'p_calm');D.calloutOff(role);D.callout(role,'(숨 고르는 중)',{cls:'calm',ms:2200});G.engine.dialog.setName(G.data.cast.PROSECUTOR.name);const sl=S.slots[role];if(sl)sl.classList.remove('steam')},
       onResume:()=>{D.setExpr(role,exprFor(st));F.pose('main',{rate:5});D.talk(role,true)}}};
@@ -3359,13 +3397,13 @@ G.engine.Director=(function(){
     const funny=pv.c==='S'||/ㅋ|웃|농담|터무니|말도 안|독창|기발|귀엽/.test(String(pv.t||''));
     if(!funny||n-LAUGHN<4||Math.random()>.55)return false;LAUGHN=n;return true};
   D.laughHold=async function(role,my){const F=S.figs[role],dl=G.engine.dialog;if(!F)return false;
-    D.setExpr(role,'suppress');D.callout(role,'(웃음 참는 중)',{cls:'laugh',ms:2600});F.setJit(.22);F.pose({lean:5,ty:6,turn:-4,tilt:5,la:1,lx:HDX_P-31,ly:186,ra:1,rx:HDX_P-9,ry:86},{rate:6});
+    D.setExpr(role,'suppress');D.callout(role,'(웃음 참는 중)',{cls:'laugh',ms:4200});F.setJit(.22);F.pose({lean:5,ty:6,turn:-4,tilt:5,la:1,lx:HDX_P-31,ly:186,ra:1,rx:HDX_P-9,ry:86},{rate:6});
     let on=true;const iv=setInterval(()=>{on=!on;F.state.mouth=on?'smile':'flat';F.redraw()},150);
-    await G.sleep(900);clearInterval(iv);if(my!==token){F.setJit(0);return false}
+    await G.sleep(2000);clearInterval(iv);if(my!==token){F.setJit(0);return false}
     const TH=['(…웃으면 안 돼. 참자, 참자.)','(표정 관리… 표정 관리…)','(…이걸 지금 변명이라고 하는 건가.)'];F.setJit(.1);
-    await D.thought(role,TH[Math.floor(Math.random()*TH.length)],my,650);F.setJit(0);if(my!==token)return false;D.calloutOff(role);
+    await D.thought(role,TH[Math.floor(Math.random()*TH.length)],my,1300);F.setJit(0);if(my!==token)return false;D.calloutOff(role);
     const o=COVERS.filter(c=>c.k!==LASTCOV),c=o[Math.floor(Math.random()*o.length)];LASTCOV=c.k;
-    D.runCombo(role,c.combo);await dl.type(c.t,{m:1.1,p:1},false);if(my!==token)return false;await G.sleep(650);if(my!==token)return false;
+    D.runCombo(role,c.combo);await dl.type(c.t,{m:1.5,p:1},false);if(my!==token)return false;await G.sleep(1200);if(my!==token)return false;
     F.pose('main',{rate:5});return true};
   /* ---- 한유리 말 꼬임: 검사가 정곡을 찌른 직후 ①팔이 풀리며 같은 말이 겹쳐 나옴 ②지우고 ③머리 쓸어 넘기며 허세 웃음으로 수습 ---- */
   let STUN=-9;
@@ -3375,10 +3413,10 @@ G.engine.Director=(function(){
     if(!(pv.c||/증거|기록|거짓|모순|인정|맞습니다|정확히/.test(String(pv.t||''))))return false;
     if(Math.random()>.5)return false;STUN=n;return true};
   D.stumbleRun=async function(role,st,my){const dl=G.engine.dialog,F=S.figs[role],t=String(st.t||'').replace(/^\(.*?\)\s*/,''),w=(t.split(/[\s,]/)[0]||'그').slice(0,3),junk=w+', '+w+'… '+w.slice(0,1)+'…';
-    D.runCombo(role,'l_fluster');D.callout(role,'(말이 꼬임)',{cls:'stum',ms:2600});D.talk(role,true);await dl.type(junk,{m:.8,p:1},false);D.talk(role,false);if(my!==token)return false;
-    await G.sleep(420);if(my!==token)return false;
-    const el=document.querySelector('.dlg .txt');for(let k=junk.length;k>0;k--){if(el)el.textContent=junk.slice(0,k-1);await G.sleep(28);if(my!==token)return false}
-    await G.sleep(200);if(my!==token)return false;await D.thought(role,'(…큰일이다. 정곡을 찔렸어. 침착하자.)',my,650);if(my!==token)return false;D.runCombo(role,'l_recover');D.callout(role,'(허세 수습)',{cls:'stum2',ms:1500});D.setExpr(role,exprFor(st));await G.sleep(350);return my===token};
+    D.runCombo(role,'l_fluster');D.callout(role,'(말이 꼬임)',{cls:'stum',ms:3800});D.talk(role,true);await dl.type(junk,{m:.8,p:1},false);D.talk(role,false);if(my!==token)return false;
+    await G.sleep(1100);if(my!==token)return false;
+    const el=document.querySelector('.dlg .txt');for(let k=junk.length;k>0;k--){if(el)el.textContent=junk.slice(0,k-1);await G.sleep(60);if(my!==token)return false}
+    await G.sleep(600);if(my!==token)return false;await D.thought(role,'(…큰일이다. 정곡을 찔렸어. 침착하자.)',my,1300);if(my!==token)return false;D.runCombo(role,'l_recover');D.callout(role,'(허세 수습)',{cls:'stum2',ms:2400});D.setExpr(role,exprFor(st));await G.sleep(1200);return my===token};
   /* ---- 서판결 과몰입: 감정적인 대목에서 ①핵심을 짚다가 ②말이 빨라지고 글자가 작고 흐려지는 혼잣말 ③고개·시선을 숙이고 서류에 몰두 ④문득 눈치채고 끊김 ⑤뻘쭘하게 수습 ---- */
   let IMMN=-9,LASTAWK=-1;
   const AWK=['(헛기침) …계속하세요.','…크흠. 계속하시죠.','(보리차를 한 모금 마시며) …못 들은 걸로 하세요.','…아무튼, 계속하세요.'];
@@ -3391,7 +3429,7 @@ G.engine.Director=(function(){
     if(!from)from=Math.floor(L*.45);IMMN=n;
     return {from:from,fast:.42,onStart:()=>{D.runCombo(role,'j_absorb');D.callout(role,'(몰입 중)',{cls:'imm',ms:0});G.engine.dialog.setName(G.data.cast.JUDGE.name+' · 혼잣말')}}};
   D.immerseEnd=async function(role,st,my){const dl=G.engine.dialog;
-    await G.sleep(450);if(my!==token)return;D.calloutOff(role);D.callout(role,'(정신 차림)',{cls:'imm2',ms:2000});dl.setName(G.data.cast.JUDGE.name);D.runCombo(role,'j_aware');await G.sleep(750);if(my!==token)return;
+    await G.sleep(1000);if(my!==token)return;D.calloutOff(role);D.callout(role,'(정신 차림)',{cls:'imm2',ms:3000});dl.setName(G.data.cast.JUDGE.name);D.runCombo(role,'j_aware');await G.sleep(1500);if(my!==token)return;
     await waitTap();if(my!==token)return;
     let k=Math.floor(Math.random()*AWK.length);if(k===LASTAWK)k=(k+1)%AWK.length;LASTAWK=k;
     dl.clear();D.runCombo(role,'j_awk');await dl.type(AWK[k],{m:1.5,p:1.4});if(my!==token)return;D.setExpr(role,exprFor(st))};
@@ -3943,7 +3981,25 @@ G.scene.trial=(function(){
     try{A.sfx(o.sfx||'ok');if(A.vib)A.vib(25)}catch(e){}setTimeout(()=>{w.remove();res()},o.ms||1400)})}
   const itemUse=(k,f)=>{const it=G.data.shop.items[k];return useFx({cls:'item',ic:G.pic('item',k),tag:'🎒 아이템 사용',title:it.n,sub:(f<0?'게이지 '+f:'게이지 +'+f).replace('-','−'),sfx:'ok'})};
   const CARD_TAG={'드립':'웃기는 한 방','감정':'마음을 건드리는 한 줄','사실':'팩트 그 자체'};
-  const cardUse=c=>useFx({cls:'card t-'+c.type,ic:'<span class="uf-em">'+(G.script.CARD_ICON[c.type]||'📜')+'</span>',tag:'📎 증거 카드 제시',title:c.title||c.type+' 카드',sub:c.type+' 카드 · '+(CARD_TAG[c.type]||''),sfx:'sparkle',ms:1600});
+  const CC_ART={
+   '사실':'<svg viewBox="0 0 64 64"><rect x="14" y="8" width="30" height="40" rx="3" fill="#f6f1e2" stroke="#3a2c14" stroke-width="3"/><path d="M20 18h18M20 25h18M20 32h12" stroke="#7a6a48" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="42" r="9" fill="#bfe6ff55" stroke="#2a4a7a" stroke-width="4"/><path d="M49 49l9 9" stroke="#2a4a7a" stroke-width="5" stroke-linecap="round"/></svg>',
+   '감정':'<svg viewBox="0 0 64 64"><path d="M32 54C10 38 6 26 6 19a13 13 0 0 1 26-3 13 13 0 0 1 26 3c0 7-4 19-26 35z" fill="#ff6f9c" stroke="#5a1030" stroke-width="3.5" stroke-linejoin="round"/><path d="M15 20c0-4 3-7 7-7" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".8"/></svg>',
+   '드립':'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="#ffd54a" stroke="#5a3a08" stroke-width="3.5"/><circle cx="23" cy="26" r="3.5" fill="#3a2406"/><circle cx="41" cy="26" r="3.5" fill="#3a2406"/><path d="M17 36c4 12 26 12 30 0z" fill="#fff" stroke="#3a2406" stroke-width="3" stroke-linejoin="round"/><path d="M45 12l8-6M50 18l9-2" stroke="#ff8a3a" stroke-width="3.5" stroke-linecap="round"/></svg>'};
+  const CC_COL={'사실':'#6fc3ff','감정':'#ff7fb0','드립':'#ffd23f'};
+  function cardUse(c){return new Promise(res=>{const st=G.$('stage')||document.body,Sg=G.engine.Stage,F=Sg.figs&&Sg.figs.LAWYER,sl=Sg.slots&&Sg.slots.LAWYER,ty=c.type,g=((G.script.cardSteps(c)[1]||{}).g)||0;
+    const fact=c.fact&&c.fact.length>70?c.fact.slice(0,69)+'…':(c.fact||'');
+    let hc=null;if(sl){hc=G.el('div','hc t-'+ty,'<i></i>',sl)}
+    try{if(F)F.pose({turn:-6,lean:2,tilt:3,la:1,lx:HDX_L-31,ly:186,ra:1,rx:HDX_L-4,ry:104},{rate:5})}catch(e){}
+    try{A.sfx('sparkle')}catch(e){}
+    const w=G.el('div','cc t-'+ty,'<i class="cc-dim"></i><i class="cc-burst"></i><div class="cc-card" style="--cc:'+CC_COL[ty]+'"><div class="cc-in"><div class="cc-top"><b>'+G.esc(c.title||ty+' 카드')+'</b><span class="cc-ty">'+ty+'</span></div><div class="cc-art">'+(CC_ART[ty]||'')+'</div><div class="cc-tag">[ '+ty+' 카드 · '+(CARD_TAG[ty]||'')+' ]</div><p>'+G.esc(fact)+'</p></div><i class="cc-shine"></i></div><div class="cc-ban">증거 제시!</div><div class="cc-fx">'+(g<0?'유죄 게이지 '+String(g).replace('-','−'):'효과 발동')+'</div>',st);
+    w.style.setProperty('--cc',CC_COL[ty]);let done=false;const T=[];
+    const fin=()=>{if(done)return;done=true;T.forEach(clearTimeout);w.classList.add('out');if(hc)hc.remove();try{if(F)F.pose('smug',{rate:5})}catch(e){}setTimeout(()=>{w.remove();res()},380)};
+    T.push(setTimeout(()=>{w.classList.add('s1');if(hc)hc.classList.add('go');try{A.sfx('ok');if(A.vib)A.vib(30)}catch(e){}},1000));
+    T.push(setTimeout(()=>{w.classList.add('s2');try{A.sfx('sparkle')}catch(e){}},1900));
+    T.push(setTimeout(()=>{w.classList.add('s3');try{A.sfx('ok')}catch(e){}},2700));
+    T.push(setTimeout(fin,4700));
+    setTimeout(()=>{w.style.pointerEvents='auto';w.addEventListener('pointerdown',fin)},1500)})}
+  const HDX_L=100;G.trialFx={cardUse:cardUse};
   const itemFx=(k,st)=>{if(!k)return 0;const it=G.data.shop.items[k];if(!it||!ST.useItem(k))return 0;ST.bump('item');G.ui.toast(it.ic+' '+it.n+' 사용!');A.sfx('ok');return it.g+(k==='hanky'&&st==='tears'?it.tears:0)};
   T.start=async function(name,history,opts){A.bgm('trial');const R=ST.data&&ST.run;ST.resetRun();const run=ST.run;run.case_name=name;run.history=history;run.opts=opts||null;alive=true;
     const SP=opts&&C.SPECIAL[opts.kind];run.maxc=(SP&&SP.max)||200;run.sec=(SP&&SP.sec)||C.TIMER_SEC;run.mw=SP&&SP.weights;

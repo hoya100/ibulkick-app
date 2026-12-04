@@ -142,3 +142,41 @@ svg.pic *{vector-effect:none}
 .dlg.thought .txt{font-style:italic!important;color:#c8d8ff!important;opacity:.95}.dlg.thought .tag{background:linear-gradient(#6a7ab8,#3a4678)!important;color:#fff!important}
 .dlg.thought:after{background:linear-gradient(rgba(24,26,60,.96),rgba(12,14,36,.98))!important}
 .dlg .rp-h{position:absolute;left:18px;bottom:8px;z-index:3;font:400 13px var(--f-ui2);color:#ffd36a;letter-spacing:.5px;animation:blink 1s steps(2) infinite}
+
+/* ── 증거 카드 제시 연출 ── */
+.hc{position:absolute;left:56%;top:34%;width:19%;aspect-ratio:3/4;z-index:25;border-radius:6px;background:linear-gradient(135deg,#fffbe8,#d8e8ff);border:2px solid #fff;box-shadow:0 0 14px 4px #9fd8ff,0 0 34px 10px #9fd8ff88;transform:rotate(14deg);animation:hcin .5s cubic-bezier(.2,1.5,.4,1) both,hcglow .5s ease-in-out .5s infinite alternate;pointer-events:none}
+.hc i{position:absolute;inset:14%;border-radius:4px;background:linear-gradient(#fff,#bfd6ff);opacity:.7}
+.hc.t-감정{box-shadow:0 0 14px 4px #ff9ec4,0 0 34px 10px #ff9ec488}.hc.t-드립{box-shadow:0 0 14px 4px #ffe066,0 0 34px 10px #ffe06688}
+.hc.go{animation:hcgo .35s ease-in both}
+@keyframes hcin{from{opacity:0;transform:rotate(14deg) translateY(20px) scale(.4)}to{opacity:1;transform:rotate(14deg)}}
+@keyframes hcglow{from{filter:brightness(1)}to{filter:brightness(1.5)}}
+@keyframes hcgo{to{opacity:0;transform:rotate(14deg) scale(1.6);filter:brightness(2.4)}}
+.cc{position:absolute;inset:0;z-index:72;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+.cc-dim{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,#0000 10%,#000d 85%);opacity:0;transition:opacity .35s}
+.cc.s1 .cc-dim{opacity:1}
+.cc-burst{position:absolute;left:50%;top:46%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--cc) 55%,transparent) 0 6deg,#0000 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,#0000 38%);mask:radial-gradient(circle,#000 0,#0000 38%);opacity:0;transform:scale(.3) rotate(0)}
+.cc.s1 .cc-burst{animation:ccburst 3.2s ease-out both}
+@keyframes ccburst{0%{opacity:0;transform:scale(.3) rotate(0)}12%{opacity:1}100%{opacity:.45;transform:scale(1) rotate(40deg)}}
+.cc-card{position:relative;width:min(58%,250px);aspect-ratio:3/4.3;border-radius:16px;padding:7px;background:linear-gradient(145deg,#fff6cf,var(--cc) 40%,#fff3 60%,var(--cc));box-shadow:0 0 0 3px #0d0a20,0 0 40px 6px var(--cc),0 14px 0 #0008;opacity:0;transform:translate(40%,40%) scale(.1) rotate(25deg);transform-style:preserve-3d}
+.cc.s1 .cc-card{animation:cccard .9s cubic-bezier(.2,1.2,.3,1) both}
+@keyframes cccard{0%{opacity:0;transform:translate(40%,40%) scale(.1) rotateY(0) rotate(25deg)}30%{opacity:1}100%{opacity:1;transform:translate(0,0) scale(1) rotateY(720deg) rotate(0)}}
+.cc-in{height:100%;border-radius:11px;background:linear-gradient(#25204a,#120e2a);display:flex;flex-direction:column;padding:9px 10px;gap:6px;border:2px solid #0d0a20;overflow:hidden}
+.cc-top{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 6px;border-radius:6px;background:linear-gradient(#fff2,#fff0);border:2px solid color-mix(in srgb,var(--cc) 70%,#000)}
+.cc-top b{font:400 17px/1.1 var(--f-title);color:#fff;text-shadow:0 2px 0 #000;word-break:keep-all}
+.cc-ty{flex:none;font:400 12px var(--f-title);padding:2px 7px;border-radius:10px;background:var(--cc);color:#1a1030}
+.cc-art{flex:1;min-height:0;border-radius:8px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--cc) 75%,#fff),color-mix(in srgb,var(--cc) 30%,#120e2a) 75%);border:2px solid color-mix(in srgb,var(--cc) 70%,#000);box-shadow:inset 0 0 18px #0008}
+.cc-art svg{width:62%;height:auto;max-height:90%;filter:drop-shadow(0 4px 0 #0006)}
+.cc-tag{font:400 11px var(--f-ui2);color:var(--cc);text-align:center;letter-spacing:.3px}
+.cc-in p{margin:0;padding:6px 8px;border-radius:6px;background:#0007;border:1px solid #fff3;font:500 12px/1.35 'Noto Sans KR',var(--f-ui2);color:#f4f0ff;min-height:3.9em}
+.cc-shine{position:absolute;inset:0;border-radius:16px;overflow:hidden;pointer-events:none}
+.cc-shine:before{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;background:linear-gradient(100deg,#fff0,#fffd,#fff0);transform:skewX(-18deg)}
+.cc.s2 .cc-shine:before{animation:ccshine .8s ease-out both}
+@keyframes ccshine{to{left:130%}}
+.cc-ban{position:absolute;left:0;right:0;top:12%;text-align:center;font:400 38px/1 var(--f-title);color:#fff;letter-spacing:2px;-webkit-text-stroke:2px #1a1030;paint-order:stroke fill;text-shadow:0 0 18px var(--cc),0 5px 0 #000a;opacity:0;transform:scale(2.4)}
+.cc.s2 .cc-ban{animation:ccban .45s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes ccban{to{opacity:1;transform:scale(1)}}
+.cc-fx{position:absolute;left:50%;bottom:17%;transform:translateX(-50%) translateY(14px);padding:7px 20px;border-radius:24px;font:400 20px var(--f-title);color:#1a1030;background:linear-gradient(#fff,var(--cc));border:3px solid #1a1030;box-shadow:0 4px 0 #000a,0 0 22px var(--cc);white-space:nowrap;opacity:0}
+.cc.s3 .cc-fx{animation:ccfx .4s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes ccfx{to{opacity:1;transform:translateX(-50%)}}
+.cc.out{animation:ccout .38s ease-in both}
+@keyframes ccout{to{opacity:0;transform:scale(1.06)}}
