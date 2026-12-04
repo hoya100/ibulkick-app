@@ -97,7 +97,25 @@ G.scene.trial=(function(){
     try{A.sfx(o.sfx||'ok');if(A.vib)A.vib(25)}catch(e){}setTimeout(()=>{w.remove();res()},o.ms||1400)})}
   const itemUse=(k,f)=>{const it=G.data.shop.items[k];return useFx({cls:'item',ic:G.pic('item',k),tag:'🎒 아이템 사용',title:it.n,sub:(f<0?'게이지 '+f:'게이지 +'+f).replace('-','−'),sfx:'ok'})};
   const CARD_TAG={'드립':'웃기는 한 방','감정':'마음을 건드리는 한 줄','사실':'팩트 그 자체'};
-  const cardUse=c=>useFx({cls:'card t-'+c.type,ic:'<span class="uf-em">'+(G.script.CARD_ICON[c.type]||'📜')+'</span>',tag:'📎 증거 카드 제시',title:c.title||c.type+' 카드',sub:c.type+' 카드 · '+(CARD_TAG[c.type]||''),sfx:'sparkle',ms:1600});
+  const CC_ART={
+   '사실':'<svg viewBox="0 0 64 64"><rect x="14" y="8" width="30" height="40" rx="3" fill="#f6f1e2" stroke="#3a2c14" stroke-width="3"/><path d="M20 18h18M20 25h18M20 32h12" stroke="#7a6a48" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="42" r="9" fill="#bfe6ff55" stroke="#2a4a7a" stroke-width="4"/><path d="M49 49l9 9" stroke="#2a4a7a" stroke-width="5" stroke-linecap="round"/></svg>',
+   '감정':'<svg viewBox="0 0 64 64"><path d="M32 54C10 38 6 26 6 19a13 13 0 0 1 26-3 13 13 0 0 1 26 3c0 7-4 19-26 35z" fill="#ff6f9c" stroke="#5a1030" stroke-width="3.5" stroke-linejoin="round"/><path d="M15 20c0-4 3-7 7-7" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".8"/></svg>',
+   '드립':'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="#ffd54a" stroke="#5a3a08" stroke-width="3.5"/><circle cx="23" cy="26" r="3.5" fill="#3a2406"/><circle cx="41" cy="26" r="3.5" fill="#3a2406"/><path d="M17 36c4 12 26 12 30 0z" fill="#fff" stroke="#3a2406" stroke-width="3" stroke-linejoin="round"/><path d="M45 12l8-6M50 18l9-2" stroke="#ff8a3a" stroke-width="3.5" stroke-linecap="round"/></svg>'};
+  const CC_COL={'사실':'#6fc3ff','감정':'#ff7fb0','드립':'#ffd23f'};
+  function cardUse(c){return new Promise(res=>{const st=G.$('stage')||document.body,Sg=G.engine.Stage,F=Sg.figs&&Sg.figs.LAWYER,sl=Sg.slots&&Sg.slots.LAWYER,ty=c.type,g=((G.script.cardSteps(c)[1]||{}).g)||0;
+    const fact=c.fact&&c.fact.length>70?c.fact.slice(0,69)+'…':(c.fact||'');
+    let hc=null;if(sl){hc=G.el('div','hc t-'+ty,'<i></i>',sl)}
+    try{if(F)F.pose({turn:-6,lean:2,tilt:3,la:1,lx:HDX_L-31,ly:186,ra:1,rx:HDX_L-4,ry:104},{rate:5})}catch(e){}
+    try{A.sfx('sparkle')}catch(e){}
+    const w=G.el('div','cc t-'+ty,'<i class="cc-dim"></i><i class="cc-burst"></i><div class="cc-card" style="--cc:'+CC_COL[ty]+'"><div class="cc-in"><div class="cc-top"><b>'+G.esc(c.title||ty+' 카드')+'</b><span class="cc-ty">'+ty+'</span></div><div class="cc-art">'+(CC_ART[ty]||'')+'</div><div class="cc-tag">[ '+ty+' 카드 · '+(CARD_TAG[ty]||'')+' ]</div><p>'+G.esc(fact)+'</p></div><i class="cc-shine"></i></div><div class="cc-ban">증거 제시!</div><div class="cc-fx">'+(g<0?'유죄 게이지 '+String(g).replace('-','−'):'효과 발동')+'</div>',st);
+    w.style.setProperty('--cc',CC_COL[ty]);let done=false;const T=[];
+    const fin=()=>{if(done)return;done=true;T.forEach(clearTimeout);w.classList.add('out');if(hc)hc.remove();try{if(F)F.pose('smug',{rate:5})}catch(e){}setTimeout(()=>{w.remove();res()},380)};
+    T.push(setTimeout(()=>{w.classList.add('s1');if(hc)hc.classList.add('go');try{A.sfx('ok');if(A.vib)A.vib(30)}catch(e){}},1000));
+    T.push(setTimeout(()=>{w.classList.add('s2');try{A.sfx('sparkle')}catch(e){}},1900));
+    T.push(setTimeout(()=>{w.classList.add('s3');try{A.sfx('ok')}catch(e){}},2700));
+    T.push(setTimeout(fin,4700));
+    setTimeout(()=>{w.style.pointerEvents='auto';w.addEventListener('pointerdown',fin)},1500)})}
+  const HDX_L=100;G.trialFx={cardUse:cardUse};
   const itemFx=(k,st)=>{if(!k)return 0;const it=G.data.shop.items[k];if(!it||!ST.useItem(k))return 0;ST.bump('item');G.ui.toast(it.ic+' '+it.n+' 사용!');A.sfx('ok');return it.g+(k==='hanky'&&st==='tears'?it.tears:0)};
   T.start=async function(name,history,opts){A.bgm('trial');const R=ST.data&&ST.run;ST.resetRun();const run=ST.run;run.case_name=name;run.history=history;run.opts=opts||null;alive=true;
     const SP=opts&&C.SPECIAL[opts.kind];run.maxc=(SP&&SP.max)||200;run.sec=(SP&&SP.sec)||C.TIMER_SEC;run.mw=SP&&SP.weights;
