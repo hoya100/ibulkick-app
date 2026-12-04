@@ -221,7 +221,7 @@ G.scene.lobby=(function(){
       res.forEach((r,k)=>setTimeout(()=>{if(!h.isConnected)return;const c=st.querySelectorAll('.pg-c')[k];if(!c)return;c.classList.add('open');const t=resInfo(r).t;A.sfx(t===3?'sparkle':'tap')},250+k*170));
       st.querySelector('#pv_ok').onclick=done;st.querySelector('#pv_again').onclick=()=>{fx.remove();L.pullPlay(id,n)}};
     fx=G.engine.gachaFx.play({tier:hi.t,name:hi.n,kind:KIND[hero.type]||'',icon:hi.ic,sub:hero.dup?'이미 가진 것 · 합의금 +'+hero.coin:hi.sub,tint:hi.tint,isNew,dup:hero.dup?hero.coin:0,onEnd:api=>{
-      const info=hero.dup?'<div class="gfx-info">이미 가진 것! 🪙 '+hero.coin+'로 바뀌었어요.</div>':(isNew?'<div class="gfx-info">🎉 캐릭터 탭 ▸ 장비에서 적용하세요.</div>':'');
+      const info=hero.dup?'<div class="gfx-info">이미 가진 것! 🪙 '+hero.coin+'로 바뀌었어요.</div>':(isNew?'<div class="gfx-info">🎉 캐릭터 탭 ▸ 장비에서 적용하세요.</div>':(hi.sub?'<div class="gfx-info">'+G.esc(hi.sub)+'</div>':''));
       if(n===10)api.acts.innerHTML=info+'<div class="gfx-btns"><button class="pbtn p10" id="gx_all"><b>10장 모두 보기</b></button></div>';
       else api.acts.innerHTML=info+'<div class="gfx-btns"><button class="pbtn p10" id="gx_ok"><b>확인</b></button><button class="pbtn p1" id="gx_again" '+(ST.canPay(again)?'':'disabled')+'><small>한 번 더</small><b>'+costTxt(again)+'</b></button></div>';
       const q=x=>api.acts.querySelector(x);if(q('#gx_all'))q('#gx_all').onclick=gridView;if(q('#gx_ok'))q('#gx_ok').onclick=done;if(q('#gx_again'))q('#gx_again').onclick=()=>{fx.remove();L.pullPlay(id,n)}}})};
