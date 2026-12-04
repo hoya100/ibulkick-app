@@ -127,7 +127,7 @@ svg.pic *{vector-effect:none}
 @keyframes ufcard{0%{opacity:0;transform:translateY(24px) scale(.5)}22%{opacity:1;transform:translateY(0) scale(1.1)}34%{transform:scale(1)}82%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-30px) scale(.96)}}
 
 /* ===== 캐릭터 말풍선 콜아웃(푸흡 / 과열 / 과몰입 / 말 꼬임) + 속마음 대사 ===== */
-.co{--ca:#f2c94c;position:absolute;left:50%;top:-2%;transform:translateX(-50%) rotate(-3deg);z-index:30;display:flex;align-items:center;gap:5px;padding:4px 12px 4px 8px;border-radius:6px;font:400 30px/1 var(--f-title);letter-spacing:1px;white-space:nowrap;pointer-events:none;color:var(--ca);background:rgba(14,11,24,.9);border:3px solid var(--ca);box-shadow:0 0 0 2px #0b0816,0 4px 0 #000a,0 0 18px color-mix(in srgb,var(--ca) 45%,transparent);animation:copop .45s cubic-bezier(.2,1.6,.4,1) both,coshake .16s linear .5s 9}
+.co{--ca:#f2c94c;position:absolute;left:50%;top:-2%;transform:translateX(-50%) rotate(-3deg);z-index:30;display:flex;align-items:center;gap:5px;padding:4px 12px 4px 8px;border-radius:6px;font:400 26px/1 var(--f-title);letter-spacing:0;white-space:nowrap;pointer-events:none;color:var(--ca);background:rgba(14,11,24,.9);border:3px solid var(--ca);box-shadow:0 0 0 2px #0b0816,0 4px 0 #000a,0 0 18px color-mix(in srgb,var(--ca) 45%,transparent);animation:copop .45s cubic-bezier(.2,1.6,.4,1) both,coshake .16s linear .5s 9}
 .co i{display:block;width:28px;height:28px}.co i svg{width:100%;height:100%;display:block}.co b{font-weight:400}
 .co.laugh{--ca:#ff9ec4}.co.heat{--ca:#ff8a4a;animation:copop .45s cubic-bezier(.2,1.6,.4,1) both,coheat .12s linear .5s infinite}
 .co.imm{--ca:#c3a8ff;animation:copop .45s cubic-bezier(.2,1.6,.4,1) both,cofloat 1.6s ease-in-out .5s infinite alternate}
