@@ -606,10 +606,10 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 .tn-rb{margin-top:8px;padding:4px 26px;background:#d41f2c;border:3px solid #000;color:#fff;font:400 clamp(30px,10vw,46px) var(--f-title);letter-spacing:9px;box-shadow:4px 4px 0 #000;transform:rotate(-2deg)}
 .tv-3 .tn-rb{background:#1a1f4a;border:2px solid #9fe8ff;color:#9fe8ff;font-family:var(--f-ui2);letter-spacing:6px;box-shadow:none;transform:none;padding:3px 16px;font-size:clamp(18px,6vw,24px)}
 /* tv2: 한글 정면 */
-.tn-seal{display:none;width:clamp(52px,15vw,68px);aspect-ratio:1;border-radius:50%;align-items:center;justify-content:center;background:radial-gradient(#fff,#cfd6e6);border:4px solid #c9a24d;box-shadow:0 0 0 2px #000,0 0 18px #ffd36a;font:400 clamp(26px,8vw,36px) var(--f-title);color:#1a1f4a}
-.tn-k{display:none;font:400 clamp(92px,29vw,132px)/1 var(--f-title);color:#fff;-webkit-text-stroke:4px #1a1f4a;paint-order:stroke fill;letter-spacing:1px;text-shadow:0 7px 0 #d41f2c,0 11px 0 #000;margin-top:2px}
-.tn-w{display:none;font:400 clamp(50px,16vw,70px)/1 var(--f-title);color:#f2c14e;-webkit-text-stroke:2px #000;paint-order:stroke fill;letter-spacing:30px;margin-right:-30px;text-shadow:0 4px 0 #000}
-.tn-en{display:none;margin-top:8px;padding:2px 14px;background:#1a1f4a;border:2px solid #9fe8ff;font:400 clamp(16px,5vw,21px) var(--f-en);letter-spacing:7px;color:#9fe8ff}
+.tn-seal{display:none;width:clamp(40px,min(15vw,7.4vh),68px);aspect-ratio:1;border-radius:50%;align-items:center;justify-content:center;background:radial-gradient(#fff,#cfd6e6);border:4px solid #c9a24d;box-shadow:0 0 0 2px #000,0 0 18px #ffd36a;font:400 clamp(20px,min(8vw,3.8vh),36px) var(--f-title);color:#1a1f4a}
+.tn-k{display:none;font:400 clamp(64px,min(29vw,13.2vh),132px)/1 var(--f-title);color:#fff;-webkit-text-stroke:4px #1a1f4a;paint-order:stroke fill;letter-spacing:1px;text-shadow:0 7px 0 #d41f2c,0 11px 0 #000;margin-top:2px}
+.tn-w{display:none;font:400 clamp(34px,min(16vw,7.4vh),70px)/1 var(--f-title);color:#f2c14e;-webkit-text-stroke:2px #000;paint-order:stroke fill;letter-spacing:30px;margin-right:-30px;text-shadow:0 4px 0 #000}
+.tn-en{display:none;margin-top:8px;padding:2px 14px;background:#1a1f4a;border:2px solid #9fe8ff;font:400 clamp(13px,min(5vw,2.4vh),21px) var(--f-en);letter-spacing:7px;color:#9fe8ff}
 .tv-2 .tn-seal{display:inline-flex}.tv-2 .tn-k,.tv-2 .tn-w,.tv-2 .tn-en{display:block}.tv-2 .tn-e1,.tv-2 .tn-e2,.tv-2 .tn-rb{display:none}
 .tn-low{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
 .tn-sub{font:400 clamp(17px,5vw,23px) var(--f-ui2);color:#fff;letter-spacing:1px;text-shadow:0 2px 0 #000,2px 2px 0 #000,0 0 10px #000;-webkit-text-stroke:1px #000;paint-order:stroke fill;text-align:center}
