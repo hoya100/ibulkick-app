@@ -5,18 +5,20 @@ G.state=(function(){
     profile:{rep:C.REP_START,trials:0,wins:0,streak:0,records:[],badges:[]},
     settings:{sound:true,bgm:true,vib:true,speed:'보통',shake:true}});
   let S=Object.assign(fresh(),G.store.get(KEY,{}));S.profile=Object.assign(fresh().profile,S.profile||{});S.att=Object.assign({n:0,last:''},S.att||{});S.coin=S.coin||0;S.settings=Object.assign(fresh().settings,S.settings||{});
+  if(!S.welcome){S.welcome=1;if(!S.profile.trials&&!S.coin&&!S.gold){S.coin=C.WELCOME.coin;S.gold=C.WELCOME.gold;S.gift=1}G.store.set(KEY,S)}   /* 가입 선물(새 저장 데이터만): 상점·뽑기를 바로 써 보게 */
   X.data=S;X.run={};            /* run: 한 판 동안만 쓰는 값(변명·대본·게이지…) */
   X.save=()=>G.store.set(KEY,S);
   /* ---- 점진 해금: 재판 횟수(trials)로 기능이 열린다 ---- */
   X.unlocked=k=>!!S.dev||S.profile.trials>=(C.UNLOCK[k]||0);
   X.unlockNeed=k=>S.dev?0:Math.max(0,(C.UNLOCK[k]||0)-S.profile.trials);
+  X.lockMsg=k=>'🔒 '+C.UNLOCK_NAME[k]+'은(는) 재판을 '+X.unlockNeed(k)+'판 더 받으면 열려요!';
   X.readHit=function(st){S.jr=S.jr||{};S.jr[st]=(S.jr[st]||0)+1;X.bump('read')};X.readHits=()=>S.jr||{};
   X.newUnlocks=function(){S.ul=S.ul||{};const keys=Object.keys(C.UNLOCK);
     if(!S.ul_init){keys.forEach(k=>{if(X.unlocked(k))S.ul[k]=1});S.ul_init=1;X.save();return []}
     const out=keys.filter(k=>X.unlocked(k)&&!S.ul[k]);out.forEach(k=>S.ul[k]=1);if(out.length)X.save();return out};
   let tipAt=0;X.tip=function(key,msg){S.tips=S.tips||{};if(S.tips[key])return;S.tips[key]=1;X.save();const now=Date.now(),at=Math.max(now,tipAt);tipAt=at+2800;setTimeout(()=>{try{G.ui.toast(msg,true)}catch(e){}},at-now+400)};
   X.resetRun=()=>{X.run={}};
-  X.resetAll=()=>{const keep=S.story_seen;S=Object.assign(fresh(),{story_seen:keep});X.data=S;X.save()};
+  X.resetAll=()=>{const keep=S.story_seen;S=Object.assign(fresh(),{story_seen:keep,welcome:1});X.data=S;X.save()};
 
   /* ---- 선임비: 10분마다 +1 (앱을 꺼 둔 시간도 계산) ---- */
   X.regen=function(){if(S.fee>=C.FEE_MAX){S.fee_ts=null;return}
@@ -97,7 +99,8 @@ G.state=(function(){
     S.typ=S.typ||{};const tys=G.data.classify(R.history||'');tys.forEach(k=>S.typ[k]=(S.typ[k]||0)+1);res.types=tys;
     if(R.opts){const kd=R.opts.kind;if(kd==='chat')X.bump('fast');else if(kd==='daily'||kd==='night')X.bump(kd)}
     res.fav={};const gv=v.ruling,ups=[];['JUDGE','PROSECUTOR','LAWYER'].forEach(k=>{let n=1;if(k==='LAWYER'&&gv==='NOT_GUILTY')n++;if(k==='PROSECUTOR'&&gv==='GUILTY')n++;if(k==='JUDGE'&&gv==='MITIGATED')n++;if(X.addFav(k,n))ups.push(G.data.names[k].name)});res.favUp=ups;
-    const op=R.opts;if(op){let c=0;if(op.kind==='daily'){if(!X.caseDone()){c=C.CASE_COIN;S.case_done=today()}}else if(op.kind==='night'||op.kind==='chat')c=C.SPECIAL[op.kind].coin;
-      if(c){S.coin=(S.coin||0)+c;res.reward='🪙 합의금 +'+c}else if(op.kind==='daily')res.reward='오늘의 사건 보상은 이미 받았어요'}
+    const op=R.opts;let c=0,note='';if(op){if(op.kind==='daily'){if(!X.caseDone()){c=C.CASE_COIN;S.case_done=today()}else note='오늘의 사건 보상은 이미 받았어요'}else if(op.kind==='night'||op.kind==='chat')c=C.SPECIAL[op.kind].coin}
+    c+=C.TRIAL_COIN[v.ruling]||0;   /* 일반 재판도 합의금을 준다: 상점·뽑기가 처음부터 열려 있으니 재화가 막히지 않게 */
+    if(c){S.coin=(S.coin||0)+c;res.reward='🪙 합의금 +'+c}if(note)res.reward=(res.reward?res.reward+' · ':'')+note
     R.result=res;X.save();return res};
   return X})();

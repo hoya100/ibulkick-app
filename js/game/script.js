@@ -57,7 +57,7 @@ G.script=(function(){
     const n1=String(ex1||'').trim().length,n2=String(ex2||'').trim().length;
     if(n1<10&&n2<10)score=Math.min(score,40);else if(n1<10||n2<10)score=Math.min(score,70);
     const extra=[];const contr=String(data.contradiction).toLowerCase()==='true'||data.contradiction===true;
-    const guilt0=parseInt(ctx.guilt!=null?ctx.guilt:50,10);let shift=Math.round((50-score)*.45);
+    const guilt0=parseInt(ctx.guilt!=null?ctx.guilt:50,10);let shift=Math.round((50-score)*C.VERDICT_K);
     if(ctx.timeout2)shift+=12;
     if(contr){shift+=10;extra.push(['JUDGE','잠깐… 1차 변명과 지금 하신 말씀이 서로 맞지 않는군요. 듣다 보니 머리가 아파서 이마를 좀 박겠습니다…','j_sleep','asleep',''])}
     let lsOk=null;
@@ -65,7 +65,7 @@ G.script=(function(){
       if(lsOk){shift-=30+Math.floor((lss-60)*.3);extra.push(['LAWYER','이게 바로 최후의 한 방이죠! 판을 뒤집었어요, 피고인!','l_cross','smug','S'])}
       else{shift+=6;extra.push(['PROSECUTOR','최후의 변론이라기엔 너무 가볍습니다. 달라지는 건 없어요!','p_slam','angry','F'])}}
     const finalGuilt=ctx.cut?100:G.clamp(guilt0+shift,0,100);score=100-finalGuilt;
-    const ruling=finalGuilt>=100?'GUILTY':(finalGuilt<=30?'NOT_GUILTY':'MITIGATED');
+    const ruling=C.ruling(finalGuilt);
     extra.forEach(([sp,t,ps,ex,c])=>steps.unshift({s:sp,t,c,pose:ps,e:ex}));
     if(Math.random()<.6){const rv={NOT_GUILTY:[['LAWYER','…이겼네요. 그날 못 이긴 한 판, 조금은 갚은 기분이에요.','wistful'],['PROSECUTOR','…흥. 법정에서 감상에 젖는 건 규정 위반입니다. 오늘만 눈감아 드리죠.','soft']],
       MITIGATED:[['PROSECUTOR','…완승은 아니군요. 그날처럼은 안 되던가요, 변호사님.','soft'],['LAWYER','어머, 그날 일은 그만 꺼내요. 오늘은 반쯤 이겼으니까요.','wistful']],

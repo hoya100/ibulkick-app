@@ -8,7 +8,7 @@ G.scene.trial=(function(){
 
   /* ---------- HUD: 게이지 · 타이머 · 메뉴 ---------- */
   function buildHud(){const row=G.el('div','','');row.style.cssText='display:flex;gap:8px;align-items:center;width:100%';
-    const g=G.el('div','gauge','<div class="lab"><span>⚖️ 유죄 게이지 <b class="v">0</b>%<b class="d"></b></span></div><div class="bar"><i class="fill"></i><s class="mark" style="left:'+C.LAST_STAND_AT+'%"></s></div>',row);
+    const g=G.el('div','gauge','<div class="lab"><span>⚖️ 유죄 게이지 <b class="v">0</b>%<b class="d"></b></span></div><div class="bar"><i class="fill"></i><s class="mark ok" style="left:'+C.NOT_GUILTY_MAX+'%"></s><s class="mark bad" style="left:'+C.GUILTY_MIN+'%"></s></div><div class="zones"><span style="width:'+C.NOT_GUILTY_MAX+'%">무죄</span><span style="width:'+(C.GUILTY_MIN-C.NOT_GUILTY_MAX)+'%">감형</span><span style="width:'+(100-C.GUILTY_MIN)+'%">유죄</span></div>',row);
     const hb=G.el('div','hb','<i>💓</i><b>1:30</b>',row);const mb=G.el('button','icon-btn','⚙️',row);mb.onclick=openMenu;
     let cur=0,tgt=0,iv=null;const fill=g.querySelector('.fill'),num=g.querySelector('.v'),dd=g.querySelector('.d');
     gg={el:g,
@@ -35,9 +35,9 @@ G.scene.trial=(function(){
   function excuseSheet(o){return new Promise(res=>{const w=sheetWrap(),stOn=!!o.stances&&ST.unlocked('stance'),defSt=o.defStance||null;
     if(o.hint)G.el('div','hint-bar',o.hint,w);
     const sh=G.el('div','sheet','<h3>'+(stOn?o.title:o.title.replace(' → 태도를 눌러 제출',' → 제출'))+'</h3>',w);
-    /* 판사 읽기: 판사 표정 단서(5판 이후). 단서에 맞는 태도를 고르면 보너스 */
+    /* 판사 읽기: 판사 표정 단서(2판 이후). 단서에 맞는 태도를 고르면 보너스 */
     if(o.mood&&stOn&&ST.unlocked('cast')){ST.tip('read','🔓 새 기능! 판사 읽기 — 판사의 표정을 보고 알맞은 태도를 고르세요.');const JP=G.cfg.JUDGE_PROFILE.JUDGE;G.el('div','read','🔎 <b>판사 읽기</b> '+G.esc(G.data.cast.JUDGE.name)+': '+JP.tells[o.mood],sh)}
-    /* 증거 카드: 변명칸 옆 동그란 버튼(부채꼴 카드) → 누르면 카드 창. 1장 선택해 변명과 함께 제시(3판 이후) */
+    /* 증거 카드: 변명칸 옆 동그란 버튼(부채꼴 카드) → 누르면 카드 창. 1장 선택해 변명과 함께 제시(1판 이후) */
     let picked=null;const allC=o.cards||[];
     if(allC.length&&ST.unlocked('evidence')){ST.tip('evidence','🔓 새 기능! 오른쪽 위 카드 버튼으로 증거 카드를 낼 수 있어요.');
       const fab=G.el('button','cd-fab','<span class="fan"><i></i><i></i><i></i></span><em class="n"></em>',sh);
@@ -130,8 +130,8 @@ G.scene.trial=(function(){
       const r1=await waitScene('p1',G.ai.call('p1',{name:run.case_name,history:run.history}),null);if(!alive)return;
       const c1={name:run.case_name,history:run.history};let p1;try{p1=G.script.normalizePhase1(r1.raw,run.history)}catch(e){console.warn('p1 대본 형식 오류, 예비 대본 사용',e);r1.fallback=true;p1=G.script.normalizePhase1(G.script.fallbackRaw('p1',c1),run.history)}run.p1=p1;run.facts=p1.facts;run.cards=G.script.makeCards(run.facts,p1.cards);run.sug1=G.ai.suggest({name:run.case_name,history:run.history,facts:run.facts,question:p1.question});if(r1.fallback&&C.AI_URL)G.ui.toast('📜 AI 법정이 붐벼서 이번 재판은 ‘준비된 대본’으로 진행됐어요. (선임비는 차감되지 않았습니다)');else ST.spendFee();
       const first=ST.data.profile.trials===0;run.first=first;run.guide=first&&!ST.data.story_seen;
-      if(run.guide&&p1.steps.length>2)p1.steps.splice(2,0,{s:'LAWYER',t:'(작게 속삭이며) 의뢰인님, 첫 재판이시죠? 걱정 마세요. 검사님이 질문하시면 그때 변명하시면 돼요. 위쪽 게이지는 유죄 확률이니까, 100%가 되기 전에 막아 주세요!',c:'',e:'smug',g:0});
-      const end1=G.script.gaugeWalk(p1.steps,run.gs,20,80);run.guilt=end1;run.g0=run.gs;run.ls_used=false;run.cut=false;
+      if(run.guide&&p1.steps.length>2)p1.steps.splice(2,0,{s:'LAWYER',t:'(작게 속삭이며) 의뢰인님, 첫 재판이시죠? 걱정 마세요. 검사님이 질문하시면 그때 변명하시면 돼요. 위쪽 게이지는 유죄 확률이니까, 75%를 넘기 전에 막아 주세요!',c:'',e:'smug',g:0});
+      const end1=G.script.gaugeWalk(p1.steps,run.gs,C.P1_RANGE[0],C.P1_RANGE[1]);run.guilt=end1;run.g0=run.gs;run.ls_used=false;run.cut=false;
       /* 1막 */
       G.ui.hud(hud);gg.set(run.gs,true);tm.hide();await intro();if(!alive)return;G.ui.hud(hud);gg.set(run.gs,true);
       await playActs(p1.steps,{hint:'🚨 태도를 고르고 변명을 제출하세요 ▼'},my);if(!alive)return;

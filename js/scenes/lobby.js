@@ -16,8 +16,8 @@ G.scene.lobby=(function(){
   function intro(id){const I=INTRO[id],sn=ST.data.tabsSeen=ST.data.tabsSeen||{};if(!I||sn[id])return;sn[id]=1;ST.save();
     setTimeout(()=>{const m=G.ui.modal('<h3>'+I[0]+' '+I[1]+'</h3><div class="sub" style="text-align:left">'+I[2]+'<ul style="margin:8px 0 0;padding-left:18px;line-height:1.7">'+I[3].map(x=>'<li>'+x+'</li>').join('')+'</ul></div><div class="acts"><button class="btn main" id="in_ok">알겠어요</button></div>');m.querySelector('#in_ok').onclick=()=>G.ui.closeModal()},250)}
   function nav(active,parent){const n=G.el('nav','nav','',parent);
-    TABS.forEach(([id,ic,t])=>{const lk=id!=='home'&&!ST.unlocked(id),b=G.el('button','nv'+(id===active?' on':'')+(lk?' lk':''),'<span class="ic">'+(lk?'🔒':ic)+'</span><span>'+t+'</span>'+(false?'<i class="dot" style="position:absolute;top:6px;right:22%;width:9px;height:9px;border-radius:50%;background:#e0584f"></i>':''),n);
-      b.onclick=()=>{if(lk){A.sfx('tap');G.ui.toast('🔒 '+G.cfg.UNLOCK_NAME[id]+'은(는) 재판을 '+ST.unlockNeed(id)+'판 더 받으면 열려요!');return}if(id!==active){A.sfx('tap');L.go(id)}}});return n}
+    TABS.forEach(([id,ic,t])=>{const lk=id!=='home'&&!ST.unlocked(id),b=G.el('button','nv'+(id===active?' on':'')+(lk?' lk':''),'<span class="ic">'+(lk?'🔒':ic)+'</span><span>'+t+'</span>'+(!lk&&id!=='home'&&!(ST.data.tabsSeen||{})[id]?'<i class="dot" style="position:absolute;top:6px;right:22%;width:9px;height:9px;border-radius:50%;background:#e0584f"></i>':''),n);
+      b.onclick=()=>{if(lk){A.sfx('tap');G.ui.toast(ST.lockMsg(id));return}if(id!==active){A.sfx('tap');L.go(id)}}});return n}
   /* 전체 화면 페이지: 위 제목줄(◀ 뒤로 · 제목 · 지갑) / 가운데 본문(스크롤) / 아래 탭(선택) */
   function page(title,o){o=o||{};leave();const scr=G.ui.screen('','pg th-'+(o.theme||'plum'));
     const top=G.el('header','pg-top','',scr);
@@ -30,7 +30,7 @@ G.scene.lobby=(function(){
   L.go=function(id){({home:L.show,quest:L.quest,cast:L.cast,chars:L.chars,gear:L.gear,shop:L.shop,dex:L.dex,office:L.office,profile:L.profile,settings:L.settings})[id]()};
 
   /* ================= 홈 ================= */
-  L.show=function(){leave();ST.regen();A.bgm('lobby');setTimeout(()=>{if(G._summon){const so=G._summon;G._summon=null;L.summonModal(so)}const nu=ST.newUnlocks();if(nu.length)G.ui.toast('🔓 새 기능 열림: '+nu.map(k=>G.cfg.UNLOCK_NAME[k]).join(', ')+'!')},700);const scr=G.ui.screen('','lobby');G.scene.office.mount();
+  L.show=function(){leave();ST.regen();A.bgm('lobby');setTimeout(()=>{if(G._summon){const so=G._summon;G._summon=null;L.summonModal(so)}const nu=ST.newUnlocks();if(ST.data.gift){ST.data.gift=0;ST.save();G.ui.toast('🎁 가입 선물! 🪙'+C.WELCOME.coin+' · 🔨'+C.WELCOME.gold+' 지급',true)}if(nu.length)G.ui.toast('🔓 새 기능 열림: '+nu.map(k=>G.cfg.UNLOCK_NAME[k]).join(', ')+'!')},700);const scr=G.ui.screen('','lobby');G.scene.office.mount();
     const p=ST.data.profile,r=C.rankInfo(p.rep),pct=r.next==null?100:Math.round(Math.min((p.rep-r.cur)/(r.next-r.cur),1)*100);
     const top=G.el('div','hm-top','',scr);
     const card=G.el('button','hm-card','<span class="av">'+r.icon+'</span><span class="tx"><b>'+G.esc(ST.data.user_name)+'</b><small>'+G.esc(r.name)+' · 평판 '+p.rep+(p.streak>=2?' 🔥'+p.streak:'')+'</small><i class="bar2"><i style="width:'+pct+'%"></i></i></span>',top);
@@ -40,17 +40,17 @@ G.scene.lobby=(function(){
     const refresh=()=>{wl.innerHTML=wallet();wl.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{A.sfx('tap');L.go(b.dataset.go)});const b=scr.querySelector('#sm_court');if(b)b.classList.toggle('off',ST.data.fee<=0);const d=scr.querySelector('#hm_event .dot');if(d)d.style.display=ST.attCanClaim()?'block':'none';const dq=scr.querySelector('#hm_quest .dot');if(dq)dq.style.display=ST.unlocked('office')&&(ST.achReady()||ST.quests().some(q=>!ST.qGot(q)&&ST.qProg(q)>=q.max))?'block':'none'};
     /* 왼쪽 아이콘 열: 자주 쓰는 보조 기능 */
     const side=G.el('div','hm-side','',scr);
-    [['hm_story','📖','스토리',()=>G.app.story()],['hm_event','🎉','이벤트',()=>L.event()],['hm_quest','📋','퀘스트',()=>{if(!ST.unlocked('office')){G.ui.toast('🔒 퀘스트는 재판을 '+ST.unlockNeed('office')+'판 더 받으면 열려요!');return}L.quest()}]].forEach(([id,ic,t,f])=>{
-      const b=G.el('button','sbtn','<span class="ic">'+ic+'</span><span>'+t+'</span>'+(id==='hm_event'||id==='hm_quest'?'<i class="dot"></i>':''),side);b.id=id;b.onclick=()=>{A.sfx('tap');f()}});
+    [['hm_story','📖','스토리',()=>G.app.story()],['hm_event','🎉','이벤트',()=>L.event()],['hm_quest','📋','퀘스트',()=>{if(!ST.unlocked('office')){G.ui.toast(ST.lockMsg('office'));return}L.quest()}]].forEach(([id,ic,t,f])=>{
+      const lkq=id==='hm_quest'&&!ST.unlocked('office'),b=G.el('button','sbtn'+(lkq?' lock':''),'<span class="ic">'+ic+'</span><span>'+t+'</span>'+(lkq?'<u>🔒</u>':(id==='hm_event'||id==='hm_quest'?'<i class="dot"></i>':'')),side);b.id=id;b.onclick=()=>{A.sfx('tap');f()}});
     const bot=G.el('div','hm-bottom','',scr);
     /* ▶ 게임 시작 → 반투명 검정 가로창(콘텐츠 메뉴)이 열린다. 새 콘텐츠는 MENU 에 한 줄만 추가하면 같은 모양(세로 직사각형)으로 가로로 나란히 붙는다. */
     const start=G.el('button','btn main big start-btn','▶ 게임 시작',bot);
     const menu=G.el('div','start-menu','',bot);menu.style.display='none';
     const MENU=[['court','⚖️','소장<br>접수',()=>{if(ST.data.fee<=0){G.ui.toast('💸 선임비가 바닥났어요! 상점에서 충전할 수 있어요.');A.sfx('no');return}A.sfx('ok');L.input()}],
-      ['daily','📰','오늘의<br>사건',()=>{if(!ST.unlocked('daily')){A.sfx('no');G.ui.toast('🔒 재판 '+ST.unlockNeed('daily')+'판 더 하면 열려요');return}A.sfx('ok');L.daily()}],
-      ['special','🌙','특별<br>법정',()=>{if(!ST.unlocked('daily')){A.sfx('no');G.ui.toast('🔒 재판 '+ST.unlockNeed('daily')+'판 더 하면 열려요');return}A.sfx('ok');L.special()}],
+      ['daily','📰','오늘의<br>사건',()=>{if(!ST.unlocked('daily')){A.sfx('no');G.ui.toast(ST.lockMsg('daily'));return}A.sfx('ok');L.daily()}],
+      ['special','🌙','특별<br>법정',()=>{if(!ST.unlocked('daily')){A.sfx('no');G.ui.toast(ST.lockMsg('daily'));return}A.sfx('ok');L.special()}],
       ['rank','🏆','랭킹<br><small>출시 후</small>',null],['chal','🎲','도전 모드<br><small>출시 후</small>',null]];
-    MENU.forEach(([id,ic,t,f])=>{const b=G.el('button','sm-it'+(f?'':' lock'),'<span class="ic">'+ic+'</span><span class="tt">'+t+'</span>'+(f?'':'<u>🔒</u>'),menu);b.id='sm_'+id;b.onclick=()=>{if(f)f();else{A.sfx('no');G.ui.toast('앱 출시 후 열려요!')}}});
+    MENU.forEach(([id,ic,t,f])=>{const lkd=f&&(id==='daily'||id==='special')&&!ST.unlocked('daily'),b=G.el('button','sm-it'+(f&&!lkd?'':' lock'),'<span class="ic">'+ic+'</span><span class="tt">'+t+'</span>'+(f&&!lkd?'':'<u>🔒</u>'),menu);b.id='sm_'+id;b.onclick=()=>{if(f)f();else{A.sfx('no');G.ui.toast('앱 출시 후 열려요!')}}});
     const cl=G.el('button','sm-it close','<span class="ic">✕</span><span class="tt">닫기</span>',menu);
     const openM=o=>{menu.style.display=o?'flex':'none';start.style.display=o?'none':'';if(o)menu.scrollLeft=0};
     start.onclick=()=>{A.sfx('tap');openM(true)};cl.onclick=()=>{A.sfx('tap');openM(false)};
@@ -114,7 +114,7 @@ G.scene.lobby=(function(){
         o.querySelector('#sm_cp').onclick=()=>{try{navigator.clipboard.writeText(url).then(()=>G.ui.toast('📋 링크를 복사했어요'),()=>{o.querySelector('input').select();G.ui.toast('링크를 길게 눌러 복사하세요')})}catch(e){o.querySelector('input').select();G.ui.toast('링크를 길게 눌러 복사하세요')}};
         o.querySelector('#sm_sh').onclick=()=>{if(navigator.share)navigator.share({title:'이불킥 법정 소환장',text:ST.data.user_name+'님이 당신을 소환했어요!',url:url}).catch(()=>{});else o.querySelector('#sm_cp').click()}}}
     else{const info={case:['📰 오늘의 사건','',''],season:['🎃 시즌 이벤트','한정 스토리, 한정 캐릭터, 한정 법정 배경이 열리는 기간 이벤트예요.','이벤트 때 공개'],summon:['📨 소환장','','']}[sel];
-      const lockTxt=(sel==='case'||sel==='summon')?'🔒<br>재판 '+C.UNLOCK.daily+'회부터 열려요.':'🔒<br>'+info[1]+'<br><b style="color:#ffd98a">'+info[2]+'</b>';
+      const lockTxt=(sel==='case'||sel==='summon')?'🔒<br>재판을 '+ST.unlockNeed('daily')+'판 더 받으면 열려요.':'🔒<br>'+info[1]+'<br><b style="color:#ffd98a">'+info[2]+'</b>';
       m.innerHTML='<h2>'+info[0]+'</h2><div class="empty" style="padding:28px 0">'+lockTxt+'</div>'}};
 
   /* ================= 프로필 (홈 → 프로필, ◀ 로 복귀) ================= */
