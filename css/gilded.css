@@ -103,3 +103,19 @@ svg.pic *{vector-effect:none}
 @keyframes dupfly{0%{opacity:0;transform:translate(-50%,0) scale(.4)}25%{opacity:1;transform:translate(-50%,-1.2em) scale(1.15)}70%{opacity:1;transform:translate(-50%,-2.4em) scale(1)}100%{opacity:0;transform:translate(-50%,-6em) scale(.8)}}
 .ft-art.has-sub .ft-med{transform:translateY(-1.1em) scale(.84)}
 .ft-art.has-sub .ft-sub{bottom:.55em}
+
+/* 카드 받침대 + 궤도 반짝이 */
+.ft-ped{position:absolute;left:50%;bottom:3.4em;width:17em;height:3.4em;margin-left:-8.5em;border-radius:50%;background:radial-gradient(ellipse at 50% 38%,#fffc,var(--tc,#ffd36a) 38%,transparent 72%);opacity:.85;z-index:0;filter:saturate(1.2)}
+.ft-ped:after{content:"";position:absolute;inset:.5em 1.2em;border-radius:50%;border:.2em solid var(--tc,#ffd36a);box-shadow:0 0 .8em var(--tc,#ffd36a),inset 0 0 .8em var(--tc,#ffd36a);opacity:.9}
+.ft-art.has-sub .ft-ped{bottom:2em}
+.ft-orb{position:absolute;left:50%;top:44%;width:0;height:0;z-index:2;animation:ftorb 9s linear infinite;pointer-events:none}
+.ft-orb b{position:absolute;left:-.5em;top:-.5em;font-size:1.7em;line-height:1;color:#fff;text-shadow:0 0 .5em var(--tc,#ffd36a);font-weight:400}
+.ft-orb b:nth-child(1){transform:rotate(0) translateY(-9.4em)}.ft-orb b:nth-child(2){transform:rotate(90deg) translateY(-9.4em) rotate(-90deg)}.ft-orb b:nth-child(3){transform:rotate(180deg) translateY(-9.4em) rotate(-180deg)}.ft-orb b:nth-child(4){transform:rotate(270deg) translateY(-9.4em) rotate(-270deg)}
+@keyframes ftorb{to{transform:rotate(360deg)}}
+.t1 .ft-orb,.gfx.t1 .ft-orb{display:none}
+/* 조명 미리보기(법정 미니어처) */
+.th-prev{position:relative;width:100%;height:50px;border-radius:9px;overflow:hidden;border:2px solid #0d0a20;background:linear-gradient(#2a2650,#0f0c24);margin-bottom:2px}
+.th-prev:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 20%,var(--tint),transparent 85%),linear-gradient(var(--tint),transparent 70%);opacity:.9;mix-blend-mode:screen}
+.th-dk{position:absolute;left:30%;right:30%;top:12px;height:12px;border-radius:3px 3px 0 0;background:linear-gradient(#6a4a2a,#3a2410)}
+.th-bn{position:absolute;left:8%;right:8%;bottom:0;height:12px;border-radius:5px 5px 0 0;background:linear-gradient(#4a3418,#2a1c0c)}
+.th-pl{position:absolute;left:46%;top:2px;width:8%;height:10px;border-radius:50%;background:#e8c8a0;opacity:.85}
