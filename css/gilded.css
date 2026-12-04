@@ -344,3 +344,33 @@ svg.pic *{vector-effect:none}
 .fs{filter:none!important}
 .pg-top h1{letter-spacing:1px!important;padding:4px 10px 5px!important}
 .pg-top .chip{padding:5px 8px}
+/* design-pass 8 (QA): 출시 예고 카드도 먹색·황동 톤으로 */
+.up-sec{border-top:1px solid var(--dp-line)}
+.up-note{color:var(--dp-dim)}
+.up-card{background:var(--dp-s1);border:1px dashed var(--dp-line);border-radius:4px;color:var(--dp-text)}
+.up-sil{background:var(--dp-s2);border-radius:3px}
+.up-sil svg g{fill:#0e0c09}.up-sil svg text{fill:var(--dp-brass)}
+.up-role,.up-card em{color:var(--dp-brass)}
+.up-card em{border:1px solid var(--dp-line);border-radius:2px}
+.up-card small{color:var(--dp-dim)}
+/* 아이템 사용 알림·증거 카드 컷인: 남색·보라 면과 번쩍이는 글로우를 걷고 잉크·황동으로 */
+.usefx{--ufc:var(--dp-brass)!important}
+.usefx.card{--ufc:var(--dp-brass)!important}
+.uf-fl{background:radial-gradient(circle at 50% 46%,rgba(201,165,92,.16),transparent 60%)}
+.uf-card{background:var(--dp-s1)!important;border:1px solid var(--dp-brass)!important;border-radius:4px!important;box-shadow:0 10px 24px #000b!important}
+.uf-card:before{display:none}
+.uf-ic{background:var(--dp-s2)!important;border:1.5px solid var(--dp-brass)!important;box-shadow:none!important}
+.uf-tx small{color:var(--dp-brass)!important}
+.uf-tx b{color:var(--dp-text)!important;text-shadow:none!important}
+.uf-tx em{color:var(--dp-dim)!important}
+.cc-card{border-radius:6px;box-shadow:0 0 0 2px #0e0c09,0 14px 0 #0008}
+.cc-in{background:linear-gradient(#26221a,#14120e);border:2px solid #0e0c09;border-radius:3px}
+.cc-top{background:none;border-radius:3px}
+.cc-top b,.cc-ban{text-shadow:none}
+.cc-ban{-webkit-text-stroke:2px #0e0c09}
+.cc-fx{color:#1a1409;background:var(--dp-paper);border:2px solid #0e0c09;border-radius:3px;box-shadow:0 4px 0 #000a}
+.cc-in p{color:var(--dp-text)}
+.sheet h3{word-break:keep-all;text-wrap:balance}
+/* .usefx.item 은 상점 카드(.item) 규칙과 클래스가 겹쳐 화면 전체가 불투명 먹색이 되던 문제 */
+.usefx.item,.usefx.card{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.vrow span{word-break:keep-all;overflow-wrap:break-word}

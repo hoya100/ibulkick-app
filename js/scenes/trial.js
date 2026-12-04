@@ -210,7 +210,7 @@ G.scene.trial=(function(){
     const hint=G.el('div','rp-h','▼ 탭하면 변명을 시작해요',n);n.classList.add('await');n.addEventListener('click',on);b=setTimeout(()=>ok=true,900);a=setTimeout(fin,ms)})}
   const KEYS={JUDGE:'J',PROSECUTOR:'P',LAWYER:'L'};
 
-  /* ---------- 최후의 변론 이벤트: 게이지 90% 이상 → 판사가 법봉을 슬로모션으로 내려친다. 그 전에 버튼을 누르면 변론 기회 ---------- */
+  /* ---------- 최후의 변론 이벤트: 게이지 LAST_STAND_AT(70%) 이상 → 판사가 법봉을 슬로모션으로 내려친다. 그 전에 버튼을 누르면 변론 기회 ---------- */
   let lsResult=null;
   function lsEvent(){return new Promise(res=>{const s=S(),d=D(),run=ST.run,avail=!run.ls_used,evT=[];d.clearCombo();const later=(f,ms)=>evT.push(setTimeout(f,ms));let picked=false,btn=null;
     d.look('JGAV');s.stageEl.classList.add('slowmo');const v=G.$('vig');v.style.transition='opacity 1.2s';v.style.opacity=.55;
