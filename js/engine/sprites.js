@@ -565,7 +565,7 @@ function hdBust(el,key){const F=hdBuildFigure(key),cvs=document.createElement('c
  const sd=F.style,CXo=13,CYo=3,SLx=HDX-sd.shoulder_dx,SRx=HDX+sd.shoulder_dx,SYo=sd.shoulder_y,JD=(F.key==='JUDGE'),L1=JD?41:46,L2=JD?37:41,REST={L:[SLx-4,SYo+64],R:[SRx+4,SYo+64]};
  const NUM=['lx','ly','rx','ry','tilt','lean','ty','turn','desk','docs','gv','gon','pl','pa','doze','jit','burst','sh'];
  const base0=()=>Object.assign({},HD_BASE_POSE,{lx:REST.L[0],ly:REST.L[1],rx:REST.R[0],ry:REST.R[1],burst:0});
- const cur=base0(),tgt=base0();let armL=false,armR=false,laT=false,raT=false,rate=9,t=0,raf=0,lastTs=0,lastDraw=0,hl=[0,0],hr=[0,0],talk=null;
+ let hcard=null;const cur=base0(),tgt=base0();let armL=false,armR=false,laT=false,raT=false,rate=9,t=0,raf=0,lastTs=0,lastDraw=0,hl=[0,0],hr=[0,0],talk=null;
  function ik2(S,T){const dx=T[0]-S[0],dy=T[1]-S[1],d=Math.hypot(dx,dy),maxd=L1+L2-.6,mind=Math.abs(L1-L2)+2,reach=Math.max(mind,Math.min(maxd,d)),base=Math.atan2(dy,dx),cb=(L1*L1+reach*reach-L2*L2)/(2*L1*reach),b=Math.acos(Math.max(-1,Math.min(1,cb)));
   const c=[base+b,base-b].map(a=>({ey:S[1]+L1*Math.sin(a),ex:S[0]+L1*Math.cos(a)})).sort((p,q)=>{const sd=S[0]<HDX?-1:1,cr=(S[0]<HDX)===(T[0]>HDX)&&Math.abs(T[0]-HDX)<34,sc=o=>(JD||!cr)?(sd*(o.ex-S[0])+.5*(o.ey-S[1])):(sd*(o.ex-S[0])*.25+1.4*(o.ey-S[1]));return sc(q)-sc(p)})[0];return {ex:c.ex,ey:c.ey,hx:S[0]+reach*Math.cos(base),hy:S[1]+reach*Math.sin(base)}}
  const rgb=c=>'rgb('+c[0]+','+c[1]+','+c[2]+')',SK=F.R.skin;
@@ -573,6 +573,10 @@ function hdBust(el,key){const F=hdBuildFigure(key),cvs=document.createElement('c
   if(cur.docs>.02){hdPileDraw(c,18,40,64*cur.docs,3);hdPileDraw(c,116,40,52*cur.docs,11)}
   if(cur.desk>.02){const top=Math.round(200-cur.desk*46),K=F.key==='PROSECUTOR'?['#3a0f0c','#a8402c','#e58a62','#7a2a1d']:['#2a1608','#8f5a30','#e0a86e','#6f4222'];c.fillStyle=K[0];c.fillRect(-2,top-2,180,206-top);c.fillStyle=K[1];c.fillRect(-2,top,180,206-top);c.fillStyle=K[2];c.fillRect(-2,top,180,3);c.fillStyle=K[3];c.fillRect(-2,top+16,180,2)}
   if(cur.gon>.5){const x=hr[0]-(CXo+Math.round(cur.sh)),y=hr[1]-CYo;c.save();c.translate(x,y);c.rotate(cur.gv*Math.PI/180);hdGavelDraw(c);c.restore()}
+  if(hcard&&armR){const x=hr[0]-(CXo+Math.round(cur.sh)),y=hr[1]-CYo,K=hcard,pu=.5+.5*Math.sin(t*9),gl=K[1];c.save();c.translate(x+1,y-16);c.rotate(.14);c.scale(1.3,1.3);if(K[3]==='item'){for(let i=3;i>=1;i--){c.globalAlpha=.10+.05*pu;c.fillStyle=gl;c.fillRect(-7-i*2,-7-i*2,14+i*4,14+i*4)}c.globalAlpha=1;hdRect(c,-7,-7,14,14,'#2a1608');hdRect(c,-6,-6,12,12,gl);hdRect(c,-6,-6,12,3,'#fff8');hdRect(c,-1,-6,2,12,'#c0392b');hdRect(c,-6,-1,12,2,'#c0392b');c.restore();hdRect(c,x-3,y-4,6,5,rgb(SK.base));return}
+   for(let i=3;i>=1;i--){c.globalAlpha=.10+.05*pu;c.fillStyle=gl;c.fillRect(-8-i*2,-11-i*2,16+i*4,22+i*4)}c.globalAlpha=1;
+   hdRect(c,-8,-11,16,22,'#0d0a20');hdRect(c,-7,-10,14,20,gl);hdRect(c,-6,-9,12,18,'#2a2250');hdRect(c,-5,-8,10,2,'#fff');hdRect(c,-5,-5,10,8,K[2]);hdRect(c,-4,-4,8,6,'#fff6');hdRect(c,-5,5,10,1,'#fff9');hdRect(c,-5,7,7,1,'#fff6');
+   c.restore();hdRect(c,x-3,y-4,6,5,rgb(SK.base));hdRect(c,x-3,y-4,6,1,rgb(SK.shadow||SK.base))}
   if(F.poseName==='sip'&&armR){const x=hr[0]-(CXo+Math.round(cur.sh)),y=hr[1]-CYo;hdMugDraw(c,x,y,t)}
   if((F.poseName==='watch'||F.poseName==='tap')&&armR){const x=hr[0]-(CXo+Math.round(cur.sh)),y=hr[1]-CYo;hdWatchDraw(c,x,y)}
  if(cur.pl>.5){const x=hl[0]-(CXo+Math.round(cur.sh)),y=hl[1]-CYo,a=cur.pa*Math.PI/180,len=17;c.lineCap='round';c.strokeStyle='#2a1020';c.lineWidth=6;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);c.stroke();c.strokeStyle=rgb(SK.base);c.lineWidth=3.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);c.stroke()}
@@ -611,7 +615,7 @@ function hdBust(el,key){const F=hdBuildFigure(key),cvs=document.createElement('c
   if(named||('la' in P))laT=!!P.la;if(named||('ra' in P))raT=!!P.ra;if(o.over)Object.assign(tgt,o.over);
   rate=o.rate||9;if(P.burst)cur.burst=P.burst;tgt.burst=0;if(named)F.poseName=p;
   if(o.snap){for(const n of NUM)cur[n]=tgt[n];if(laT)armL=true;if(raT)armR=true;cur.burst=P.burst||0}kick()};
- let jt=0;F.setJit=v=>{tgt.jit=Math.min(v,.4);clearTimeout(jt);if(v>0)jt=setTimeout(()=>{tgt.jit=0;kick()},1300);kick()};
+ F.holdCard=function(k){hcard=k||null;kick()};let jt=0;F.setJit=v=>{tgt.jit=Math.min(v,.4);clearTimeout(jt);if(v>0)jt=setTimeout(()=>{tgt.jit=0;kick()},1300);kick()};
  draw();
  F.setTalking=on=>{if(on&&!talk){let o=false;talk=setInterval(()=>{o=!o;F.state.mouth=o?'open':(F.state.baseMouth||F.defaultMouth);draw()},220)}else if(!on&&talk){clearInterval(talk);talk=null;F.state.mouth=F.state.baseMouth||F.defaultMouth;draw()}};F.redraw=draw;return F}
 
