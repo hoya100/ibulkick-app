@@ -18,14 +18,12 @@ G.scene.office=(function(){
   O.mount=function(){
     O.stop();const cine=G.$('cine');cine.innerHTML='';
     host=G.el('div','office','',cine);host.style.cssText='position:absolute;inset:0;pointer-events:auto';
-    host.innerHTML='<canvas id="o_bg"></canvas><div id="o_papers"></div><div id="o_sign"></div>'
+    host.innerHTML='<canvas id="o_bg"></canvas><div id="o_sign"></div>'
       +'<div id="o_cw"><canvas id="o_fig"></canvas><svg id="o_desk" viewBox="0 0 200 160" shape-rendering="crispEdges"></svg><div id="o_bubble"></div></div>'
       +'<div id="o_vig"></div>';
     const cast=G.data.cast.LAWYER,desk=$('o_desk');
     const h=new Date().getHours(),DAY=h>=6&&h<19;mode=DAY?'day':'night';host.className='office '+mode;
     $('o_sign').innerHTML='🏛️ '+G.esc(cast.name)+' 법률사무소 · <b>영업 중</b>';
-    /* 떨어지는 종이 */
-    for(let i=0;i<12;i++){const e=G.el('div','o-paper','',$('o_papers'));e.style.left=(Math.random()*96)+'%';e.style.setProperty('--fd',(11+Math.random()*9)+'s');e.style.setProperty('--fl',(-Math.random()*16)+'s')}
     /* 인물(픽셀 도화지) + 책상·노트북·머그잔(SVG) */
     const hdF=hdBuildFigure('LAWYER'),cv=$('o_fig');cv.width=200;cv.height=160;const hdCtx=cv.getContext('2d');hdCtx.imageSmoothingEnabled=false;
     const gDesk=E('g',{},desk),gMugDesk=E('g',{},desk),gMugHand=E('g',{},desk);
