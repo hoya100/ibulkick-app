@@ -91,3 +91,15 @@ svg.pic *{vector-effect:none}
 .pz-ic{position:relative;z-index:1}
 .fc-ic svg.pic{width:.84em;height:.84em;stroke:none!important}
 .pb-rate{display:flex;justify-content:center;gap:6px;margin:2px 0 6px;font:400 12px var(--f-ui2)}.pb-rate span{padding:2px 8px;border-radius:9px;background:#0007;border:1.5px solid #fff3;display:inline-flex;align-items:center;gap:2px}.pb-rate .fs{width:.9em;height:.9em}.pb-rate .t3{color:#ffd36a}.pb-rate .t2{color:#cdb4ff}.pb-rate .t1{color:#bfe4ff}
+
+/* ===== 카드 앞면 보강: 효과 한 줄·조명 색·중복 환산 ===== */
+.ft-sub{position:absolute;left:0;right:0;bottom:.9em;text-align:center;font:400 calc(var(--s)*10px*1.5) var(--f-ui2);font-style:normal;color:#fff;text-shadow:0 .1em 0 #000,0 0 .5em #0008;z-index:4;padding:0 .6em;line-height:1.15}
+.ft-art:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,var(--tint,transparent),transparent 72%);z-index:0;pointer-events:none;mix-blend-mode:normal;opacity:1}
+.ft-art:before{filter:saturate(2.4)}
+.pg-ic{position:relative}.pg-ic:before{content:"";position:absolute;inset:-6px;border-radius:50%;background:radial-gradient(circle,var(--tint,transparent),transparent 70%);z-index:-1;filter:saturate(2.4)}
+.pg-dup{display:block;text-decoration:none;font:400 10px var(--f-ui2);color:#7a4a08;margin-top:1px}
+.fc-dup{position:absolute;left:50%;top:48%;display:flex;align-items:center;gap:.3em;z-index:12;pointer-events:none;font:400 calc(var(--s)*10px*3) var(--f-title);color:#ffe46a;text-shadow:0 .1em 0 #000,0 0 .5em #000;transform:translateX(-50%);animation:dupfly 1.6s cubic-bezier(.2,.8,.3,1) .3s both}
+.fc-dup svg{width:1.4em;height:1.4em}
+@keyframes dupfly{0%{opacity:0;transform:translate(-50%,0) scale(.4)}25%{opacity:1;transform:translate(-50%,-1.2em) scale(1.15)}70%{opacity:1;transform:translate(-50%,-2.4em) scale(1)}100%{opacity:0;transform:translate(-50%,-6em) scale(.8)}}
+.ft-art.has-sub .ft-med{transform:translateY(-1.1em) scale(.84)}
+.ft-art.has-sub .ft-sub{bottom:.55em}

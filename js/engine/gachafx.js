@@ -18,13 +18,13 @@ G.engine.gachaFx=(function(){
     const tier=opts.tier||1,TT=TM[tier],col0=TCOL[tier],reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
     const tw=TT.warp,tf=tw,tr=tw+TT.flash,th=tr+TT.rise,tfl=th+TT.hold,te=tfl+TT.flip,tdone=te+1.0;
     const tg=tier===3?th+.85:0;let K=KK[tier],col=col0;
-    const host=document.createElement('div');host.className='gfx t'+tier+(tier===3?' fake':'');
+    const host=document.createElement('div');host.className='gfx t'+tier+(tier===3?' fake':'');if(opts.tint)host.style.setProperty('--tint',opts.tint);
     const SPK=['w1','w2','w3','w4','w5','w6'].map(c=>'<b class="tw '+c+'">✦</b>').join('');
     const CORN=[1,2,3,4].map(c=>'<i class="cn c'+c+'"></i>').join('');
     const LAUR=side=>'<svg class="bn-lr '+side+'" viewBox="0 0 60 40">'+Array.from({length:7},(_,i)=>'<ellipse cx="'+(8+i*7.4)+'" cy="'+(30-Math.sin(i/6*1.4)*20)+'" rx="7" ry="3" transform="rotate('+(-70+i*10)+' '+(8+i*7.4)+' '+(30-Math.sin(i/6*1.4)*20)+')" fill="currentColor"/>').join('')+'<path d="M2 36Q30 36 56 8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
     host.innerHTML='<canvas></canvas><div class="fc"><div class="fc-in"><i class="fc-e e1"></i><i class="fc-e e2"></i><i class="fc-e e3"></i>'
       +'<div class="fc-b"><div class="fr"><div class="pn bk-pn"><i class="bk-pat"></i><i class="bk-glow"></i><i class="bk-ring r1"></i><i class="bk-ring r2"></i>'+BACK+'<em class="bk-t">JUSTICE</em><em class="bk-b">이불킥 법정</em><i class="fc-foil"></i><i class="fc-sh"></i></div>'+CORN+'</div></div>'
-      +'<div class="fc-f"><div class="fr"><div class="ft-st"><span>'+STR(tier)+'</span></div><div class="pn ft-art"><i class="fc-rays"></i><i class="fc-halo"></i><i class="ft-floor"></i><div class="ft-med"><i class="ft-ring"></i><i class="ft-ring r2"></i><div class="fc-ic">'+opts.icon+'</div></div>'+SPK+'<i class="fc-foil"></i></div><div class="ft-nm"><span>'+(opts.kind||'')+'</span></div>'+CORN+'<i class="fc-holo"></i><i class="fc-sh"></i></div></div></div>'+(opts.isNew?'<b class="fc-new">NEW!</b>':'')+'<i class="fc-cr"></i></div>'
+      +'<div class="fc-f"><div class="fr"><div class="ft-st"><span>'+STR(tier)+'</span></div><div class="pn ft-art'+(opts.sub?' has-sub':'')+'"><i class="fc-rays"></i><i class="fc-halo"></i><i class="ft-floor"></i><div class="ft-med"><i class="ft-ring"></i><i class="ft-ring r2"></i><div class="fc-ic">'+opts.icon+'</div></div>'+SPK+(opts.sub?'<em class="ft-sub">'+opts.sub+'</em>':'')+'<i class="fc-foil"></i></div><div class="ft-nm"><span>'+(opts.kind||'')+'</span></div>'+CORN+'<i class="fc-holo"></i><i class="fc-sh"></i></div></div></div>'+(opts.isNew?'<b class="fc-new">NEW!</b>':'')+'<i class="fc-cr"></i></div>'
       +'<div class="gfx-ban">'+LAUR('l')+'<i class="bn-ln l"></i><div class="bn-plate"><div class="bn-in"><em>'+STR(tier)+'</em><span>'+opts.name+'</span></div></div><i class="bn-ln r"></i>'+LAUR('r')+'</div><div class="gfx-acts"></div><div class="gfx-skip">화면을 누르면 건너뛰기</div>';
     (opts.host||document.body).appendChild(host);
     const cv=host.querySelector('canvas'),x=cv.getContext('2d'),fc=host.querySelector('.fc'),fin=host.querySelector('.fc-in'),ban=host.querySelector('.gfx-ban'),acts=host.querySelector('.gfx-acts');
@@ -118,7 +118,7 @@ G.engine.gachaFx=(function(){
       if(!reduce&&t<te+1){if(lastN){const dt=now-lastN;slow=dt>24?slow+1:Math.max(0,slow-.25);if(slow>14&&QM>.8){QM=Math.max(.75,QM-.25);slow=0;size()}}lastN=now}
       if(t>=tr&&!fired.back){fired.back=1;G.audio&&0;try{G.audio.sfx('tap')}catch(e){}}
       if(t>=tfl&&!fired.flip){fired.flip=1;try{G.audio.sfx('whoosh')}catch(e){}}
-      if(t>=te&&!fired.rev){fired.rev=1;try{G.audio.sfx(tier===3?'sparkle':'ok');tier===3&&G.audio.fanfare();G.audio.vib(tier===3?[40,30,80]:20)}catch(e){}host.classList.add('revealed')}
+      if(t>=te&&!fired.rev){fired.rev=1;try{G.audio.sfx(tier===3?'sparkle':'ok');tier===3&&G.audio.fanfare();G.audio.vib(tier===3?[40,30,80]:20)}catch(e){}host.classList.add('revealed');if(opts.dup){const d=document.createElement('div');d.className='fc-dup';d.innerHTML=G.pic('coin',0,opts.dup)+'<b>+'+opts.dup+'</b>';fc.appendChild(d)}}
       if(t>=te+.25&&!fired.ban){fired.ban=1;ban.classList.add('on')}
       if(t>=tdone&&!done){done=true;host.classList.add('done');opts.onEnd&&opts.onEnd(api)}
       raf=requestAnimationFrame(tick)}

@@ -178,9 +178,9 @@ G.scene.lobby=(function(){
   const entryInfo=e=>{const SH=G.data.shop;if(e[0]==='item'){const i=SH.items[e[1]];return{ic:G.pic('item',e[1]),n:i.n,t:1,cat:'item'}}if(e[0]==='asst'){const i=SH.asst[e[1]];return{ic:G.pic('asst',e[1]),n:'조수 '+i.n,t:3,fx:i.fx,own:ST.own('asst',e[1]),cat:'asst'+e[1]}}
     if(e[0]==='theme'){const i=SH.themes[e[1]];return{ic:G.pic('theme',e[1]),n:i.n,t:2,own:ST.own('themes',e[1]),cat:'theme'}}if(e[0]==='rand3')return{ic:G.pic('rand3'),n:'아이템 3개 묶음',t:2,cat:'rand3'};
     if(e[0]==='gold')return{ic:G.pic('gold'),n:'망치 +'+e[1],t:2,cat:'gold'};return{ic:G.pic('coin',0,e[1]),n:'합의금 +'+e[1],t:e[1]>=200?2:1,cat:'coin'+(e[1]>=200?'2':'1')}};
-  const resInfo=r=>{const SH=G.data.shop;if(r.type==='item')return{ic:G.pic('item',r.key),n:SH.items[r.key].n,t:1};if(r.type==='item3')return{ic:G.pic('item3',r.key),n:SH.items[r.key].n+' ×3',t:2};
-    if(r.type==='asst')return{ic:G.pic('asst',r.key),n:'조수 '+SH.asst[r.key].n,t:3};if(r.type==='theme')return{ic:G.pic('theme',r.key),n:SH.themes[r.key].n,t:2};
-    if(r.type==='gold')return{ic:G.pic('gold'),n:'망치 +'+r.gold,t:2};return{ic:G.pic('coin',0,r.coin),n:'합의금 +'+r.coin,t:r.coin>=200?2:1}};
+  const resInfo=r=>{const SH=G.data.shop;if(r.type==='item')return{ic:G.pic('item',r.key),n:SH.items[r.key].n,t:1,sub:SH.items[r.key].fx.split(' · ')[0]};if(r.type==='item3')return{ic:G.pic('item3',r.key),n:SH.items[r.key].n+' ×3',t:2,sub:'3개 한꺼번에 획득'};
+    if(r.type==='asst')return{ic:G.pic('asst',r.key),n:'조수 '+SH.asst[r.key].n,t:3,sub:SH.asst[r.key].fx};if(r.type==='theme')return{ic:G.pic('theme',r.key),n:SH.themes[r.key].n,t:2,sub:'법정 분위기를 바꿔요',tint:SH.themes[r.key].c.replace(/[\d.]+\)$/,'.8)')};
+    if(r.type==='gold')return{ic:G.pic('gold'),n:'망치 +'+r.gold,t:2,sub:'프리미엄 뽑기에 써요'};return{ic:G.pic('coin',0,r.coin),n:'합의금 +'+r.coin,t:r.coin>=200?2:1,sub:'상점에서 쓸 수 있어요'}};
   /* 배너에 보여줄 상품 타일: 종류별로 묶는다 */
   const prizeTiles=P=>{const seen={},out=[];P.pool.forEach(e=>{const i=entryInfo(e);if(seen[i.cat])return;seen[i.cat]=1;out.push(i)});
     const SH=G.data.shop,grp={item:{ic:G.pic('item','coffee'),n:'아이템 '+Object.keys(SH.items).length+'종',t:1},theme:{ic:G.pic('theme','moon'),n:'조명 '+Object.keys(SH.themes).length+'종',t:2,own:Object.keys(SH.themes).every(k=>ST.own('themes',k))}};
@@ -215,12 +215,12 @@ G.scene.lobby=(function(){
     const gridView=()=>{fx.hideFx();const h=fx.host,cnt=[0,0,0,0];res.forEach(r=>cnt[resInfo(r).t]++);
       h.querySelector('.gfx-acts').innerHTML='';h.querySelector('.gfx-skip').style.display='none';
       const st=G.el('div','pv-stage','',h);
-      st.innerHTML='<div class="pv-grid">'+res.map((r,k)=>{const i=resInfo(r);return '<div class="pg-c t'+i.t+'"><div class="pg-f"><div class="pg-bk">?</div><div class="pg-fr"><span class="pg-ic">'+i.ic+'</span><em>'+STAR(i.t)+'</em><small>'+G.esc(i.n)+'</small>'+(r.dup?'<b class="pz-own">중복</b>':(r.type==='asst'||r.type==='theme')?'<b class="pz-new">NEW</b>':'')+'</div></div></div>'}).join('')+'</div>'
+      st.innerHTML='<div class="pv-grid">'+res.map((r,k)=>{const i=resInfo(r);return '<div class="pg-c t'+i.t+'"><div class="pg-f"><div class="pg-bk">?</div><div class="pg-fr"><span class="pg-ic"'+(i.tint?' style="--tint:'+i.tint+'"':'')+'>'+i.ic+'</span><em>'+STAR(i.t)+'</em><small>'+G.esc(i.n)+'</small>'+(r.dup?'<u class="pg-dup">→ 🪙 +'+r.coin+'</u>':'')+(r.dup?'<b class="pz-own">중복</b>':(r.type==='asst'||r.type==='theme')?'<b class="pz-new">NEW</b>':'')+'</div></div></div>'}).join('')+'</div>'
         +'<div class="pv-info"><b class="t3">★★★ '+cnt[3]+'</b> · <b class="t2">★★ '+cnt[2]+'</b> · <b class="t1">★ '+cnt[1]+'</b></div>'
         +'<div class="pv-acts"><button class="pbtn p10" id="pv_ok"><b>확인</b></button><button class="pbtn p1" id="pv_again" '+(ST.canPay(again)?'':'disabled')+'><small>10회 더</small><b>'+costTxt(again)+'</b></button></div>';
       res.forEach((r,k)=>setTimeout(()=>{if(!h.isConnected)return;const c=st.querySelectorAll('.pg-c')[k];if(!c)return;c.classList.add('open');const t=resInfo(r).t;A.sfx(t===3?'sparkle':'tap')},250+k*170));
       st.querySelector('#pv_ok').onclick=done;st.querySelector('#pv_again').onclick=()=>{fx.remove();L.pullPlay(id,n)}};
-    fx=G.engine.gachaFx.play({tier:hi.t,name:hi.n,kind:KIND[hero.type]||'',icon:hi.ic,isNew,onEnd:api=>{
+    fx=G.engine.gachaFx.play({tier:hi.t,name:hi.n,kind:KIND[hero.type]||'',icon:hi.ic,sub:hero.dup?'이미 가진 것 · 합의금 +'+hero.coin:hi.sub,tint:hi.tint,isNew,dup:hero.dup?hero.coin:0,onEnd:api=>{
       const info=hero.dup?'<div class="gfx-info">이미 가진 것! 🪙 '+hero.coin+'로 바뀌었어요.</div>':(isNew?'<div class="gfx-info">🎉 캐릭터 탭 ▸ 장비에서 적용하세요.</div>':'');
       if(n===10)api.acts.innerHTML=info+'<div class="gfx-btns"><button class="pbtn p10" id="gx_all"><b>10장 모두 보기</b></button></div>';
       else api.acts.innerHTML=info+'<div class="gfx-btns"><button class="pbtn p10" id="gx_ok"><b>확인</b></button><button class="pbtn p1" id="gx_again" '+(ST.canPay(again)?'':'disabled')+'><small>한 번 더</small><b>'+costTxt(again)+'</b></button></div>';
