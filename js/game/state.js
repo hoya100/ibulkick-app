@@ -11,7 +11,7 @@ G.state=(function(){
   /* ---- 점진 해금: 재판 횟수(trials)로 기능이 열린다 ---- */
   X.unlocked=k=>!!S.dev||S.profile.trials>=(C.UNLOCK[k]||0);
   X.unlockNeed=k=>S.dev?0:Math.max(0,(C.UNLOCK[k]||0)-S.profile.trials);
-  X.lockMsg=k=>'🔒 '+C.UNLOCK_NAME[k]+'은(는) 재판을 '+X.unlockNeed(k)+'판 더 받으면 열려요!';
+  X.lockMsg=k=>{const n=C.UNLOCK_NAME[k],c=n.charCodeAt(n.length-1)-0xAC00;return '🔒 '+n+((c>=0&&c<11172&&c%28===0)?'는':'은')+' 재판을 '+X.unlockNeed(k)+'판 더 받으면 열려요!'};
   X.readHit=function(st){S.jr=S.jr||{};S.jr[st]=(S.jr[st]||0)+1;X.bump('read')};X.readHits=()=>S.jr||{};
   X.newUnlocks=function(){S.ul=S.ul||{};const keys=Object.keys(C.UNLOCK);
     if(!S.ul_init){keys.forEach(k=>{if(X.unlocked(k))S.ul[k]=1});S.ul_init=1;X.save();return []}

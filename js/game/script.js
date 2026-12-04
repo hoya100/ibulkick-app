@@ -78,7 +78,7 @@ G.script=(function(){
     const fbS={GUILTY:G.pick(['자필 반성문 '+ri(3,30)+'장 공개 낭독형',ri(30,500)+'일간 감성 글 작성 금지형']),MITIGATED:G.pick(['가벼운 반성문 '+ri(1,5)+'장 제출형',ri(3,20)+'일간 새벽 감성 글 임시저장형']),NOT_GUILTY:'무죄. 단, 앞으로 새벽에는 감성 글을 임시저장만 할 것'}[ruling];
     const fbB={GUILTY:['🥀 새벽 감성 장인','🥇 알림음 파괴자','🎖️ 이불킥 생존자'],MITIGATED:['🩹 아슬아슬 감형러','🍀 운 좋은 피고인'],NOT_GUILTY:['🏅 변명의 달인','🌟 평판 방어왕']}[ruling];
     return {steps,title:data.verdict_title||G.pick(['서판결 법정 판결','이불킥 사건 판결']),crime:card.crime_summary||G.pick(['새벽 감성 급발진 및 알림 테러죄','공개 낭만 과다 분출 방조죄','과거 자아 과몰입죄']),
-      sentence:fixSentence(String(card.final_sentence||'').trim()||fbS,ruling),badge:card.badge||G.pick(fbB),score,final_guilt:finalGuilt,ruling,contradiction:contr,last_stand_ok:lsOk,gauge:[guilt0,finalGuilt]}};
+      sentence:fixSentence((data._fb?'':String(card.final_sentence||'').trim())||fbS,ruling),badge:(data._fb?'':card.badge)||G.pick(fbB),score,final_guilt:finalGuilt,ruling,contradiction:contr,last_stand_ok:lsOk,gauge:[guilt0,finalGuilt]}};
   function toRuling(raw){const r=String(raw||'').toUpperCase().replace(/[ \-]/g,'_');if(r.includes('NOT')||r.includes('무죄'))return 'NOT_GUILTY';if(r.includes('MITIG')||r.includes('감형'))return 'MITIGATED';if(r.includes('GUILTY')||r.includes('유죄'))return 'GUILTY';return null}
 
   /* ---- 예비 대본 (fallback.py 이식) ---- */
@@ -112,7 +112,7 @@ G.script=(function(){
     if(kind==='p1')return {script:script([P1[0]].concat(G.sample(P1.slice(1),5)),name,h),facts:[],question:G.fmt(G.pick(P1Q),{h})};
     if(kind==='p2')return {script:script(G.sample(P2,6),name,h),final_question:{text:G.fmt(G.pick(P2Q),{h})},defense_quality:null};
     const n=String(ctx.ex1||'').trim().length+String(ctx.ex2||'').trim().length,score=n<20?30:(n<70?55:70),tier=score<45?'bad':(score<65?'mid':'good');
-    return {script:[{speaker:'JUDGE',dialogue:G.pick(VJ[tier])}],summary_card:{crime_summary:G.pick(CRIMES),final_sentence:G.fmt(G.pick(SENT[tier]),{n:2+Math.floor(Math.random()*19)}),badge:G.pick(BADGES[tier])},defense_score:score,verdict_title:'서판결 법정 판결',contradiction:false}};
+    return {script:[{speaker:'JUDGE',dialogue:G.pick(VJ[tier])}],summary_card:{crime_summary:G.pick(CRIMES),final_sentence:G.fmt(G.pick(SENT[tier]),{n:2+Math.floor(Math.random()*19)}),badge:G.pick(BADGES[tier])},defense_score:score,verdict_title:'서판결 법정 판결',contradiction:false,_fb:1}};
   /* ---- 증거 카드: 확정 사실(facts)을 카드로. 종류는 사실/감정/드립 ---- */
   X.makeCards=function(facts,ai){
     if(ai&&ai.length)return ai.map((c,i)=>({id:i+1,fact:c.line,title:c.title,text:c.title,type:c.type,used:false}));
