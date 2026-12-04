@@ -374,3 +374,10 @@ svg.pic *{vector-effect:none}
 /* .usefx.item 은 상점 카드(.item) 규칙과 클래스가 겹쳐 화면 전체가 불투명 먹색이 되던 문제 */
 .usefx.item,.usefx.card{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 .vrow span{word-break:keep-all;overflow-wrap:break-word}
+
+/* feedback */
+.fbrate{display:flex;gap:8px;margin:10px 0}
+.fbrate .btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:26px;padding:10px 4px}
+.fbrate .btn small{font-size:11px;opacity:.85}
+.fbrate .btn.on{outline:2px solid var(--gold,#c9a55c);background:rgba(201,165,92,.18)}
+#fb_t{width:100%;box-sizing:border-box}

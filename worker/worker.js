@@ -453,6 +453,58 @@ function json(obj, status, origin) {
   });
 }
 
+/* ===================== 반응 수집 (이용 기록 · 한 줄 의견) =====================
+   KV 바인딩 이름 FB 가 있어야 저장돼요(없으면 받기만 하고 버립니다). 개인정보는 받지 않고, 기기별 임의 번호(uid)만 써요.
+   카운터는 읽고-더하는 방식이라 동시에 많이 들어오면 몇 건 빠질 수 있어요(초기 규모에서는 무시 가능). */
+const EV_OK = new Set(['app_open', 'trial_start', 'ex1_done', 'ex2_done', 'trial_end', 'trial_abort', 'gacha', 'feedback_open']);
+const evHits = new Map();
+function evLimited(ip) {
+  const now = Date.now(), arr = (evHits.get(ip) || []).filter((t) => now - t < 60000);
+  if (arr.length >= 40) { evHits.set(ip, arr); return true; }
+  arr.push(now); evHits.set(ip, arr); if (evHits.size > 5000) evHits.clear(); return false;
+}
+const cln = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').slice(0, n);
+async function bump(kv, key) { const v = parseInt((await kv.get(key)) || '0', 10) || 0; await kv.put(key, String(v + 1), { expirationTtl: 60 * 60 * 24 * 400 }); }
+async function collect(env, kind, body, ip, origin) {
+  if (!env.FB) return json({ ok: true, stored: false }, 200, origin);
+  if (evLimited(ip)) return json({ error: 'too_many' }, 429, origin);
+  const kst = new Date(Date.now() + 9 * 3600 * 1000), day = kst.toISOString().slice(0, 10);
+  const uid = cln(body.uid, 40) || 'x', ver = cln(body.ver, 12);
+  try {
+    if (kind === 'feedback') {
+      const rate = ['good', 'ok', 'bad'].includes(body.rate) ? body.rate : '', text = cln(body.text, 300);
+      if (!rate && !text) return json({ error: 'empty' }, 400, origin);
+      const key = 'f:' + Date.now() + ':' + Math.random().toString(36).slice(2, 6);
+      await env.FB.put(key, JSON.stringify({ day, uid, ver, rate, text, trials: +body.trials || 0, at: cln(body.at, 20) }));
+      await bump(env.FB, 'c:' + day + ':feedback:' + (rate || 'text'));
+      return json({ ok: true }, 200, origin);
+    }
+    const evs = (Array.isArray(body.events) ? body.events : []).slice(0, 20);
+    for (const e of evs) {
+      const name = cln(e && e.ev, 24); if (!EV_OK.has(name)) continue;
+      const sub = cln(e.sub, 24).replace(/[^A-Za-z0-9_\-가-힣]/g, '');
+      await bump(env.FB, 'c:' + day + ':' + name + (sub ? ':' + sub : ''));
+    }
+    const ukey = 'u:' + day + ':' + uid;
+    if (!(await env.FB.get(ukey))) await env.FB.put(ukey, ver || '1', { expirationTtl: 60 * 60 * 24 * 60 });
+    return json({ ok: true }, 200, origin);
+  } catch (e) { return json({ error: 'store' }, 500, origin); }
+}
+/* 내 전용 통계: 주소 뒤에 ?stats&key=ADMIN_KEY (ADMIN_KEY 는 Worker 설정 > Variables 에 비밀 값으로 넣기) */
+async function statsResponse(env, u, origin) {
+  if (!env.FB || !env.ADMIN_KEY || u.searchParams.get('key') !== env.ADMIN_KEY) return json({ error: 'forbidden' }, 403, '*');
+  const days = Math.min(30, +u.searchParams.get('days') || 7), out = { days: {}, feedback: [] };
+  for (let i = 0; i < days; i++) {
+    const d = new Date(Date.now() + 9 * 3600 * 1000 - i * 86400000).toISOString().slice(0, 10), row = {};
+    let cur; do { const l = await env.FB.list({ prefix: 'c:' + d + ':', cursor: cur }); for (const k of l.keys) row[k.name.slice(13)] = parseInt((await env.FB.get(k.name)) || '0', 10); cur = l.list_complete ? null : l.cursor; } while (cur);
+    let n = 0; cur = undefined; do { const l = await env.FB.list({ prefix: 'u:' + d + ':', cursor: cur }); n += l.keys.length; cur = l.list_complete ? null : l.cursor; } while (cur);
+    row.users = n; out.days[d] = row;
+  }
+  const fl = await env.FB.list({ prefix: 'f:', limit: 1000 });
+  for (const k of fl.keys.slice(-50).reverse()) { try { out.feedback.push(JSON.parse(await env.FB.get(k.name))); } catch (e) {} }
+  return json(out, 200, origin);
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
@@ -461,14 +513,14 @@ export default {
       'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', Vary: 'Origin',
     };
     if (request.method === 'OPTIONS') return new Response(null, { status: allowed(origin, env) ? 204 : 403, headers: allowed(origin, env) ? cors : {} });
-    if (request.method === 'GET') return json({ ok: true, service: '이불킥 법정 AI 중계', hasAI: !!env.AI }, 200, allowed(origin, env) ? origin : '*');
+    if (request.method === 'GET') {
+      const u = new URL(request.url);
+      if (u.searchParams.get('stats') !== null) return statsResponse(env, u, origin);
+      return json({ ok: true, service: '이불킥 법정 AI 중계', hasAI: !!env.AI, hasFB: !!env.FB }, 200, allowed(origin, env) ? origin : '*');
+    }
     if (request.method !== 'POST') return json({ error: 'method' }, 405, origin);
     if (!allowed(origin, env)) return json({ error: 'forbidden' }, 403, '*');
-    if (!env.AI) return json({ error: 'AI 바인딩이 없습니다(설정 필요)' }, 500, origin);
-
     const ip = request.headers.get('CF-Connecting-IP') || 'x';
-    if (limited(ip)) return json({ error: 'too_many' }, 429, origin);
-
     let body;
     try {
       const raw = await request.text();
@@ -476,7 +528,10 @@ export default {
       body = JSON.parse(raw);
     } catch (e) { return json({ error: 'bad_json' }, 400, origin); }
     const kind = body && body.kind, ctx = (body && body.ctx) || {};
+    if (kind !== 'event' && kind !== 'feedback' && limited(ip)) return json({ error: 'too_many' }, 429, origin);
+    if (kind === 'event' || kind === 'feedback') return collect(env, kind, body, ip, origin);
     if (!['p1', 'p2', 'verdict', 'suggest', 'ping'].includes(kind)) return json({ error: 'bad_kind' }, 400, origin);
+    if (!env.AI) return json({ error: 'AI 바인딩이 없습니다(설정 필요)' }, 500, origin);
     if (kind === 'ping') return json({ ok: true, hasAI: true }, 200, origin);
     if (!String(ctx.history || '').trim()) return json({ error: 'empty' }, 400, origin);
 
