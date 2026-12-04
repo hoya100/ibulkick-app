@@ -167,7 +167,7 @@ G.engine.Director=(function(){
     const funny=pv.c==='S'||/ㅋ|웃|농담|터무니|말도 안|독창|기발|귀엽/.test(String(pv.t||''));
     if(!funny||n-LAUGHN<4||Math.random()>.55)return false;LAUGHN=n;return true};
   D.laughHold=async function(role,my){const F=S.figs[role],dl=G.engine.dialog;if(!F)return false;
-    D.setExpr(role,'suppress');D.callout(role,'푸흡…!',{cls:'laugh',ic:'drop',ms:2600});F.setJit(.22);F.pose({lean:5,ty:6,turn:-4,tilt:5,la:1,lx:HDX_P-14,ly:150,ra:1,rx:HDX_P+6,ry:96},{rate:6});
+    D.setExpr(role,'suppress');D.callout(role,'푸흡…!',{cls:'laugh',ic:'drop',ms:2600});F.setJit(.22);F.pose({lean:5,ty:6,turn:-4,tilt:5,la:1,lx:HDX_P-31,ly:186,ra:1,rx:HDX_P-9,ry:86},{rate:6});
     let on=true;const iv=setInterval(()=>{on=!on;F.state.mouth=on?'smile':'flat';F.redraw()},150);
     await G.sleep(900);clearInterval(iv);if(my!==token){F.setJit(0);return false}
     const TH=['…푸흡. 안 돼, 참아야 해…','웃음이 터질 것 같다… 표정 관리, 표정 관리…','…방금 그 변명, 너무 어이가 없잖아…'];F.setJit(.1);

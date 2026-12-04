@@ -127,14 +127,13 @@ svg.pic *{vector-effect:none}
 @keyframes ufcard{0%{opacity:0;transform:translateY(24px) scale(.5)}22%{opacity:1;transform:translateY(0) scale(1.1)}34%{transform:scale(1)}82%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-30px) scale(.96)}}
 
 /* ===== 캐릭터 말풍선 콜아웃(푸흡 / 과열 / 과몰입 / 말 꼬임) + 속마음 대사 ===== */
-.co{position:absolute;left:50%;top:-4%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:6px;padding:6px 16px 6px 10px;border-radius:26px;font:400 38px/1 var(--f-title);color:#fff;white-space:nowrap;pointer-events:none;border:4px solid #1a0f2e;background:linear-gradient(#fff,#e8e4f4);color:#2a1a3a;box-shadow:0 5px 0 #0007;animation:copop .5s cubic-bezier(.2,1.6,.4,1) both,coshake .16s linear .5s 9}
-.co:after{content:"";position:absolute;left:50%;bottom:-14px;margin-left:-8px;width:16px;height:16px;background:inherit;border-right:4px solid #1a0f2e;border-bottom:4px solid #1a0f2e;transform:rotate(45deg) skew(8deg,8deg)}
-.co i{display:block;width:36px;height:36px}.co i svg{width:100%;height:100%;display:block}.co b{font-weight:400;letter-spacing:1px;text-shadow:none}
-.co.laugh{background:linear-gradient(#ffe6f0,#ffb4d0)}.co.heat{background:linear-gradient(#ffd8a0,#ff8a4a);color:#5a1206;animation:copop .5s cubic-bezier(.2,1.6,.4,1) both,coheat .12s linear .5s infinite}
-.co.imm{background:linear-gradient(#efe6ff,#c8b4f4);animation:copop .5s cubic-bezier(.2,1.6,.4,1) both,cofloat 1.6s ease-in-out .5s infinite alternate}
-.co.imm2,.co.stum2{background:linear-gradient(#fff6c0,#ffd860)}.co.stum{background:linear-gradient(#d8f0ff,#98d0f8)}.co.calm{background:linear-gradient(#e8f4ff,#b8d4ee);animation:copop .5s cubic-bezier(.2,1.6,.4,1) both}
+.co{--ca:#f2c94c;position:absolute;left:50%;top:-2%;transform:translateX(-50%) rotate(-3deg);z-index:30;display:flex;align-items:center;gap:5px;padding:4px 12px 4px 8px;border-radius:6px;font:400 30px/1 var(--f-title);letter-spacing:1px;white-space:nowrap;pointer-events:none;color:var(--ca);background:rgba(14,11,24,.9);border:3px solid var(--ca);box-shadow:0 0 0 2px #0b0816,0 4px 0 #000a,0 0 18px color-mix(in srgb,var(--ca) 45%,transparent);animation:copop .45s cubic-bezier(.2,1.6,.4,1) both,coshake .16s linear .5s 9}
+.co i{display:block;width:28px;height:28px}.co i svg{width:100%;height:100%;display:block}.co b{font-weight:400}
+.co.laugh{--ca:#ff9ec4}.co.heat{--ca:#ff8a4a;animation:copop .45s cubic-bezier(.2,1.6,.4,1) both,coheat .12s linear .5s infinite}
+.co.imm{--ca:#c3a8ff;animation:copop .45s cubic-bezier(.2,1.6,.4,1) both,cofloat 1.6s ease-in-out .5s infinite alternate}
+.co.imm2,.co.stum2{--ca:#ffe27a}.co.stum{--ca:#8fd0ff}.co.calm{--ca:#a9c8e6;animation:copop .45s cubic-bezier(.2,1.6,.4,1) both}
 .co.out{animation:coout .3s ease-in both}
-@keyframes copop{from{opacity:0;transform:translateX(-50%) scale(.3) translateY(30px)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes copop{from{opacity:0;transform:translateX(-50%) rotate(-3deg) scale(.3) translateY(30px)}to{opacity:1;transform:translateX(-50%) rotate(-3deg) scale(1)}}
 @keyframes coshake{0%,100%{margin-left:0}50%{margin-left:5px}}@keyframes coheat{0%,100%{margin-top:0}50%{margin-top:-4px}}@keyframes cofloat{from{margin-top:0}to{margin-top:-10px}}
 @keyframes coout{to{opacity:0;transform:translateX(-50%) translateY(-24px) scale(.85)}}
 .steam:before,.steam:after{content:"";position:absolute;left:36%;top:2%;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle,#fff,#fff0 70%);opacity:0;z-index:29;pointer-events:none;animation:steam 1.1s ease-out infinite}
