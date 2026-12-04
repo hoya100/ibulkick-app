@@ -498,7 +498,7 @@ const HD_POSES={
   /* 다양한 동작: 팔짱 · 턱 짚기 · 삿대질 · 주먹 · 서류 탕 · 넥타이 매만짐 · 고개 돌림 */
   cross:{desk:0,turn:3,lean:-2,tilt:-3,ty:3,la:1,lx:HDX+27,ly:142,ra:1,rx:HDX-27,ry:146},
   chin:{desk:0,turn:2,lean:3,tilt:4,ty:3,la:1,lx:HDX-40,ly:158,ra:1,rx:HDX+10,ry:88},
-  point:{desk:0,turn:7,lean:2,tilt:-2,ty:3,sh:24,la:1,lx:HDX-42,ly:142,ra:1,rx:HDX+104,ry:84},
+  point:{desk:0,turn:7,lean:2,tilt:-2,ty:3,sh:24,la:1,lx:HDX-30,ly:168,ra:1,rx:HDX+104,ry:84},
   fist:{desk:0,turn:6,lean:7,tilt:2,ty:5,la:1,lx:HDX-30,ly:142,ra:1,rx:HDX+30,ry:142,jit:.25},
   slap:{desk:0,turn:4,lean:9,tilt:2,ty:7,la:1,lx:HDX-14,ly:156,ra:1,rx:HDX+14,ry:156,burst:1},
   adjust:{desk:0,turn:2,lean:1,tilt:3,ty:3,la:1,lx:HDX-40,ly:158,ra:1,rx:HDX+6,ry:112},
