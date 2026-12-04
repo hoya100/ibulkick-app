@@ -658,3 +658,7 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 .dlg[data-r=LAWYER] .txt{font-weight:400;letter-spacing:.01em}
 .dlg[data-r] .tag{font-weight:700}
 #shout.O{font-family:var(--f-judge);font-weight:700}#shout.F{font-family:var(--f-pros);font-weight:400;letter-spacing:2px;font-size:clamp(22px,6.4vw,38px)}#shout.S{font-family:var(--f-law);font-weight:700}
+
+/* 로비 배경 도화지 */
+.office #o_bg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.office #o_vig{box-shadow:inset 0 0 60px #0007}

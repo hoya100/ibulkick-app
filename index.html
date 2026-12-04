@@ -706,6 +706,10 @@ button.chip.wl{cursor:pointer}.chip small{color:var(--c-text-dim);font-size:11px
 .dlg[data-r] .tag{font-weight:700}
 #shout.O{font-family:var(--f-judge);font-weight:700}#shout.F{font-family:var(--f-pros);font-weight:400;letter-spacing:2px;font-size:clamp(22px,6.4vw,38px)}#shout.S{font-family:var(--f-law);font-weight:700}
 
+/* 로비 배경 도화지 */
+.office #o_bg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.office #o_vig{box-shadow:inset 0 0 60px #0007}
+
 /* ===== 점잖은 색 + 개그 테마 (맨 뒤에 붙어 이전 규칙을 덮어쓴다) =====
    화면마다 색은 다르지만 채도를 낮춘 한 벌의 팔레트. 아이콘은 선 형태. 개그는 글씨·스티커·그림자로. */
 :root{--c-bg:#14121a;--c-surface:#262233;--c-surface-2:#322d42;--c-line:#ffffff2a;--c-text:#f3ead8;--c-text-dim:#b4aa98;--c-accent:#e3b653;--c-accent-ink:#2a1e0c;--ink:#15110f;--coral:#d9604f;--mint:#6fbf9f;--mus:#e3b653;--r-m:10px;--r-l:14px;
@@ -3905,11 +3909,70 @@ G.scene.story=(function(){
     finish()})};
   return X})();
 
+/* 로비 배경(통창 로펌) 낮/밤: 저해상도 픽셀 도화지에 칠하고 2배로 키운다. officeBg.draw(캔버스,"day"|"night",{w,h,fy}) */
+G.engine.officeBg=(function(){
+let W=215,H=450;const BAY=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+let c,x;
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const rgb=a=>'rgb('+a.map(v=>Math.round(v)).join(',')+')';
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+function px(X,Y,w,h,col,a){x.globalAlpha=a==null?1:a;x.fillStyle=col;x.fillRect(Math.round(X),Math.round(Y),Math.round(w),Math.round(h));x.globalAlpha=1}
+/* 세로 그라데이션(디더링): stops=[[0,'#..'],[1,'#..']] */
+function vg(X,Y,w,h,stops,bands){bands=bands||14;const cols=stops.map(s=>[s[0],hex(s[1])]);
+  const at=t=>{for(let i=0;i<cols.length-1;i++){if(t<=cols[i+1][0]){const q=(t-cols[i][0])/(cols[i+1][0]-cols[i][0]);return mix(cols[i][1],cols[i+1][1],Math.max(0,Math.min(1,q)))}}return cols[cols.length-1][1]};
+  for(let j=0;j<h;j++){const t=j/(h-1),f=t*bands,n=Math.floor(f),fr=f-n;const c0=at(n/bands),c1=at(Math.min(1,(n+1)/bands));
+    for(let i=0;i<w;i++){const th=(BAY[(j)&3][(i)&3]+.5)/16;x.fillStyle=rgb(fr>th?c1:c0);x.fillRect(X+i,Y+j,1,1)}}}
+function circ(cx,cy,r,col,a){x.globalAlpha=a==null?1:a;x.fillStyle=col;for(let j=-r;j<=r;j++){const w=Math.floor(Math.sqrt(r*r-j*j)+.5);x.fillRect(Math.round(cx-w),Math.round(cy+j),w*2+1,1)}x.globalAlpha=1}
+function glow(cx,cy,r,col,a){for(let k=r;k>0;k-=2)circ(cx,cy,k,col,a*(1-k/r)*.5+.02)}
+/* 스카이라인: 한 겹 */
+function skyline(X0,X1,base,minH,maxH,body,win,winB,dens){let X=X0;while(X<X1){const w=8+Math.floor(rnd()*14),h=minH+Math.floor(rnd()*(maxH-minH));
+    px(X,base-h,w,h,body);px(X,base-h,w,1,win,.25);
+    for(let wy=base-h+3;wy<base-3;wy+=4)for(let wx=X+2;wx<X+w-2;wx+=3){if(rnd()<dens)px(wx,wy,2,2,rnd()<.2?winB:win)}
+    if(rnd()<.25){px(X+w/2,base-h-5,1,5,body)}
+    X+=w+(rnd()<.3?2:0)}}
+function star(n,y0,y1){for(let i=0;i<n;i++){const a=.4+rnd()*.6;px(rnd()*W,y0+rnd()*(y1-y0),1,1,'#fff',a)}}
+function plank(Y,Y2,c1,c2,c3){vg(0,Y,W,Y2-Y,[[0,c1],[1,c2]],10);for(let yy=Y+3;yy<Y2;yy+=Math.max(3,Math.round((yy-Y)/9)+3)){px(0,yy,W,1,c3,.45)}
+  for(let yy=Y;yy<Y2;yy+=7){const o=(yy*13)%40;for(let xx=-o;xx<W;xx+=46)px(xx,yy,1,7,c3,.35)}}
+function checker(Y,Y2,c1,c2){for(let yy=Y;yy<Y2;yy++){const t=(yy-Y)/(Y2-Y),s=6+Math.round(t*12);for(let xx=0;xx<W;xx+=1){const a=Math.floor(xx/s),b=Math.floor((yy-Y)/(s*.55));px(xx,yy,1,1,((a+b)&1)?c1:c2)}}}
+function plant(X,Y,s){px(X+3*s,Y-6*s,8*s,6*s,'#7a4a2c');px(X+3*s,Y-6*s,8*s,1,'#a8703f');
+  const L=['#2f8a4a','#3fae5e','#1f6a38'];for(let i=0;i<9;i++){const a=-1.2+i*.3,len=(10+((i*7)%6))*s;for(let k=0;k<len;k++){const t=k/len;px(X+7*s+Math.sin(a)*k*1.1,Y-6*s-Math.cos(a)*k*1.1+t*t*5,2*s,2*s,L[i%3])}}}
+function frame(X,Y,w,h,col,inner){px(X,Y,w,h,col);px(X+2,Y+2,w-4,h-4,inner||'#10131f')}
+function init(cv,w,h){W=w||215;H=h||450;c=cv;c.width=W;c.height=H;x=c.getContext('2d');x.imageSmoothingEnabled=false;seed=7}
+/* ───── 1안: 통창 로펌 (night / day) ───── */
+function cloud(X,Y,s,col,a){for(const [dx,dy,w,h] of [[0,6,22,5],[4,2,12,6],[12,0,12,8],[20,4,14,6]])px(X+dx*s,Y+dy*s,w*s,h*s,col,a)}
+function v1(cv,mode,o){mode=mode||'night';const N=mode==='night';o=o||{};const w0=o.w||215,h0=o.h||450,FY=o.fy||316;init(cv,w0,h0);
+  const WB=FY-12,WT=22,WH=WB-WT,sc=Math.max(.45,Math.min(1,WH/282)),NP=Math.max(4,Math.round((W-16)/50)),PX=i=>Math.round(8+i*(W-19)/NP);
+  px(0,0,W,H,N?'#0d1130':'#2e3a66');
+  px(0,0,W,16,N?'#0a0d26':'#222c58');for(let i=0;i<Math.round(W/42);i++){px(18+i*42,6,16,3,N?'#ffe9a8':'#f4f0e0');px(18+i*42,9,16,1,'#ffe9a8',N?.25:.1)}
+  vg(8,WT,W-16,WH,N?[[0,'#050824'],[.55,'#1d2563'],[.82,'#5a3f86'],[1,'#e08a8a']]:[[0,'#3f9ef0'],[.55,'#8fd0ff'],[1,'#e4f5ff']],16);
+  const mx=Math.round(W*.78),my=Math.round(WT+WH*(o.my||.3));
+  if(N){star(Math.round(W*WH/860),WT+2,WT+WH*.6);glow(mx,my,26,'#fff3c4',.9);circ(mx,my,9,'#fff7d6')}
+  else{const sy=Math.round(WT+WH*.38);glow(mx,sy,40,'#fffbe0',1);circ(mx,sy,12,'#fffdf0');for(let i=0;i<Math.round(W/55);i++){seed=i*9+3;cloud(Math.round(rnd()*(W-50)),Math.round(WT+10+rnd()*WH*.5),1,'#fff',.7+rnd()*.2)}}
+  const L=N?[['#2b2f74','#7f86d8','#ffe28a',.16],['#1a1f55','#c9a45a','#ffd98a',.28],['#0d1030','#ffd98a','#8fd0ff',.34]]
+           :[['#a9c3e4','#e4f2ff','#ffffff',.2],['#86a6d2','#d2e8ff','#ffffff',.26],['#5f7fb0','#bcdcff','#f2faff',.3]];
+  const S=v=>Math.round(v*sc);
+  seed=11;skyline(8,W-8,WB-4,S(34),S(92),L[0][0],L[0][1],L[0][2],L[0][3]);
+  seed=23;skyline(8,W-8,WB+2,S(24),S(78),L[1][0],L[1][1],L[1][2],L[1][3]);
+  seed=31;skyline(8,W-8,WB+8,S(14),S(52),L[2][0],L[2][1],L[2][2],L[2][3]);
+  if(N){for(const f of [.33,.7]){const ax=Math.round(W*f);px(ax,WB-S(186),1,S(26),'#0d1030');px(ax,WB-S(188),2,2,'#ff4a4a')}}
+  for(const f of [.14,.45,.75]){const sx=Math.round(W*f);for(let j=WT;j<WB;j++){px(sx+(j-WT)*.35,j,Math.round(6+W*.03),1,'#fff',N?.045:.12)}}
+  const M=N?'#0a0c20':'#232a50';px(8,WT,W-16,3,M);px(8,WB,W-16,3,M);for(let i=0;i<=NP;i++)px(PX(i),WT,3,WH+3,M);px(0,16,W,6,N?'#161a40':'#2a3262');px(0,WB,W,FY-WB,N?'#161a40':'#2a3262');px(0,WB,W,1,'#d9b25a');px(0,FY-1,W,1,'#d9b25a',.6);
+  px(8,WT,W-16,1,'#8a96d0',N?.4:.7);for(let i=0;i<=NP;i++)px(PX(i),WT,1,WH+3,'#8a96d0',N?.4:.7);
+  if(N)plank(FY,H,'#2a1b1d','#120b0e','#000');else plank(FY,H,'#a8754a','#5a3a26','#2a170f');
+  if(N){for(let j=FY;j<FY+56;j++){const q=(j-FY)*.5;px(W*.19-q,j,W*.7+q*2,1,'#ffe9a8',.035-(j-FY)*.0004)}}
+  else{const nb=Math.max(4,Math.round(W/54));for(let i=0;i<nb;i++){const x0=W*(.05+.9*i/nb);for(let j=FY+2;j<H;j++){const t=(j-FY)/(H-FY);px(x0-t*30,j,34+t*40,1,'#fff4c8',.16*(1-t*.8))}}}
+  plant(10,FY-4,3);
+  const LX=W-22,LT=FY-90;px(LX,LT,2,88,'#2a2a3a');px(LX-7,FY-2,16,3,'#2a2a3a');
+  if(N){px(LX-8,LT-12,18,14,'#ffe9a8');px(LX-8,LT-12,18,2,'#fff6d0');glow(LX+1,LT-4,30,'#ffd98a',.8)}else{px(LX-8,LT-12,18,14,'#d8d2bc');px(LX-8,LT-12,18,2,'#f0ecda')}
+  px(0,FY,W,2,'#000',.45)}
+return {draw:v1}})();
+
 /* 로비 배경 장면 "한유리 법률사무소": 도시 스카이라인(시간대별 하늘) + 책상에서 노트북 치고·커피 마시고·기지개 켜는 한유리.
    옛 웹판 로비를 새 틀로 옮김. #cine 안에 그려지고, 위쪽 칩·아래쪽 버튼은 lobby.js 가 올린다. */
 G.scene.office=(function(){
   const O={},NS='http://www.w3.org/2000/svg',CX=100,INK='#0d0f26',SL=[CX-33,102],SR=[CX+33,102],L1=24,L2=24.5;
-  let host=null,raf=0,fitFn=null,api=null;
+  let host=null,raf=0,fitFn=null,api=null,mode='night',bgRaf=0;
   const $=id=>host.querySelector('#'+id);
   function E(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e}
   function A(p,x,y,w,h,f,o){return E('rect',Object.assign({x:x,y:y,width:w,height:h,fill:f},o||{}),p)}
@@ -3925,35 +3988,23 @@ G.scene.office=(function(){
   O.mount=function(){
     O.stop();const cine=G.$('cine');cine.innerHTML='';
     host=G.el('div','office','',cine);host.style.cssText='position:absolute;inset:0;pointer-events:auto';
-    host.innerHTML='<div id="o_sky"></div><div id="o_stars"></div><div id="o_sun"></div>'
-      +'<div class="o-cloud" style="top:14%;--d:90s;animation-delay:-20s"></div><div class="o-cloud" style="top:26%;--d:120s;animation-delay:-70s"></div><div class="o-cloud" style="top:8%;--d:105s;animation-delay:-45s"></div>'
-      +'<svg id="o_city" viewBox="0 0 400 100" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges"></svg>'
-      +'<div id="o_plaza"></div><div id="o_papers"></div><div id="o_sign"></div>'
+    host.innerHTML='<canvas id="o_bg"></canvas><div id="o_papers"></div><div id="o_sign"></div>'
       +'<div id="o_cw"><canvas id="o_fig"></canvas><svg id="o_desk" viewBox="0 0 200 160" shape-rendering="crispEdges"></svg><div id="o_bubble"></div></div>'
       +'<div id="o_vig"></div>';
-    const cast=G.data.cast.LAWYER,city=$('o_city'),desk=$('o_desk');
-    const h=new Date().getHours();host.className='office '+((h>=6&&h<17)?'day':(h>=17&&h<20)?'dusk':'night');
-    if(host.classList.contains('night'))$('o_sun').style.boxShadow='inset -14px -4px 0 #26306f,0 0 30px #fff3b0';
+    const cast=G.data.cast.LAWYER,desk=$('o_desk');
+    const h=new Date().getHours(),DAY=h>=6&&h<19;mode=DAY?'day':'night';host.className='office '+mode;
     $('o_sign').innerHTML='🏛️ '+G.esc(cast.name)+' 법률사무소 · <b>영업 중</b>';
-    /* 스카이라인 */
-    const blds=[[0,40,34,60],[30,52,26,48],[52,34,30,66],[78,46,28,54],[300,44,30,56],[326,30,28,70],[350,50,26,50],[372,38,28,62]];
-    blds.forEach((b,i)=>{E('rect',{class:i%2?'b2':'b1',x:b[0],y:b[1],width:b[2],height:b[3]},city);
-      for(let wy=b[1]+6;wy<b[1]+b[3]-6;wy+=10)for(let wx=b[0]+4;wx<b[0]+b[2]-4;wx+=8)if(((wx*7+wy*3+i)%5)!==0)E('rect',{class:'w',x:wx,y:wy,width:4,height:5},city)});
-    E('rect',{class:'b2',x:140,y:36,width:120,height:64},city);E('rect',{class:'b1',x:150,y:30,width:100,height:70},city);
-    E('rect',{class:'b2',x:176,y:14,width:48,height:16},city);E('rect',{class:'b1',x:184,y:6,width:32,height:10},city);E('rect',{class:'ink',x:198,y:0,width:4,height:8},city);
-    E('circle',{cx:200,cy:52,r:11,fill:'#1f5ea8',stroke:'#e8b84a','stroke-width':2},city);
-    for(let i=0;i<6;i++)E('rect',{class:'b2',x:152+i*18,y:68,width:5,height:32},city);
-    E('rect',{class:'ink',x:188,y:78,width:24,height:22},city);E('rect',{class:'b2',x:146,y:64,width:108,height:4},city);
     /* 떨어지는 종이 */
     for(let i=0;i<12;i++){const e=G.el('div','o-paper','',$('o_papers'));e.style.left=(Math.random()*96)+'%';e.style.setProperty('--fd',(11+Math.random()*9)+'s');e.style.setProperty('--fl',(-Math.random()*16)+'s')}
     /* 인물(픽셀 도화지) + 책상·노트북·머그잔(SVG) */
     const hdF=hdBuildFigure('LAWYER'),cv=$('o_fig');cv.width=200;cv.height=160;const hdCtx=cv.getContext('2d');hdCtx.imageSmoothingEnabled=false;
     const gDesk=E('g',{},desk),gMugDesk=E('g',{},desk),gMugHand=E('g',{},desk);
-    A(gDesk,0,138,200,22,'#8a5a34');A(gDesk,0,138,200,4,'#b88555');A(gDesk,0,154,200,6,'#6e4526');
+    const DK=mode==='day'?['#6a4a2c','#b88555','#4a2f1a']:['#3a2214','#7a4a2c','#24130b'];A(gDesk,0,138,200,22,DK[0]);A(gDesk,0,138,200,4,DK[1]);A(gDesk,0,154,200,6,DK[2]);A(gDesk,0,139,200,1,'#ffffff55');A(gDesk,0,141,200,1,'#d9a95a');A(gDesk,0,152,200,1,'#d9a95a');
     R(gDesk,-26,146,52,9,'#ffd23f',OUT);E('text',{x:CX,y:153,'font-size':6,'text-anchor':'middle',fill:INK,'font-weight':'bold'},gDesk).textContent=cast.name+' 법률사무소';
     R(gDesk,-30,112,60,28,'#cfd3e6',OUT);R(gDesk,-27,115,54,22,'#e6e9f5');R(gDesk,-34,139,68,3,'#9aa0bb');
     E('text',{x:CX,y:132,'font-size':15,'text-anchor':'middle'},gDesk).textContent='⚖';
     const led=R(gDesk,24,117,3,3,'#59f08a');
+    A(gDesk,150,131,10,7,'#d9a95a');A(gDesk,154,118,2,14,'#d9a95a');A(gDesk,144,108,22,10,'#2f8a4a');A(gDesk,144,108,22,2,'#6fd08a');A(gDesk,146,118,18,1,'#ffe9a8');
     R(gDesk,-92,132,28,6,'#fff',OUT);R(gDesk,-90,127,26,6,'#f3f3ff',OUT);R(gDesk,-58,124,9,14,'#4aa8ff',OUT);R(gDesk,-56,118,2,8,'#d2336b');R(gDesk,-53,119,2,7,'#222');
     function mug(g){A(g,-7,-14,14,14,'#efe6cc',OUT);A(g,7,-11,4,8,'#efe6cc',OUT);A(g,-5,-12,10,3,'#5a2d0c');const st=[];for(let i=0;i<3;i++)st.push(A(g,-4+i*4,-20,2,4,'#fff',{opacity:.7}));return st}
     gMugDesk.setAttribute('transform','translate('+(CX+62)+' 138)');const steamD=mug(gMugDesk),steamH=mug(gMugHand);
@@ -4000,10 +4051,13 @@ G.scene.office=(function(){
     function nextStep(){if(!queue.length)queue=plan();step=queue.shift();tgt=P[step.p];stepEnd=t+step.d/1000;if(step.s)say(step.s,Math.min(step.d,3400))}
     let last=0;function loop(ts){if(last){const dt=Math.min(ts-last,64)/1000;t+=dt;if(!step||t>=stepEnd)nextStep();if(bubbleOff&&t>bubbleOff){say(null);bubbleOff=0}render(dt)}last=ts;raf=requestAnimationFrame(loop)}
     $('o_cw').addEventListener('click',()=>{G.audio&&G.audio.sfx('tap');queue.unshift({p:'wave',d:1800,s:rnd(LL.poke||['앗!'])});stepEnd=0});
+    /* 배경(통창 도시)은 책상 세트 위치에 맞춰 바닥선(fy)을 잡아 다시 그린다 */
+    function drawBg(cwTop,cwH){cancelAnimationFrame(bgRaf);bgRaf=requestAnimationFrame(()=>{if(!host)return;const cv=$('o_bg');if(!cv)return;const hw=host.clientWidth,hh=host.clientHeight;if(!hw||!hh)return;
+      G.engine.officeBg.draw(cv,mode,{w:Math.round(hw/2),h:Math.round(hh/2),fy:Math.round((cwTop+cwH*.52)/2)})})}
     /* 크기: 위(상태줄)와 아래(버튼) 사이에 책상 세트가 앉는다 */
     let top=56,bottom=150;
-    function fit(tp,bt){if(tp!=null)top=tp;if(bt!=null)bottom=bt;const W=host.clientWidth,H=host.clientHeight-top-bottom;{const ct=$('o_city');if(ct){if(W<host.clientHeight){ct.setAttribute('preserveAspectRatio','xMidYMax meet');ct.style.height=Math.round(W*.34)+'px'}else{ct.setAttribute('preserveAspectRatio','xMidYMax slice');ct.style.height=''}}}let w=Math.min(H*1.25,W*1.05)*.74;w=Math.max(w,150);$('o_sign').style.top=(top-30)+'px';
-      const cw=$('o_cw');cw.style.bottom=bottom+'px';cw.style.width=w+'px';cw.style.height=(w/1.25)+'px';
+    function fit(tp,bt){if(tp!=null)top=tp;if(bt!=null)bottom=bt;const W=host.clientWidth,H=host.clientHeight-top-bottom;let w=Math.min(H*1.25,W*1.05)*.74;w=Math.max(w,150);$('o_sign').style.top=(top-30)+'px';
+      const cw=$('o_cw');cw.style.bottom=bottom+'px';cw.style.width=w+'px';cw.style.height=(w/1.25)+'px';drawBg(host.clientHeight-bottom-w/1.25,w/1.25);
       /* 칸 크기가 바뀌면 도화지 CSS 크기도 따라간다(캔버스 내부 해상도는 200×160 고정) */}
     fitFn=()=>fit();window.addEventListener('resize',fitFn);
     api={say:say,fit:fit};fit();raf=requestAnimationFrame(loop);return O};
