@@ -2,7 +2,7 @@
 import os
 R=os.path.dirname(os.path.abspath(__file__))
 def rd(p): return open(os.path.join(R,p),encoding='utf-8').read()
-css=rd('css/tokens.css')+'\n'+rd('css/base.css')+'\n'+rd('css/ui.css')+'\n'+rd('css/noir.css')
+css=rd('css/tokens.css')+'\n'+rd('css/base.css')+'\n'+rd('css/ui.css')+'\n'+rd('css/noir.css')+'\n'+rd('css/gilded.css')
 ORDER=['js/core.js','js/engine/icons.js','js/data/cast.js','js/data/backgrounds.js','js/data/config.js','js/data/cases.js','js/data/chars.js','js/data/shop.js','js/data/meta.js','js/data/legal.js','js/data/story.js','js/data/combos.js',
  'js/engine/sprites.js','js/engine/keyhead.js','js/engine/background.js','js/engine/hdcourt.js','js/engine/fx.js','js/engine/stage.js','js/engine/idle.js','js/engine/audio.js','js/engine/dialog.js','js/engine/director.js',
  'js/game/script.js','js/game/state.js','js/ui.js','js/ops.js',
