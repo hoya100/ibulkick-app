@@ -155,7 +155,7 @@ G.engine.Director=(function(){
     const T0=String(st.t||''),L0=T0.length;if(L0<30)return null;let cut=0;for(let i=Math.floor(L0*.55);i<Math.floor(L0*.9);i++){if(/[.!?…,，]/.test(T0[i])&&!/[.!?…,，]/.test(T0[i+1]||'')){cut=i+1;break}}if(!cut)cut=Math.floor(L0*.72);
     RUSHN=n;const F=S.figs[role],sl=()=>S.slots[role],name=G.data.cast.PROSECUTOR.name;
     /* ① 평소 → ② 말이 점점 빨라지고 ③ 표정·자세가 굳어지며 ④ 터질 듯 떨리다가 ⑤ 뚝 멈추고 눈 감고 한숨 → ⑥ 한 톤 낮춰 재개 */
-    return {cut:cut,hold:3000,hint:'(…후우)',from:1.7,to:.26,after:1.5,
+    return {cut:cut,hold:2200,target:6500,hint:'(…후우)',from:1.6,to:.4,after:1.5,
       beats:[
        {k:Math.max(2,Math.round(cut*.22)),fn:()=>{D.setExpr(role,'impatient');F.pose({lean:3,ty:4,turn:4},{rate:3})}},
        {k:Math.max(3,Math.round(cut*.5)),fn:()=>{D.setExpr(role,'angry');F.pose({lean:6,ty:5,turn:5},{rate:3});F.setJit(.06);G.engine.dialog.setName(name+' · 열이 오름')}},

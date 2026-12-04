@@ -15,7 +15,8 @@ G.engine.dialog=(function(){
     /* tp.mut={from,fast,onStart}: from 글자부터 속도가 빨라지고 글자가 점점 작고 흐려진다(혼잣말 속사포) */
     const chHtml=n=>{if(!M)return esc(text.slice(0,n))+'<span class="rest">'+esc(text.slice(n))+'</span>';let h=esc(text.slice(0,Math.min(n,M.from)));for(let i=M.from;i<n;i++){const q=(i-M.from)/Math.max(1,LEN-M.from);h+='<span style="font-size:'+(1-.3*q).toFixed(2)+'em;opacity:'+(1-.55*q).toFixed(2)+'">'+esc(text[i])+'</span>'}return h+'<span class="rest">'+esc(text.slice(n))+'</span>'};
     if(M)finalHtml=chHtml(LEN);
-    const fac=()=>{if(!R)return (M&&k>=M.from)?1+(M.fast-1)*Math.min(1,(k-M.from)/Math.max(1,LEN-M.from)*1.5):1;if(k<R.cut){const q=k/R.cut;return R.from+(R.to-R.from)*q*q}if(!cutDone)return R.to;const q=Math.min(1,(k-R.cut)/14);return R.after+(1-R.after)*q};
+    if(R&&R.target&&!R.sc){let est=0;for(let q=0;q<R.cut;q++){const u=q/R.cut;est+=base*(R.from+(R.to-R.from)*u*u)}R.sc=Math.max(1,Math.min(3.2,R.target/Math.max(200,est)))}
+    const fac=()=>{if(!R)return (M&&k>=M.from)?1+(M.fast-1)*Math.min(1,(k-M.from)/Math.max(1,LEN-M.from)*1.5):1;if(k<R.cut){const q=k/R.cut;return (R.from+(R.to-R.from)*q*q)*(R.sc||1)}if(!cutDone)return R.to;const q=Math.min(1,(k-R.cut)/14);return R.after+(1-R.after)*q};
     const step=()=>{k++;txt.innerHTML=chHtml(k);if(M&&!M.done&&k>=M.from){M.done=true;try{M.onStart&&M.onStart()}catch(e){}if(M.hold){txt.innerHTML=chHtml(k)+'<span class="sfxt"> …</span>';timer=setTimeout(step,M.hold);return}}txt.scrollTop=txt.scrollHeight;const f=fac();
       if(k%2===0&&sfx!==false)G.audio.beep(480+Math.random()*140+(R?Math.max(0,(R.from-f))*120:0),.04);
       if(k>=text.length){finish();return}
