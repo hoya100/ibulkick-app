@@ -58,8 +58,11 @@ G.script=(function(){
     if(n1<10&&n2<10)score=Math.min(score,40);else if(n1<10||n2<10)score=Math.min(score,70);
     const extra=[];const contr=String(data.contradiction).toLowerCase()==='true'||data.contradiction===true;
     const guilt0=parseInt(ctx.guilt!=null?ctx.guilt:50,10);let shift=Math.round((50-score)*C.VERDICT_K);
-    if(ctx.timeout2)shift+=12;
-    if(contr){shift+=10;extra.push(['JUDGE','잠깐… 1차 변명과 지금 하신 말씀이 서로 맞지 않는군요. 듣다 보니 머리가 아파서 이마를 좀 박겠습니다…','j_sleep','asleep',''])}
+    /* 반창고(ctx.shield): 시간 초과·모순 중 먼저 나온 페널티 1번을 막는다 */
+    let sh=!!ctx.shield;ctx.blocked=null;
+    if(ctx.timeout2){if(sh){sh=false;ctx.blocked='timeout';extra.push(['LAWYER','(반창고를 톡 붙이며) 방금 시간 초과는… 기록에서 빼 주세요! 아직 안 아프거든요!','l_smug','smug',''])}else shift+=12}
+    if(contr){if(sh){sh=false;ctx.blocked='contra';extra.push(['LAWYER','(반창고를 만지작) 앞뒤가 좀 안 맞았지만… 이 정도는 상처도 아니죠! 못 들은 걸로 해 주세요!','l_smug','smug',''])}
+      else{shift+=10;extra.push(['JUDGE','잠깐… 1차 변명과 지금 하신 말씀이 서로 맞지 않는군요. 듣다 보니 머리가 아파서 이마를 좀 박겠습니다…','j_sleep','asleep',''])}}
     let lsOk=null;
     if(ctx.last_stand){let lss=score0(data.last_stand_score);lss=lss==null?50:lss;if(n2<15)lss=Math.min(lss,30);lsOk=lss>=60;
       if(lsOk){shift-=30+Math.floor((lss-60)*.3);extra.push(['LAWYER','이게 바로 최후의 한 방이죠! 판을 뒤집었어요, 피고인!','l_cross','smug','S'])}

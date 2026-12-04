@@ -53,7 +53,7 @@ G.state=(function(){
   X.pay=cost=>{if(cost.coin){if(X.coin()<cost.coin)return false;S.coin-=cost.coin}if(cost.gold){if(X.gold()<cost.gold)return false;S.gold-=cost.gold}X.save();return true};
   X.canPay=cost=>(!cost.coin||X.coin()>=cost.coin)&&(!cost.gold||X.gold()>=cost.gold);
   X.addGold=n=>{S.gold=(S.gold||0)+n;X.save()};
-  X.items=()=>S.items=S.items||{};X.itemN=k=>X.items()[k]||0;
+  X.items=()=>{const I=S.items=S.items||{},M=SH().itemMig||{};for(const o in M)if(o in I){if(I[o]>0)I[M[o]]=(I[M[o]]||0)+I[o];delete I[o]}return I};X.itemN=k=>X.items()[k]||0;
   X.addItem=(k,n)=>{X.items()[k]=X.itemN(k)+(n||1);X.save()};X.useItem=k=>{if(X.itemN(k)<1)return false;S.items[k]--;X.save();return true};
   X.own=(kind,k)=>!!((S[kind]||{}).own||{})[k];
   X.grant=(kind,k)=>{S[kind]=S[kind]||{own:{},eq:''};S[kind].own=S[kind].own||{};const dup=!!S[kind].own[k];S[kind].own[k]=1;if(!dup&&!S[kind].eq)S[kind].eq=k;X.save();return !dup};
