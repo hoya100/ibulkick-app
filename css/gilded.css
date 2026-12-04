@@ -92,8 +92,7 @@ svg.pic *{vector-effect:none}
 .fc-ic svg.pic{width:.84em;height:.84em;stroke:none!important}
 .pb-rate{display:flex;justify-content:center;gap:6px;margin:2px 0 6px;font:400 12px var(--f-ui2)}.pb-rate span{padding:2px 8px;border-radius:9px;background:#0007;border:1.5px solid #fff3;display:inline-flex;align-items:center;gap:2px}.pb-rate .fs{width:.9em;height:.9em}.pb-rate .t3{color:#ffd36a}.pb-rate .t2{color:#cdb4ff}.pb-rate .t1{color:#bfe4ff}
 
-/* ===== 카드 앞면 보강: 효과 한 줄·조명 색·중복 환산 ===== */
-.ft-sub{position:absolute;left:0;right:0;bottom:.9em;text-align:center;font:400 calc(var(--s)*10px*1.5) var(--f-ui2);font-style:normal;color:#fff;text-shadow:0 .1em 0 #000,0 0 .5em #0008;z-index:4;padding:0 .6em;line-height:1.15}
+/* ===== 카드 앞면: 조명 색·중복 환산 ===== */
 .ft-art:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,var(--tint,transparent),transparent 72%);z-index:0;pointer-events:none;mix-blend-mode:normal;opacity:1}
 .ft-art:before{filter:saturate(2.4)}
 .pg-ic{position:relative}.pg-ic:before{content:"";position:absolute;inset:-6px;border-radius:50%;background:radial-gradient(circle,var(--tint,transparent),transparent 70%);z-index:-1;filter:saturate(2.4)}
@@ -101,18 +100,7 @@ svg.pic *{vector-effect:none}
 .fc-dup{position:absolute;left:50%;top:48%;display:flex;align-items:center;gap:.3em;z-index:12;pointer-events:none;font:400 calc(var(--s)*10px*3) var(--f-title);color:#ffe46a;text-shadow:0 .1em 0 #000,0 0 .5em #000;transform:translateX(-50%);animation:dupfly 1.6s cubic-bezier(.2,.8,.3,1) .3s both}
 .fc-dup svg{width:1.4em;height:1.4em}
 @keyframes dupfly{0%{opacity:0;transform:translate(-50%,0) scale(.4)}25%{opacity:1;transform:translate(-50%,-1.2em) scale(1.15)}70%{opacity:1;transform:translate(-50%,-2.4em) scale(1)}100%{opacity:0;transform:translate(-50%,-6em) scale(.8)}}
-.ft-art.has-sub .ft-med{transform:translateY(-1.1em) scale(.84)}
-.ft-art.has-sub .ft-sub{bottom:.55em}
 
-/* 카드 받침대 + 궤도 반짝이 */
-.ft-ped{position:absolute;left:50%;bottom:3.4em;width:17em;height:3.4em;margin-left:-8.5em;border-radius:50%;background:radial-gradient(ellipse at 50% 38%,#fffc,var(--tc,#ffd36a) 38%,transparent 72%);opacity:.85;z-index:0;filter:saturate(1.2)}
-.ft-ped:after{content:"";position:absolute;inset:.5em 1.2em;border-radius:50%;border:.2em solid var(--tc,#ffd36a);box-shadow:0 0 .8em var(--tc,#ffd36a),inset 0 0 .8em var(--tc,#ffd36a);opacity:.9}
-.ft-art.has-sub .ft-ped{bottom:2em}
-.ft-orb{position:absolute;left:50%;top:44%;width:0;height:0;z-index:2;animation:ftorb 9s linear infinite;pointer-events:none}
-.ft-orb b{position:absolute;left:-.5em;top:-.5em;font-size:1.7em;line-height:1;color:#fff;text-shadow:0 0 .5em var(--tc,#ffd36a);font-weight:400}
-.ft-orb b:nth-child(1){transform:rotate(0) translateY(-9.4em)}.ft-orb b:nth-child(2){transform:rotate(90deg) translateY(-9.4em) rotate(-90deg)}.ft-orb b:nth-child(3){transform:rotate(180deg) translateY(-9.4em) rotate(-180deg)}.ft-orb b:nth-child(4){transform:rotate(270deg) translateY(-9.4em) rotate(-270deg)}
-@keyframes ftorb{to{transform:rotate(360deg)}}
-.t1 .ft-orb,.gfx.t1 .ft-orb{display:none}
 /* 조명 미리보기(법정 미니어처) */
 .th-prev{position:relative;width:100%;height:50px;border-radius:9px;overflow:hidden;border:2px solid #0d0a20;background:linear-gradient(#2a2650,#0f0c24);margin-bottom:2px}
 .th-prev:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 20%,var(--tint),transparent 85%),linear-gradient(var(--tint),transparent 70%);opacity:.9;mix-blend-mode:screen}
