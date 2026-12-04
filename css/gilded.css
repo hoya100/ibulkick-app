@@ -40,9 +40,9 @@
 .nav{background:linear-gradient(#1a1230f5,#08040f)!important;border-top:2px solid #e0a02c99!important;box-shadow:0 -6px 20px #000a!important;position:relative;overflow:visible}
 .nv{color:#8a7f96!important;background:none!important;box-shadow:none!important}
 .nv.on{color:#ffe58a!important;background:none!important;box-shadow:none!important;text-shadow:0 0 10px #ffd36a99}
-.nv.on:before{content:"";position:absolute;top:-16px;left:50%;width:54px;height:54px;margin-left:-27px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#4a3a8a,#1a1030);border:2.5px solid var(--g1);box-shadow:0 0 0 2px var(--ink2),0 0 18px #ffd36a88;right:auto;height:54px;z-index:-1}
-.nv.on .ic{transform:translateY(-13px) scale(1.1)!important;filter:drop-shadow(0 0 6px #ffd36a)!important}
-.nv.on span:last-child{transform:translateY(-1px)}
+.nv.on:before{content:"";position:absolute;top:-2px;left:50%;width:46px;height:4px;margin-left:-23px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,transparent,var(--g1),transparent);box-shadow:0 0 12px 2px #ffd36aaa;right:auto;z-index:0}
+.nv.on:after{content:"";position:absolute;inset:3px 6px;border-radius:12px;background:radial-gradient(ellipse at 50% 0,#ffd36a33,transparent 70%);z-index:-1;pointer-events:none}
+.nv.on .ic{transform:scale(1.12)!important;filter:drop-shadow(0 0 6px #ffd36a)!important}
 /* 모달 */
 .mbox,.sheet{border:3px solid var(--g2)!important;border-radius:18px!important;background:linear-gradient(#2a2050,#120d26)!important;box-shadow:0 0 0 3px var(--ink2),0 12px 30px #000c,inset 0 1px 0 #fff4!important}
 .mbox h3{color:var(--g1)}
@@ -71,3 +71,11 @@
 .gfx.t3.fake{--tc:#c9a0ff;--tc2:#5a2fa8}
 .gfx.t3.fake .fc{--m1:#f4eaff;--m2:#9a78e0;--m3:#40208a;--pa:#a070f0;--pb:#4a2a98;--pc:#160a40}
 .gfx.t3.fake .fc-f{background:linear-gradient(#f3e8ff,#b896ff 50%,#6a3fc0);box-shadow:0 0 0 .3em #fff inset,0 0 6em .8em #b48cff,0 1em 2em #000a}
+
+/* 등급별 카드 장식 */
+.fc-cr{position:absolute;left:50%;top:-3.2em;width:12em;height:6em;margin-left:-6em;opacity:0;z-index:9;pointer-events:none;background-repeat:no-repeat;background-position:center;background-size:contain}
+.gfx.t3 .fc-cr{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23fff6b8'/><stop offset='.6' stop-color='%23ffc23a'/><stop offset='1' stop-color='%23a8660c'/></linearGradient></defs><path d='M8 52 L2 14 L32 32 L60 4 L88 32 L118 14 L112 52Z' fill='url(%23g)' stroke='%23140a2c' stroke-width='4' stroke-linejoin='round'/><circle cx='60' cy='30' r='7' fill='%23ff5a8a' stroke='%23140a2c' stroke-width='3'/><circle cx='30' cy='40' r='4.5' fill='%237ad8ff' stroke='%23140a2c' stroke-width='2.5'/><circle cx='90' cy='40' r='4.5' fill='%237ad8ff' stroke='%23140a2c' stroke-width='2.5'/></svg>")}
+.gfx.t2 .fc-cr{top:-2.4em;width:7em;height:5em;margin-left:-3.5em;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 50'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23f4eaff'/><stop offset='.5' stop-color='%23b080ff'/><stop offset='1' stop-color='%234a2090'/></linearGradient></defs><path d='M35 4 L62 20 L35 46 L8 20Z' fill='url(%23g)' stroke='%23140a2c' stroke-width='4' stroke-linejoin='round'/><path d='M8 20 H62 M35 4 L22 20 L35 46 L48 20Z' fill='none' stroke='%23fff9' stroke-width='1.5'/></svg>")}
+.revealed .fc-cr{animation:crn .6s cubic-bezier(.2,1.5,.4,1) .2s both}
+@keyframes crn{from{opacity:0;transform:translateY(-3em) scale(.4)}to{opacity:1;transform:none}}
+
