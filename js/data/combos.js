@@ -52,7 +52,7 @@ G.data.combos={
 /* 말하는 속도: 검사=빠르고 날카롭게 / 변호사=여유 / 판사=느리고 무겁게. m=글자 간격 배수, p=쉼표·마침표 뒤 멈춤 배수, gap=말 시작 전 뜸(ms) */
 G.data.tempo={
  base:{P:{m:.85,p:.6,gap:90},L:{m:1,p:1,gap:200},J:{m:1.3,p:1.5,gap:380}},
- combo:{l_despair:{m:1.8,gap:0},j_write:{m:1.35,p:1.5,gap:0},p_slam:{m:.5,p:.25,gap:50},p_ask:{m:.95,p:1.1,gap:140},p_rush:{m:1,p:.8,gap:140},p_panic:{m:1.15,p:1.4,gap:220},l_cross:{m:1.12,p:1.2,gap:260},l_panic:{m:1.2,p:1.5,gap:240},j_sleep:{m:1.7,p:1.8,gap:520},j_sigh:{m:1.5,p:1.7,gap:460},j_gavel:{m:.95,p:1,gap:160}}
+ combo:{l_despair:{m:1.8,gap:0},j_write:{m:1.35,p:1.5,gap:0},p_slam:{m:.5,p:.25,gap:50},p_ask:{m:.95,p:1.1,gap:140},p_rush:{m:1,p:.25,gap:140},p_panic:{m:1.15,p:1.4,gap:220},l_cross:{m:1.12,p:1.2,gap:260},l_panic:{m:1.2,p:1.5,gap:240},j_sleep:{m:1.7,p:1.8,gap:520},j_sigh:{m:1.5,p:1.7,gap:460},j_gavel:{m:.95,p:1,gap:160}}
 };
 
 /* 지문 전용 표정(시선 내리기·하품) — 표정 표에 덧붙인다 */
