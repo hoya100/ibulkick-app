@@ -174,16 +174,16 @@ G.scene.lobby=(function(){
 
   /* ================= 상점 ================= */
   /* ===== 뽑기: 배너 · 연출 · 결과 ===== */
-  const STAR=n=>'★'.repeat(n);
-  const entryInfo=e=>{const SH=G.data.shop;if(e[0]==='item'){const i=SH.items[e[1]];return{ic:i.ic,n:i.n,t:1,cat:'item'}}if(e[0]==='asst'){const i=SH.asst[e[1]];return{ic:i.ic,n:'조수 '+i.n,t:3,fx:i.fx,own:ST.own('asst',e[1]),cat:'asst'+e[1]}}
-    if(e[0]==='theme'){const i=SH.themes[e[1]];return{ic:i.ic,n:i.n,t:2,own:ST.own('themes',e[1]),cat:'theme'}}if(e[0]==='rand3')return{ic:'🎒',n:'아이템 3개 묶음',t:2,cat:'rand3'};
-    if(e[0]==='gold')return{ic:'🔨',n:'망치 +'+e[1],t:2,cat:'gold'};return{ic:'🪙',n:'합의금 +'+e[1],t:e[1]>=200?2:1,cat:'coin'+(e[1]>=200?'2':'1')}};
-  const resInfo=r=>{const SH=G.data.shop;if(r.type==='item')return{ic:SH.items[r.key].ic,n:SH.items[r.key].n,t:1};if(r.type==='item3')return{ic:SH.items[r.key].ic,n:SH.items[r.key].n+' ×3',t:2};
-    if(r.type==='asst')return{ic:SH.asst[r.key].ic,n:'조수 '+SH.asst[r.key].n,t:3};if(r.type==='theme')return{ic:SH.themes[r.key].ic,n:SH.themes[r.key].n,t:2};
-    if(r.type==='gold')return{ic:'🔨',n:'망치 +'+r.gold,t:2};return{ic:'🪙',n:'합의금 +'+r.coin,t:r.coin>=200?2:1}};
+  const STAR=n=>('<svg class="fs" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.9 7.5.8-5.6 5.1 1.6 7.4L12 18.1 5.4 22l1.6-7.4L1.4 9.5l7.5-.8z" fill="currentColor" stroke="#6a3a04" stroke-width="1.2" stroke-linejoin="round"/></svg>').repeat(n);
+  const entryInfo=e=>{const SH=G.data.shop;if(e[0]==='item'){const i=SH.items[e[1]];return{ic:G.pic('item',e[1]),n:i.n,t:1,cat:'item'}}if(e[0]==='asst'){const i=SH.asst[e[1]];return{ic:G.pic('asst',e[1]),n:'조수 '+i.n,t:3,fx:i.fx,own:ST.own('asst',e[1]),cat:'asst'+e[1]}}
+    if(e[0]==='theme'){const i=SH.themes[e[1]];return{ic:G.pic('theme',e[1]),n:i.n,t:2,own:ST.own('themes',e[1]),cat:'theme'}}if(e[0]==='rand3')return{ic:G.pic('rand3'),n:'아이템 3개 묶음',t:2,cat:'rand3'};
+    if(e[0]==='gold')return{ic:G.pic('gold'),n:'망치 +'+e[1],t:2,cat:'gold'};return{ic:G.pic('coin',0,e[1]),n:'합의금 +'+e[1],t:e[1]>=200?2:1,cat:'coin'+(e[1]>=200?'2':'1')}};
+  const resInfo=r=>{const SH=G.data.shop;if(r.type==='item')return{ic:G.pic('item',r.key),n:SH.items[r.key].n,t:1};if(r.type==='item3')return{ic:G.pic('item3',r.key),n:SH.items[r.key].n+' ×3',t:2};
+    if(r.type==='asst')return{ic:G.pic('asst',r.key),n:'조수 '+SH.asst[r.key].n,t:3};if(r.type==='theme')return{ic:G.pic('theme',r.key),n:SH.themes[r.key].n,t:2};
+    if(r.type==='gold')return{ic:G.pic('gold'),n:'망치 +'+r.gold,t:2};return{ic:G.pic('coin',0,r.coin),n:'합의금 +'+r.coin,t:r.coin>=200?2:1}};
   /* 배너에 보여줄 상품 타일: 종류별로 묶는다 */
   const prizeTiles=P=>{const seen={},out=[];P.pool.forEach(e=>{const i=entryInfo(e);if(seen[i.cat])return;seen[i.cat]=1;out.push(i)});
-    const SH=G.data.shop,grp={item:{ic:SH.items.coffee.ic,n:'아이템 '+Object.keys(SH.items).length+'종',t:1},theme:{ic:'💡',n:'조명 '+Object.keys(SH.themes).length+'종',t:2,own:Object.keys(SH.themes).every(k=>ST.own('themes',k))}};
+    const SH=G.data.shop,grp={item:{ic:G.pic('item','coffee'),n:'아이템 '+Object.keys(SH.items).length+'종',t:1},theme:{ic:G.pic('theme','moon'),n:'조명 '+Object.keys(SH.themes).length+'종',t:2,own:Object.keys(SH.themes).every(k=>ST.own('themes',k))}};
     return out.map(i=>grp[i.cat]||i).sort((a,b)=>b.t-a.t)};
   const costTxt=c=>c.coin?'🪙 '+c.coin.toLocaleString():'🔨 '+c.gold;
   L.pullBanner=function(id){const SH=G.data.shop,P=SH.pulls[id],tot=P.pool.reduce((a,e)=>a+e[2],0),fe=entryInfo(P.feat||P.pool[0]);
@@ -193,7 +193,8 @@ G.scene.lobby=(function(){
      +'<div class="pb-stage"><div class="pb-rays"></div>'+[0,1,2,3,4,5,6].map(i=>'<i class="pb-sp s'+i+'">✦</i>').join('')
      +'<div class="pb-feat"><div class="pb-orb">'+fe.ic+'</div><div class="pb-fn"><span class="pb-tag">PICK UP</span> '+G.esc(fe.n)+'</div><div class="pb-st">'+STAR(fe.t)+'</div></div></div>'
      +'<div class="pb-sub">'+G.esc(P.sub||'')+'</div>'
-     +(P.pity?'<div class="pb-pity"><span>천장 <b>'+pity+'</b>/'+P.pity+'</span><div class="pgg">'+Array.from({length:P.pity},(_,i)=>'<i'+(i<pity?' on':'')+'></i>').join('')+'</div><small>'+P.pity+'회 안에 신규 조수·조명이 반드시 나와요</small></div>':'<div class="pb-pity"><small>★★★ 조수 · ★★ 조명 · ★ 아이템 — 합의금으로 가볍게!</small></div>')
+     +(()=>{const sm=t=>P.pool.filter(e=>entryInfo(e).t===t).reduce((x,e)=>x+e[2],0)/tot*100;return '<div class="pb-rate"><span class="t3">'+STAR(3)+' '+sm(3).toFixed(1)+'%</span><span class="t2">'+STAR(2)+' '+sm(2).toFixed(0)+'%</span><span class="t1">'+STAR(1)+' '+sm(1).toFixed(0)+'%</span></div>'})()
+     +(P.pity?'<div class="pb-pity"><span>천장 <b>'+pity+'</b>/'+P.pity+'</span><div class="pgg">'+Array.from({length:P.pity},(_,i)=>'<i'+(i<pity?' on':'')+'></i>').join('')+'</div><small>'+P.pity+'회 안에 신규 조수·조명이 반드시 나와요</small></div>':'<div class="pb-pity"><small>'+STAR(3)+' 조수 · '+STAR(2)+' 조명·재화 · '+STAR(1)+' 아이템 — 가볍게!</small></div>')
      +'<div class="pb-prizes">'+prizes.map(i=>'<div class="pz t'+i.t+'" title="'+G.esc(i.n)+'"><span class="pz-ic">'+i.ic+'</span><em>'+STAR(i.t)+'</em>'+(i.t>=2&&i.own===false?'<b class="pz-new">NEW</b>':'')+(i.own?'<b class="pz-own">보유</b>':'')+'</div>').join('')+'</div>'
      +'<div class="pb-btns"><button class="pbtn p1" data-pull="'+id+'" data-n="1" '+(ST.canPay(P.cost)?'':'disabled')+'><small>1회 뽑기</small><b>'+costTxt(P.cost)+'</b></button>'
      +(P.cost10?'<button class="pbtn p10" data-pull="'+id+'" data-n="10" '+(ST.canPay(P.cost10)?'':'disabled')+'><small>10회 뽑기 <u>10% 할인</u></small><b>'+costTxt(P.cost10)+'</b></button>':'')+'</div>'
@@ -232,7 +233,7 @@ G.scene.lobby=(function(){
        +'<div class="sgrid"><div class="item"><div class="ic">📺</div><b>광고 보고 충전</b><small>+1 · 연출용 가상 광고</small><button class="btn sm main" id="sp_ad" '+(full?'disabled':'')+'>보기</button><div class="bar2" id="sp_bar" style="display:none;width:100%"><i style="width:0"></i></div></div>'
        +'<div class="item"><div class="ic">⚖️</div><b>선임비 +1</b><small>🪙 '+SH.feePrice+'</small><button class="btn sm main" id="sp_fee" '+(full?'disabled':'')+'>구매</button></div></div>'
        +'<h3>🎒 법정 아이템</h3><div class="sub">재판 중 변명 화면의 🎒 버튼으로 써요. 효과는 약하지만 연출은 확실해요.</div><div class="sgrid">'
-       +Object.keys(SH.items).map(k=>{const it=SH.items[k];return '<div class="item"><div class="ic">'+it.ic+'</div><b>'+it.n+' <small>×'+ST.itemN(k)+'</small></b><small>'+it.fx+'</small><button class="btn sm main" data-buy="'+k+'">🪙 '+it.price+'</button></div>'}).join('')+'</div>'
+       +Object.keys(SH.items).map(k=>{const it=SH.items[k];return '<div class="item"><div class="ic">'+G.pic('item',k)+'</div><b>'+it.n+' <small>×'+ST.itemN(k)+'</small></b><small>'+it.fx+'</small><button class="btn sm main" data-buy="'+k+'">🪙 '+it.price+'</button></div>'}).join('')+'</div>'
        +'<h3>🔨 황금 법봉 (테스트 구매)</h3><div class="sgrid">'+SH.gold.map((g,i)=>'<div class="item"><div class="ic">🔨</div><b>법봉 '+g.n+'개</b><small>₩'+g.won.toLocaleString()+' · 데모</small><button class="btn sm" data-gold="'+i+'">테스트 구매</button></div>').join('')+'</div>'
        +'<div class="sub" style="margin-top:8px">※ 지금은 결제가 없는 데모예요. 테스트 구매는 돈이 나가지 않아요.</div>';
     }else if(tab==='pull'){
@@ -251,8 +252,8 @@ G.scene.lobby=(function(){
   /* 장비: 조수·조명·아이템 (캐릭터 탭 안) */
   L.gear=function(){const b=page('장비',{tab:'chars',theme:'navy'}),SH=G.data.shop;let h='<div class="seg wide"><button class="btn" id="gr_back">🎭 인물</button><button class="btn on">🎒 장비</button></div>';
 
-      h+='<h3>🧑‍💼 조수 <small>(1명 선택)</small></h3><div class="sgrid">'+Object.keys(SH.asst).map(k=>{const a=SH.asst[k],own=ST.own('asst',k),eq=ST.eq('asst')===k;return '<div class="item'+(own?'':' lockg')+'"><div class="ic">'+a.ic+'</div><b>'+a.n+'</b><small>'+a.fx+'</small>'+(own?'<button class="btn sm '+(eq?'main':'')+'" data-eq="asst:'+k+'">'+(eq?'✓ 함께하는 중':'함께하기')+'</button>':'<small>🔒 뽑기로 획득</small>')+'</div>'}).join('')+'</div>'
-       +'<h3>💡 법정 조명</h3><div class="sgrid"><div class="item"><div class="ic">⚪</div><b>기본</b><button class="btn sm '+(ST.eq('themes')?'':'main')+'" data-eq="themes:">'+(ST.eq('themes')?'적용':'✓ 적용 중')+'</button></div>'+Object.keys(SH.themes).map(k=>{const t=SH.themes[k],own=ST.own('themes',k),eq=ST.eq('themes')===k;return '<div class="item'+(own?'':' lockg')+'"><div class="ic">'+t.ic+'</div><b>'+t.n+'</b>'+(own?'<button class="btn sm '+(eq?'main':'')+'" data-eq="themes:'+k+'">'+(eq?'✓ 적용 중':'적용')+'</button>':'<small>🔒 뽑기로 획득</small>')+'</div>'}).join('')+'</div>'
+      h+='<h3>🧑‍💼 조수 <small>(1명 선택)</small></h3><div class="sgrid">'+Object.keys(SH.asst).map(k=>{const a=SH.asst[k],own=ST.own('asst',k),eq=ST.eq('asst')===k;return '<div class="item'+(own?'':' lockg')+'"><div class="ic">'+G.pic('asst',k)+'</div><b>'+a.n+'</b><small>'+a.fx+'</small>'+(own?'<button class="btn sm '+(eq?'main':'')+'" data-eq="asst:'+k+'">'+(eq?'✓ 함께하는 중':'함께하기')+'</button>':'<small>🔒 뽑기로 획득</small>')+'</div>'}).join('')+'</div>'
+       +'<h3>💡 법정 조명</h3><div class="sgrid"><div class="item"><div class="ic">⚪</div><b>기본</b><button class="btn sm '+(ST.eq('themes')?'':'main')+'" data-eq="themes:">'+(ST.eq('themes')?'적용':'✓ 적용 중')+'</button></div>'+Object.keys(SH.themes).map(k=>{const t=SH.themes[k],own=ST.own('themes',k),eq=ST.eq('themes')===k;return '<div class="item'+(own?'':' lockg')+'"><div class="ic">'+G.pic('theme',k)+'</div><b>'+t.n+'</b>'+(own?'<button class="btn sm '+(eq?'main':'')+'" data-eq="themes:'+k+'">'+(eq?'✓ 적용 중':'적용')+'</button>':'<small>🔒 뽑기로 획득</small>')+'</div>'}).join('')+'</div>'
        +'<h3>🎒 아이템</h3><div class="rec">'+Object.keys(SH.items).map(k=>SH.items[k].ic+' '+SH.items[k].n+' ×'+ST.itemN(k)).join(' · ')+'</div>';
     
     b.innerHTML=h;b.querySelector('#gr_back').onclick=()=>{A.sfx('tap');L.chars()};
