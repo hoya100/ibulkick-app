@@ -152,10 +152,15 @@ G.engine.Director=(function(){
   D.rushFor=function(role,st,n,pk0,steps){if(role!=='PROSECUTOR'||st.rush===false||st.c)return null;
     if(st.pose&&CD()[st.pose])return null;if(dirCombo(st,'P'))return null;if(pk0==='p_panic'||pk0==='p_slam')return null;
     if(st.rush!==true&&(n-RUSHN<4||Math.random()>.55))return null;
-    const T0=String(st.t||''),L0=T0.length;if(L0<30)return null;let cut=0;for(let i=Math.floor(L0*.55);i<Math.floor(L0*.9);i++){if(/[.!?…,，]/.test(T0[i])&&!/[.!?…,，]/.test(T0[i+1]||'')){cut=i+1;break}}if(!cut)cut=Math.floor(L0*.72);
+    let T0=String(st.t||'');const L0=T0.length;if(L0<30)return null;let cut=0;for(let i=Math.floor(L0*.55);i<Math.floor(L0*.9);i++){if(/[.!?…,，]/.test(T0[i])&&!/[.!?…,，]/.test(T0[i+1]||'')){cut=i+1;break}}if(!cut)cut=Math.floor(L0*.72);
     RUSHN=n;const F=S.figs[role],sl=()=>S.slots[role],name=G.data.cast.PROSECUTOR.name;
+    /* 열이 오르는 대목은 대사를 길게 늘려 넣는다: 글자 수가 늘어날수록 간격이 줄어 '점점 빨라지는' 느낌이 난다 */
+    const RANT=['…아니 애초에 말이죠, 그게 한 번이면 실수라고 쳐 드릴 수 있습니다, 그런데 두 번이고 세 번이고, 심지어 그걸 변명이라고 들고 오시는 건, 아니 제가 지금 무슨 말을 듣고 있는 겁니까, 법정이 고해성사 하는 곳입니까, 그리고 또 하나, 아니 하나가 아니죠, 둘, 셋, ',
+      '…잠깐만요, 하나씩 짚겠습니다, 첫째로 시간이 이상하고, 둘째로 앞뒤가 안 맞고, 셋째로 그걸 자꾸 진심이었다고 하시는데, 진심이면 다 됩니까, 진심이면 이 법정은 왜 있는 겁니까, 아니 제 말 아직 안 끝났는데, 넷째로, 아니 다섯째로, ',
+      '…그러니까 제가 이해한 게 맞다면, 지금 그 상황에서, 그 시간에, 그걸, 그것도 굳이, 한 번 더 하셨다는 거죠, 아니 왜요, 대체 왜, 누가 시켰습니까, 아무도 안 시켰잖아요, 그런데도 하셨다는 거잖아요, 그게 말이 됩니까, 말이, 아니 지금 말이 문제가 아니라, '];
+    const rant=RANT[Math.floor(Math.random()*RANT.length)];T0=T0.slice(0,cut)+rant+T0.slice(cut);cut+=rant.length;
     /* ① 평소 → ② 말이 점점 빨라지고 ③ 표정·자세가 굳어지며 ④ 터질 듯 떨리다가 ⑤ 뚝 멈추고 눈 감고 한숨 → ⑥ 한 톤 낮춰 재개 */
-    return {cut:cut,hold:2200,target:6500,hint:'(…후우)',from:1.6,to:.4,after:1.5,
+    return {text:T0,cut:cut,hold:2200,hint:'(…후우)',from:1.9,to:.3,after:1.5,
       beats:[
        {k:Math.max(2,Math.round(cut*.22)),fn:()=>{D.setExpr(role,'impatient');F.pose({lean:3,ty:4,turn:4},{rate:3})}},
        {k:Math.max(3,Math.round(cut*.5)),fn:()=>{D.setExpr(role,'angry');F.pose({lean:6,ty:5,turn:5},{rate:3});F.setJit(.06);G.engine.dialog.setName(name+' · 열이 오름')}},
@@ -173,7 +178,7 @@ G.engine.Director=(function(){
     if(!funny||n-LAUGHN<4||Math.random()>.55)return false;LAUGHN=n;return true};
   D.laughHold=async function(role,my){const F=S.figs[role],dl=G.engine.dialog;if(!F)return false;
     D.setExpr(role,'suppress');D.callout(role,'(웃음 참는 중)',{cls:'laugh',ms:4200});F.setJit(.22);F.pose({lean:5,ty:6,turn:-4,tilt:5,la:1,lx:HDX_P-31,ly:186,ra:1,rx:HDX_P-9,ry:86},{rate:6});
-    let on=true;const iv=setInterval(()=>{on=!on;F.state.mouth=on?'smile':'flat';F.redraw()},150);
+    let ci=0;const CY=['press','press','smile','press','press','flat','press','smile','press'],iv=setInterval(()=>{F.state.mouth=CY[ci++%CY.length];F.redraw()},130);
     await G.sleep(2000);clearInterval(iv);if(my!==token){F.setJit(0);return false}
     const TH=['(…웃으면 안 돼. 참자, 참자.)','(표정 관리… 표정 관리…)','(…이걸 지금 변명이라고 하는 건가.)'];F.setJit(.1);
     await D.thought(role,TH[Math.floor(Math.random()*TH.length)],my,1300);F.setJit(0);if(my!==token)return false;D.calloutOff(role);
@@ -196,7 +201,7 @@ G.engine.Director=(function(){
   let IMMN=-9,LASTAWK=-1;
   const AWK=['(헛기침) …계속하세요.','…크흠. 계속하시죠.','(보리차를 한 모금 마시며) …못 들은 걸로 하세요.','…아무튼, 계속하세요.'];
   const EMO=/눈물|울었|울음|우는|억울|미안|속상|힘들|외로|혼자|서러|슬프|후회|부끄|떨리|펑펑/;
-  D.immerseFor=function(role,st,n,steps,pk){if(role!=='JUDGE'||st.immerse===false||st.c||st.pose||dirCombo(st,'J'))return null;
+  D.immerseFor=function(role,st,n,steps,pk){return null;/* 과몰입 연출은 어색해서 삭제(2026-12) */if(role!=='JUDGE'||st.immerse===false||st.c||st.pose||dirCombo(st,'J'))return null;
     const t=String(st.t||''),L=t.length;if(L<44)return null;
     if(st.immerse!==true){const ctx=((steps[n-1]&&steps[n-1].t)||'')+t,emo=EMO.test(ctx);if(n-IMMN<5)return null;if(Math.random()>(emo?.65:.12))return null}
     let from=0;for(let i=Math.floor(L*.25);i<Math.floor(L*.65);i++){if(/[.!?…]/.test(t[i])&&!/[.!?…]/.test(t[i+1]||'')){from=i+1;break}}
@@ -225,7 +230,7 @@ G.engine.Director=(function(){
     if(role){D.runCombo(role,pk);if(st.c&&G.data.cast[role].shout){await D.shout(st.c);if(my!==token)return 'aborted'}}
     if(st.gv!=null&&o.onGauge)o.onGauge(st.gv,st);
     if(role){D.talk(role,true);D.emote(role,(EXPR()[exprFor(st)]||{}).icon)}
-    await dl.type(st.t,tp);D.talk(role,false);if(imm&&my===token){await D.immerseEnd(role,st,my);if(my!==token)return 'aborted'}if(rush&&my===token){const F=S.figs[role];D.setExpr(role,exprFor(st));if(F)F.setJit(0)}if(my!==token)return 'aborted';return 'ok'}
+    await dl.type((rush&&rush.text)||st.t,tp);D.talk(role,false);if(imm&&my===token){await D.immerseEnd(role,st,my);if(my!==token)return 'aborted'}if(rush&&my===token){const F=S.figs[role];D.setExpr(role,exprFor(st));if(F)F.setJit(0)}if(my!==token)return 'aborted';return 'ok'}
   D.showStep=showStep;
 
   /* ---- 대사 목록 재생 ---- */

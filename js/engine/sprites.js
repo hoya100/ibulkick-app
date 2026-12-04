@@ -279,6 +279,10 @@ const HD_MOUTH={
   open:(px,R)=>{const w=px.w,h=px.h,m=hdEll(w,h,HDX,78.4,4,4.6);hdPaint(px,m,R.mouth);hdPaint(px,hdAnd(m,hdEll(w,h,HDX,81,2.6,1.5)),R.tongue)},
   flat:(px,R)=>{hdLine(px,HDX-5,77,HDX+5,77,R.mouth);hdLine(px,HDX-3,78,HDX+3,78,hdMix(R.mouth,R.skin.base,.6));px.put(HDX-6,76,hdMix(R.skin.sh,R.mouth,.5));px.put(HDX+6,76,hdMix(R.skin.sh,R.mouth,.5));for(let x=-2;x<=2;x++)px.put(HDX+x,79.5,R.skin.hi)},
   hmm:(px,R)=>{hdPaint(px,hdEll(px.w,px.h,HDX,77.4,2.3,1.9),R.mouth)}}};
+/* 웃음 참는 입: 꾹 다문 입술이 파르르 떨리고 양 끝이 눌려 보조개가 생긴다 */
+Object.keys(HD_MOUTH).forEach(k=>{HD_MOUTH[k].press=(px,R)=>{hdPolyline(px,[[HDX-6.5,77.6],[HDX-3.5,76.2],[HDX-1,77.8],[HDX+1.5,76.2],[HDX+4,77.8],[HDX+6.5,76.4]],R.mouth);
+  [[-8,76],[-8,77],[8,75.4],[8,76.4]].forEach(q=>px.put(HDX+q[0],q[1],hdMix(R.skin.sh,R.ol,.45)));
+  for(let x=-3;x<=3;x++)px.put(HDX+x,80.6,hdMix(R.skin.sh,R.skin.base,.5));px.put(HDX-1,81.4,R.skin.sh);px.put(HDX,81.4,R.skin.sh)}});
 /* ----- 머리카락: 뒤쪽 덩어리 + 앞쪽 가닥(lock) 묶음. 가닥마다 결·명암을 칠하고, 정수리에 반사광(천사 고리)을 얹는다 ----- */
 function hdStrands(px,M,xs,y0,y1,wave,C,seed){xs.forEach((x0,i)=>{const pts=[];for(let y=y0;y<=y1;y+=3)pts.push([HDX+x0+Math.sin(y*0.09+i*1.7)*wave+(x0/60)*(y-y0)*0.06,y]);
  hdPolyline(px,pts,(i+seed)%3===0?C.lt:(i+seed)%3===1?C.sh:C.base,M)})}
@@ -392,7 +396,7 @@ function hdPaintArm(px,S,E,Hh,sl,R){const w=px.w,h=px.h,wU=sl.w,wF=sl.w-1.5;let 
   const th=hdOr(hdSeg(px,[hc[0]-nx*2.6,hc[1]-ny*2.6],[hc[0]-nx*4.3+ux*3.4,hc[1]-ny*4.3+uy*3.4],2.1),hdEll(w,h,hc[0]-nx*4.3+ux*3.4,hc[1]-ny*4.3+uy*3.4,1.2,1.2));hm=hdOr(hm,th);
   hdPaint(px,hm,K.base);hdPaint(px,hdSub(hdEdge(hm,w,h,2,2),hdEdge(hm,w,h,-1,-1)),K.sh);
   fin.forEach((f,i)=>{if(i<3)hdLine(px,f[1]+nx*1.05+ux*1.5,f[2]+ny*1.05+uy*1.5,f[3]+nx*1.05-ux*.3,f[4]+ny*1.05-uy*.3,K.sh,hm)});
-  hdPaint(px,hdAnd(palm,hdEll(w,h,hc[0]-1.2,hc[1]-1.2,1.6,1.2)),K.hi);hdLine(px,hc[0]-nx*1.2-ux*1,hc[1]-ny*1.2-uy*1,hc[0]+nx*2.3,hc[1]+ny*2.3,hdMix(K.sh,K.deep,.5),hm)}}
+  hdPaint(px,hdAnd(palm,hdEll(w,h,hc[0]-1.2,hc[1]-1.2,1.6,1.2)),K.hi)}}
 /* ----- 캐릭터 조립: 레이어(뒤머리·몸·얼굴·앞머리)를 한 번만 칠해 두고, 표정(눈·눈썹·입)만 상태에 따라 바꿔 합성한다 ----- */
 /* ----- 표정 효과(볼터치·땀·눈물·분노 마크): 얼굴 위에 한 번 칠해 두고 표정이 바뀔 때만 꺼내 쓴다 ----- */
 function hdPaintFx(px,R,st,n){const yt=st.eye_top,yb=yt+st.eye_h,sk=R.skin,WT=[236,246,255],BL=[150,205,250],B2=[104,168,228];
@@ -418,7 +422,7 @@ function hdBuildFigure(key){const C=D.cast[key],pal=C.palette,st=C.style,R=hdRam
  hair.back(back,R);hdOutline(back,R.ol,0.7);const sl=suit(torso,R);hdRound(torso,st.round_r||6);const A0=new Uint8Array(W*H);for(let i=0;i<A0.length;i++)A0[i]=torso.d[i*4+3]?1:0;hdFormShade(torso,A0,100);hair.locks(torso,R);for(let y=118;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!A0[i]&&torso.d[i*4+3])torso.d[i*4+3]=0}hdOutline(torso,R.ol,0.7);hair.front(hairF,R);hdOutline(hairF,R.ol,0.75);
  const hm=new Uint8Array(W*H);for(let i=0;i<hm.length;i++)hm[i]=hairF.d[i*4+3]?1:0;hdPaintFace(face,R,st,hm);hdBrowShade(face,hm,R);{const sk=R.skin;[[0,62],[0,63],[0,64]].forEach(q=>face.put(HDX+q[0],q[1],hdMix(sk.base,sk.hi,.55)));[[1,65],[2,66],[1,66],[2,65]].forEach((q,i)=>face.put(HDX+q[0],q[1],i<2?hdMix(sk.base,sk.deep,.45):hdMix(sk.base,sk.sh,.5)));face.put(HDX-1,66,hdMix(sk.base,sk.sh,.4));face.put(HDX+3,67,hdMix(sk.base,sk.deep,.25))}
  const cv={back:back.canvas(),torso:torso.canvas(),face:face.canvas(),hairF:hairF.canvas()},rs=C.render||{},hl=rs.eye_highlight_px||2,cfgEye=HD_EYE[st.eyes],brow=hdPaintBrows(R,st),md=HD_MOUTH[st.mouth],mouths={};
- ['grin','smile','open','flat','hmm'].forEach(n=>{const p=new HdPx(W,H);md[n](p,R);mouths[n]=p.canvas()});
+ ['grin','smile','open','flat','hmm','press'].forEach(n=>{const p=new HdPx(W,H);md[n](p,R);mouths[n]=p.canvas()});
  const eyeCache={},eyeAt=(side,rows,gx,gy)=>{const k=side+'|'+rows+'|'+gx+'|'+gy;return eyeCache[k]||(eyeCache[k]=hdEyeSprite(R,st,cfgEye,side,rows,gx,gy,hl))};
  const headC=document.createElement('canvas');headC.width=W;headC.height=H;const hx=headC.getContext('2d');hx.imageSmoothingEnabled=false;
  const F={key:key,pal:pal,style:st,R:R,sleeve:{base:sl.base,lt:sl.lt,sh:sl.sh,w:sl.w},state:{lid:0,gx:0,gy:0,brow:0,mouth:md.def,baseMouth:md.def,fx:''},defaultMouth:md.def};
@@ -522,7 +526,7 @@ const HD_POSES={
   chin:{turn:-6,lean:2,tilt:9,ty:2,la:1,lx:HDX+20,ly:150,ra:1,rx:HDX-16,ry:88},
   flip:{turn:-7,lean:-2,tilt:-7,ty:0,la:1,lx:HDX-36,ly:66,ra:1,rx:HDX-26,ry:146},
   shrug:{turn:-5,lean:-1,tilt:7,ty:-1,la:1,lx:HDX-52,ly:120,ra:1,rx:HDX+52,ry:120},
-  point:{turn:-6,lean:-3,tilt:-4,ty:0,la:1,lx:HDX-44,ly:112,pl:1,pa:-70,ra:1,rx:HDX-28,ry:146},
+  point:{turn:-6,lean:-3,tilt:-4,ty:0,la:1,lx:HDX-78,ly:104,pl:1,pa:-70,ra:1,rx:HDX-28,ry:146},
   wave:{turn:-6,lean:-4,tilt:-6,ty:0,la:1,lx:HDX+28,ly:142,ra:1,rx:HDX-46,ry:98}}};
 HD_POSES.LAWYER.main=HD_POSES.LAWYER.smug;
 /* ===== 소품(서류·법봉·머그잔·손목시계): 한 칸씩 명암·하이라이트를 넣어 그린다 ===== */
