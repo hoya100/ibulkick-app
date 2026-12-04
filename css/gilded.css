@@ -64,3 +64,10 @@
 .fs{width:1em;height:1em;margin:0 .04em;vertical-align:-.12em;display:inline-block;filter:drop-shadow(0 0 .25em #ffb83099)}
 .ft-st span,.bn-in em{display:inline-flex;align-items:center}.bn-in em{display:flex;justify-content:center;padding-left:0}
 .t2 .fs{color:#d6c0ff}.t1 .fs{color:#bfe4ff}
+
+/* ===== 뽑기 연출 성능·반전 ===== */
+.gfx .fc-holo,.gfx .fc-foil{mix-blend-mode:normal;animation:none;opacity:.2}
+.gfx .fc{will-change:transform}.gfx>canvas{will-change:transform}
+.gfx.t3.fake{--tc:#c9a0ff;--tc2:#5a2fa8}
+.gfx.t3.fake .fc{--m1:#f4eaff;--m2:#9a78e0;--m3:#40208a;--pa:#a070f0;--pb:#4a2a98;--pc:#160a40}
+.gfx.t3.fake .fc-f{background:linear-gradient(#f3e8ff,#b896ff 50%,#6a3fc0);box-shadow:0 0 0 .3em #fff inset,0 0 6em .8em #b48cff,0 1em 2em #000a}

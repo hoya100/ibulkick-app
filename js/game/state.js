@@ -65,6 +65,7 @@ G.state=(function(){
     if(e[0]==='item'){X.addItem(e[1],1)}
     else if(e[0]==='rand3'){const ks=Object.keys(SH().items);out.type='item3';out.key=G.pick(ks);X.addItem(out.key,3)}
     else if(e[0]==='coin'){out.coin=e[1];X.addCoin(e[1])}
+    else if(e[0]==='gold'){out.gold=e[1];X.addGold(e[1])}
     else{const kind=e[0]==='asst'?'asst':'themes';const nw=X.grant(kind,e[1]);out.dup=!nw;if(!nw){out.coin=SH().dupCoin;X.addCoin(SH().dupCoin)}}
     if(P.pity){const fresh=(out.type==='asst'||out.type==='theme')&&!out.dup;S.pity[id]=fresh?0:(S.pity[id]||0)+1;X.save()}
     return out};

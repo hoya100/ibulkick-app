@@ -175,13 +175,19 @@ G.scene.lobby=(function(){
   /* ================= 상점 ================= */
   /* ===== 뽑기: 배너 · 연출 · 결과 ===== */
   const STAR=n=>'★'.repeat(n);
-  const entryInfo=e=>{const SH=G.data.shop;if(e[0]==='item'){const i=SH.items[e[1]];return{ic:i.ic,n:i.n,t:1}}if(e[0]==='asst'){const i=SH.asst[e[1]];return{ic:i.ic,n:'조수 '+i.n,t:3,fx:i.fx,own:ST.own('asst',e[1])}}
-    if(e[0]==='theme'){const i=SH.themes[e[1]];return{ic:i.ic,n:i.n,t:2,own:ST.own('themes',e[1])}}if(e[0]==='rand3')return{ic:'🎒',n:'아이템 3개 묶음',t:2};return{ic:'🪙',n:'합의금 '+e[1],t:2}};
+  const entryInfo=e=>{const SH=G.data.shop;if(e[0]==='item'){const i=SH.items[e[1]];return{ic:i.ic,n:i.n,t:1,cat:'item'}}if(e[0]==='asst'){const i=SH.asst[e[1]];return{ic:i.ic,n:'조수 '+i.n,t:3,fx:i.fx,own:ST.own('asst',e[1]),cat:'asst'+e[1]}}
+    if(e[0]==='theme'){const i=SH.themes[e[1]];return{ic:i.ic,n:i.n,t:2,own:ST.own('themes',e[1]),cat:'theme'}}if(e[0]==='rand3')return{ic:'🎒',n:'아이템 3개 묶음',t:2,cat:'rand3'};
+    if(e[0]==='gold')return{ic:'🔨',n:'망치 +'+e[1],t:2,cat:'gold'};return{ic:'🪙',n:'합의금 +'+e[1],t:e[1]>=200?2:1,cat:'coin'+(e[1]>=200?'2':'1')}};
   const resInfo=r=>{const SH=G.data.shop;if(r.type==='item')return{ic:SH.items[r.key].ic,n:SH.items[r.key].n,t:1};if(r.type==='item3')return{ic:SH.items[r.key].ic,n:SH.items[r.key].n+' ×3',t:2};
-    if(r.type==='asst')return{ic:SH.asst[r.key].ic,n:'조수 '+SH.asst[r.key].n,t:3};if(r.type==='theme')return{ic:SH.themes[r.key].ic,n:SH.themes[r.key].n,t:2};return{ic:'🪙',n:'합의금 +'+r.coin,t:2}};
+    if(r.type==='asst')return{ic:SH.asst[r.key].ic,n:'조수 '+SH.asst[r.key].n,t:3};if(r.type==='theme')return{ic:SH.themes[r.key].ic,n:SH.themes[r.key].n,t:2};
+    if(r.type==='gold')return{ic:'🔨',n:'망치 +'+r.gold,t:2};return{ic:'🪙',n:'합의금 +'+r.coin,t:r.coin>=200?2:1}};
+  /* 배너에 보여줄 상품 타일: 종류별로 묶는다 */
+  const prizeTiles=P=>{const seen={},out=[];P.pool.forEach(e=>{const i=entryInfo(e);if(seen[i.cat])return;seen[i.cat]=1;out.push(i)});
+    const SH=G.data.shop,grp={item:{ic:SH.items.coffee.ic,n:'아이템 '+Object.keys(SH.items).length+'종',t:1},theme:{ic:'💡',n:'조명 '+Object.keys(SH.themes).length+'종',t:2,own:Object.keys(SH.themes).every(k=>ST.own('themes',k))}};
+    return out.map(i=>grp[i.cat]||i).sort((a,b)=>b.t-a.t)};
   const costTxt=c=>c.coin?'🪙 '+c.coin.toLocaleString():'🔨 '+c.gold;
   L.pullBanner=function(id){const SH=G.data.shop,P=SH.pulls[id],tot=P.pool.reduce((a,e)=>a+e[2],0),fe=entryInfo(P.feat||P.pool[0]);
-    const seen={},prizes=P.pool.map(entryInfo).filter(i=>{const k=i.ic+i.n;if(seen[k])return false;seen[k]=1;return true}).sort((a,b)=>b.t-a.t);
+    const prizes=prizeTiles(P);
     const pity=P.pity?(ST.data.pity||{})[id]||0:0,top=prizes.filter(i=>i.t===3).length;
     return '<section class="pb '+id+'"><div class="pb-ribbon"><span>'+G.esc(P.name)+'</span></div>'
      +'<div class="pb-stage"><div class="pb-rays"></div>'+[0,1,2,3,4,5,6].map(i=>'<i class="pb-sp s'+i+'">✦</i>').join('')
@@ -195,13 +201,13 @@ G.scene.lobby=(function(){
   L.pullOdds=function(id){const SH=G.data.shop,P=SH.pulls[id],tot=P.pool.reduce((a,e)=>a+e[2],0);
     const rows=P.pool.map(e=>({i:entryInfo(e),p:e[2]/tot*100})).sort((a,b)=>b.i.t-a.i.t||b.p-a.p);
     const sum=t=>rows.filter(r=>r.i.t===t).reduce((a,r)=>a+r.p,0);
-    const m=G.ui.modal('<h3>📊 '+G.esc(P.name)+' 확률표</h3><div class="odd-sum"><span class="t3">★★★ '+sum(3).toFixed(1)+'%</span><span class="t2">★★ '+sum(2).toFixed(1)+'%</span><span class="t1">★ '+sum(1).toFixed(1)+'%</span></div><table class="odds">'+rows.map(r=>'<tr class="t'+r.i.t+'"><td>'+r.i.ic+' '+G.esc(r.i.n)+'</td><td>'+STAR(r.i.t)+'</td><td>'+r.p.toFixed(1)+'%</td></tr>').join('')+'</table><div class="sub">중복 조수·조명은 🪙 '+SH.dupCoin+'로 바뀌어요.'+(P.pity?'<br>천장 '+P.pity+'회: 그동안 신규가 안 나오면 다음 뽑기에 신규 조수·조명이 확정이에요.':'')+'</div><div class="acts"><button class="btn main" id="od_ok">닫기</button></div>');
+    const m=G.ui.modal('<h3>📊 '+G.esc(P.name)+' 확률표</h3><div class="odd-sum"><span class="t3">★★★ '+sum(3).toFixed(1)+'%</span><span class="t2">★★ '+sum(2).toFixed(1)+'%</span><span class="t1">★ '+sum(1).toFixed(1)+'%</span></div><div style="max-height:46vh;overflow:auto"><table class="odds">'+rows.map(r=>'<tr class="t'+r.i.t+'"><td>'+r.i.ic+' '+G.esc(r.i.n)+'</td><td>'+STAR(r.i.t)+'</td><td>'+r.p.toFixed(1)+'%</td></tr>').join('')+'</table></div><div class="sub">중복 조수·조명은 🪙 '+SH.dupCoin+'로 바뀌어요.'+(P.pity?'<br>천장 '+P.pity+'회: 그동안 신규가 안 나오면 다음 뽑기에 신규 조수·조명이 확정이에요.':'')+'</div><div class="acts"><button class="btn main" id="od_ok">닫기</button></div>');
     m.querySelector('#od_ok').onclick=()=>G.ui.closeModal()};
   /* 뽑기 연출: 워프 → 섬광 → 소환진 위 카드 뒷면 → 뒤집기 → 공개 (js/engine/gachafx.js) */
   L.pullPlay=function(id,n){const SH=G.data.shop,P=SH.pulls[id];const raw=n===10?ST.pull10(id):ST.pull(id);if(!raw){A.sfx('no');G.ui.toast('재화가 부족해요');return}
     const res=n===10?raw:[raw],best=Math.max.apply(null,res.map(r=>resInfo(r).t)),hero=res.find(r=>resInfo(r).t===best),hi=resInfo(hero);
     const old=document.querySelector('.gfx');if(old)old.remove();
-    const KIND={asst:'조수',theme:'조명',item:'아이템',item3:'아이템 묶음',coin:'합의금'};
+    const KIND={asst:'조수',theme:'조명',item:'아이템',item3:'아이템 묶음',coin:'합의금',gold:'재화'};
     const isNew=!hero.dup&&(hero.type==='asst'||hero.type==='theme');
     let fx;const done=()=>{if(fx)fx.remove();L.shop('pull')};
     const again=n===10?(P.cost10||P.cost):P.cost;
@@ -218,8 +224,8 @@ G.scene.lobby=(function(){
       if(n===10)api.acts.innerHTML=info+'<div class="gfx-btns"><button class="pbtn p10" id="gx_all"><b>10장 모두 보기</b></button></div>';
       else api.acts.innerHTML=info+'<div class="gfx-btns"><button class="pbtn p10" id="gx_ok"><b>확인</b></button><button class="pbtn p1" id="gx_again" '+(ST.canPay(again)?'':'disabled')+'><small>한 번 더</small><b>'+costTxt(again)+'</b></button></div>';
       const q=x=>api.acts.querySelector(x);if(q('#gx_all'))q('#gx_all').onclick=gridView;if(q('#gx_ok'))q('#gx_ok').onclick=done;if(q('#gx_again'))q('#gx_again').onclick=()=>{fx.remove();L.pullPlay(id,n)}}})};
-  L.shop=function(tab){tab=tab||'shop';const b=page('상점',{tab:'shop',theme:'gold'});ST.regen();const SH=G.data.shop,full=ST.data.fee>=C.FEE_MAX,eta=ST.feeEta();
-    const TB=[['shop','🛒 상점'],['pull','🎰 뽑기']];
+  L.shop=function(tab){tab=tab||'pull';const b=page('상점',{tab:'shop',theme:'gold'});ST.regen();const SH=G.data.shop,full=ST.data.fee>=C.FEE_MAX,eta=ST.feeEta();
+    const TB=[['pull','🎰 뽑기'],['shop','🛒 상점']];
     let h='<div class="tabs">'+TB.map(t=>'<button class="tb'+(t[0]===tab?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
     if(tab==='shop'){
       h+='<h3>⚖️ 변호사 선임비</h3><div class="rec"><div class="row"><b>보유 '+ST.data.fee+' / '+C.FEE_MAX+'</b><span class="sub">'+(eta!=null?'다음 +1까지 '+fmtT(eta):'가득 참')+'</span></div><div class="sub">10분마다 1개씩 자동으로 충전돼요.</div></div>'
