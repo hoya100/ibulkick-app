@@ -381,3 +381,7 @@ svg.pic *{vector-effect:none}
 .fbrate .btn small{font-size:11px;opacity:.85}
 .fbrate .btn.on{outline:2px solid var(--gold,#c9a55c);background:rgba(201,165,92,.18)}
 #fb_t{width:100%;box-sizing:border-box}
+/* 읽기 쉬운 글씨: 특별 재판·사건 카드 */
+.sp-card,.sp-card div{color:var(--dp-text)!important}
+.sp-card b{color:var(--dp-brass)!important}
+.sp-card .ic{filter:none}

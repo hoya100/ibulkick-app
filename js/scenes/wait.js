@@ -43,10 +43,10 @@ G.scene.wait=(function(){
     const hdF=hdBuildFigure('JUDGE'),st0=hdF.style;
     const gPL=E('g'),gPR=E('g'),gTool=E('g');
     const SL=[CX-st0.shoulder_dx,st0.shoulder_y],SR=[CX+st0.shoulder_dx,st0.shoulder_y],L1=26,L2=27.5;
-    function paper(gr){A(gr,-15,-42,30,42,'#efe6cc',OUT);A(gr,6,-40,7,40,'#d9cca8',{opacity:.55});const ls=[];for(let i=0;i<5;i++)ls.push(A(gr,-11,-35+i*7.4,20,3,'#7d86a8'));E('polygon',{points:'15,-42 15,-34 7,-42',fill:'#c9bd98'},gr);return ls}
+    function paper(gr){A(gr,-14,-40,30,42,'#2a1c0e',{opacity:.35});A(gr,-15,-42,30,42,'#f2e9d0',OUT);A(gr,-15,-42,30,3,'#fff8e4');A(gr,8,-40,6,40,'#ddd0aa',{opacity:.6});A(gr,-15,-5,30,3,'#d2c49a');const ls=[];for(let i=0;i<5;i++)ls.push(A(gr,-11,-35+i*7.4,20,2.4,'#6f7aa3'));E('polygon',{points:'15,-42 15,-33 6,-42',fill:'#cdbf96',stroke:INK,'stroke-width':1.2},gr);A(gr,-11,-39,8,2,'#a33a2a');return ls}
     const linesL=paper(gPL),linesR=paper(gPR);
     const newPage=()=>[linesL,linesR].forEach(ls=>ls.forEach(l=>l.setAttribute('width',(8+Math.random()*14).toFixed(1))));newPage();
-    const lens=E('g',{},gTool);E('circle',{cx:0,cy:-16,r:11,fill:'#bfe9ff','fill-opacity':.4,stroke:GOLD,'stroke-width':3},lens);A(lens,-2,-5,4,14,GOLD,THIN);A(lens,-6,-22,4,3,'#fff',{opacity:.8});
+    const lens=E('g',{},gTool);A(lens,-2.5,-6,5,17,'#6b3f1d',THIN);A(lens,-2.5,-6,2,17,'#8a5a2b');A(lens,-3.5,-8,7,4,'#e3b64a',THIN);E('circle',{cx:0,cy:-17,r:12,fill:'none',stroke:INK,'stroke-width':6},lens);E('circle',{cx:0,cy:-17,r:12,fill:'#cfeeff','fill-opacity':.45,stroke:'#e3b64a','stroke-width':3.4},lens);E('circle',{cx:0,cy:-17,r:9.2,fill:'none',stroke:'#fff3c4','stroke-width':.8,'stroke-opacity':.7},lens);A(lens,-7,-24,5,2,'#fff',{opacity:.9});A(lens,-7,-21,2,2,'#fff',{opacity:.9});
     const pen=E('g',{},gTool);A(pen,-1.5,-16,3,18,'#222');A(pen,-1.5,-18,3,3,GOLD);E('polygon',{points:'-1.5,2 1.5,2 0,6',fill:'#222'},pen);
     /* 책상: 서류 더미 · 법봉 · 찻잔 · 명패 */
     /* 역기구학: 어깨→팔꿈치→손 */
