@@ -58,7 +58,7 @@ G.state=(function(){
   X.equip=(kind,k)=>{S[kind]=S[kind]||{own:{},eq:''};S[kind].eq=(S[kind].eq===k?'':k);X.save()};
   X.eq=kind=>(S[kind]||{}).eq||'';
   /* 뽑기: 결과 {type,key,dup,coin,items} 를 돌려준다 */
-  X.pull=function(id){const P=SH().pulls[id];if(!X.pay(P.cost))return null;let pool=P.pool;
+  const roll=function(id){const P=SH().pulls[id];let pool=P.pool;
     X.bump('pull');if(P.pity){S.pity=S.pity||{};const miss=S.pity[id]||0;if(miss>=P.pity-1){const un=pool.filter(e=>(e[0]==='asst'&&!X.own('asst',e[1]))||(e[0]==='theme'&&!X.own('themes',e[1])));if(un.length)pool=un}}
     const tot=pool.reduce((a,e)=>a+e[2],0);let r=Math.random()*tot,e=pool[pool.length-1];for(const x of pool){r-=x[2];if(r<=0){e=x;break}}
     const out={type:e[0],key:e[1]};
@@ -68,6 +68,9 @@ G.state=(function(){
     else{const kind=e[0]==='asst'?'asst':'themes';const nw=X.grant(kind,e[1]);out.dup=!nw;if(!nw){out.coin=SH().dupCoin;X.addCoin(SH().dupCoin)}}
     if(P.pity){const fresh=(out.type==='asst'||out.type==='theme')&&!out.dup;S.pity[id]=fresh?0:(S.pity[id]||0)+1;X.save()}
     return out};
+  X.pull=function(id){const P=SH().pulls[id];if(!X.pay(P.cost))return null;return roll(id)};
+  /* 10연: P.cost10 을 한 번에 내고 10번 굴린다(천장 카운트도 10번 다 반영) */
+  X.pull10=function(id){const P=SH().pulls[id];if(!P.cost10||!X.pay(P.cost10))return null;const out=[];for(let i=0;i<10;i++)out.push(roll(id));return out};
   /* 카운터·퀘스트·업적 */
   const seed=()=>{const d=new Date();return d.getFullYear()*372+d.getMonth()*31+d.getDate()};
   X.quests=()=>{if(!S.q||S.q.d!==today())S.q={d:today(),prog:{},got:{}};const Q=G.data.quests,k=seed(),n=Q.length;return [0,2,4].map(i=>Q[(k+i)%n])};

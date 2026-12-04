@@ -9,7 +9,7 @@ G.data.shop={
  gold:[{n:10,won:1200},{n:35,won:3900},{n:80,won:8900}],
  /* 확률(가중치, 합 100). kind: item(해당 아이템)/randItem3(아이템 3개)/asst/theme/coin */
  pulls:{
-  normal:{name:'일반 뽑기',cost:{coin:100},pity:0,pool:[['item','coffee',20],['item','hanky',20],['item','bomb',15],['asst','clerk',8],['asst','guard',8],['asst','intern',9],['theme','dusk',5],['theme','mint',5],['theme','rose',5],['coin',130,5]]},
-  premium:{name:'프리미엄 뽑기',cost:{gold:5},pity:20,pool:[['asst','clerk',15],['asst','guard',15],['asst','intern',15],['theme','dusk',12],['theme','mint',12],['theme','rose',12],['rand3','',19]]}},
+  normal:{name:'일반 뽑기',sub:'매일 가볍게 · 합의금으로 뽑아요',cost:{coin:100},cost10:{coin:900},feat:['theme','dusk'],pity:0,pool:[['item','coffee',20],['item','hanky',20],['item','bomb',15],['asst','clerk',8],['asst','guard',8],['asst','intern',9],['theme','dusk',5],['theme','mint',5],['theme','rose',5],['coin',130,5]]},
+  premium:{name:'프리미엄 뽑기',sub:'조수·조명 신규 획득! · 천장 20회',cost:{gold:5},cost10:{gold:45},feat:['asst','clerk'],pity:20,pool:[['asst','clerk',15],['asst','guard',15],['asst','intern',15],['theme','dusk',12],['theme','mint',12],['theme','rose',12],['rand3','',19]]}},
  dupCoin:60
 };
