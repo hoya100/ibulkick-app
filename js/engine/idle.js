@@ -7,7 +7,8 @@ G.engine.idle=(function(){
   function gaze(k,S){setTimeout(()=>{if(on){S.figs[k].setGaze([-1,0,1][Math.floor(Math.random()*3)],[0,0,1][Math.floor(Math.random()*3)]);S.figs[k].redraw()}gaze(k,S)},1800+Math.random()*3000)}
   I.start=function(S){
     Object.keys(S.figs).forEach(k=>{blink(k,S);gaze(k,S)});
-    const t0=performance.now();(function loop(now){const t=(now-t0)/1000;
-      if(on)for(const k in S.slots){const s=Math.sin(t*1.6+PH[k]),el=S.slots[k];el.style.transform='translateY('+(-s*1.2).toFixed(2)+'px) scale('+(1+s*.0045).toFixed(4)+','+(1+s*.007).toFixed(4)+')'}
+    let last=0;const t0=performance.now();(function loop(now){const t=(now-t0)/1000;
+      if(now-last<33||document.hidden||G.ui.stageCovered()){requestAnimationFrame(loop);return}last=now;
+      if(on)for(const k in S.slots){const s=Math.sin(t*1.6+PH[k]),el=S.slots[k];el.style.transform='translateY('+(-s*1.2).toFixed(2)+'px)'}
       requestAnimationFrame(loop)})(t0)};
   return I})();

@@ -605,14 +605,15 @@ function hdBust(el,key){const F=hdBuildFigure(key),cvs=document.createElement('c
   if(armR){const S=[SRx+dT,SYo+ty],r=ik2(S,[cur.rx-jx,cur.ry+jy]);arms.R={S:S,E:[r.ex,r.ey],H:[r.hx,r.hy]};hr=[r.hx,r.hy]}
   hairStep(tl*.9+tn*.5,ln+cur.ty);
   F.render(tctx,{cx:CXo+Math.round(cur.sh),cy:CYo,tilt:tl,lean:Math.round(ln),ty:ty,turn:tn,hair:{sx:hsp.x,sy:hsp.y},arms:(armL||armR)?arms:null});props();hdEnhance(tmp,cvs)}
- function tick(ts){raf=0;const dt=Math.min(.06,(ts-lastTs)/1000||.016);lastTs=ts;t+=dt;const k=1-Math.exp(-rate*dt);let mv=0;
+ let drawMs=0;function tick(ts){raf=0;const dt=Math.min(.06,(ts-lastTs)/1000||.016);lastTs=ts;t+=dt;const k=1-Math.exp(-rate*dt);let mv=0;
   for(const n of NUM){const d=tgt[n]-cur[n];cur[n]+=d*k;mv=Math.max(mv,Math.abs(d))}
   if(cur.burst>0)cur.burst=Math.max(0,cur.burst-dt*2.6);
   if(laT)armL=true;else if(armL&&Math.hypot(cur.lx-REST.L[0],cur.ly-REST.L[1])<3)armL=false;
   if(raT)armR=true;else if(armR&&Math.hypot(cur.rx-REST.R[0],cur.ry-REST.R[1])<3)armR=false;
   const moving=mv>.12||tgt.doze>0||tgt.jit>0||cur.burst>.03||cur.doze>.03||cur.jit>.03||(armL&&!laT)||(armR&&!raT)||Math.abs(hsp.x)>.25||Math.abs(hsp.y)>.25||Math.abs(hsp.vx)>.8;
   if(!cvs.isConnected){raf=0;return}
-  if(mv>1.5||ts-lastDraw>=(moving||talk?40:100)){lastDraw=ts;if(!document.hidden)draw()}
+  /* 성능: 움직임이 없으면 드물게(0.3초), 움직일 땐 40ms, 그리기가 느린 기기에서는 그리기 시간의 3배 이상 간격을 둔다. 화면에 안 보이면 안 그린다. */
+  if(mv>1.5||ts-lastDraw>=Math.max(moving||talk?40:300,drawMs*3)){lastDraw=ts;if(!document.hidden&&cvs.offsetParent!==null&&!G.ui.stageCovered()){const q0=performance.now();draw();drawMs=drawMs*.8+(performance.now()-q0)*.2}}
   raf=requestAnimationFrame(tick)}
  function kick(){if(!raf){lastTs=performance.now();raf=requestAnimationFrame(tick)}}
  /* 자세 바꾸기: F.pose('slam',{rate:40}) / 일부만 덮어쓰기 F.pose({lx:-70},{rate:30}) / {snap:true}=즉시 */
