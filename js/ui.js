@@ -2,6 +2,10 @@
 G.ui=(function(){
   const U={hudH:0,dockH:0};
   U.screen=function(html,cls){const host=G.$('screen');host.innerHTML='';const s=G.el('div','scr '+(cls||''),html,host);return s};
+  /* 로비(홈·탭 화면)가 법정 장면을 완전히 덮고 있으면 뒤의 캐릭터·효과는 그릴 필요가 없다(모바일 성능) */
+  U.stageCovered=()=>!!document.querySelector('#screen>.scr.lobby,#screen>.scr.pg');
+  U.watchCover=()=>{const sc=document.getElementById('screen'),st=document.getElementById('world');if(!sc||!st||!window.MutationObserver)return;
+    const f=()=>{st.style.visibility=U.stageCovered()?'hidden':''};new MutationObserver(f).observe(sc,{childList:true});f()};
   U.clearScreen=()=>{G.$('screen').innerHTML=''};
   U.modal=function(html,cls){const m=G.$('modal');m.innerHTML='<div class="mbox '+(cls||'')+'">'+html+'</div>';m.classList.add('on');return m.firstChild};
   U.closeModal=()=>{const m=G.$('modal');m.classList.remove('on');m.innerHTML=''};

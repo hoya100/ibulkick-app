@@ -80,7 +80,9 @@ G.scene.office=(function(){
     const bub=$('o_bubble');
     function say(s,ms){if(!s){bub.classList.remove('on');return}bub.textContent=s;bub.classList.add('on');spPlaceBubble(bub);bubbleOff=t+(ms||2600)/1000}
     function nextStep(){if(!queue.length)queue=plan();step=queue.shift();tgt=P[step.p];stepEnd=t+step.d/1000;if(step.s)say(step.s,Math.min(step.d,3400))}
-    let last=0;function loop(ts){if(last){const dt=Math.min(ts-last,64)/1000;t+=dt;if(!step||t>=stepEnd)nextStep();if(bubbleOff&&t>bubbleOff){say(null);bubbleOff=0}render(dt)}last=ts;raf=requestAnimationFrame(loop)}
+    /* 성능: 사무실 캐릭터는 초당 약 24번만 그리고(느린 기기는 그리기 시간의 3배 간격), 탭이 숨겨졌으면 쉰다 */
+    let last=0,lastR=0,costMs=0;function loop(ts){if(document.hidden){last=ts;raf=requestAnimationFrame(loop);return}if(last){const dt=Math.min(ts-last,64)/1000;t+=dt;if(!step||t>=stepEnd)nextStep();if(bubbleOff&&t>bubbleOff){say(null);bubbleOff=0}
+      if(ts-lastR>=Math.max(41,costMs*3)){const rdt=Math.min(ts-lastR,100)/1000;lastR=ts;const q0=performance.now();render(rdt);costMs=costMs*.8+(performance.now()-q0)*.2}}last=ts;raf=requestAnimationFrame(loop)}
     $('o_cw').addEventListener('click',()=>{G.audio&&G.audio.sfx('tap');queue.unshift({p:'wave',d:1800,s:rnd(LL.poke||['앗!'])});stepEnd=0});
     /* 배경(통창 도시)은 책상 세트 위치에 맞춰 바닥선(fy)을 잡아 다시 그린다 */
     function drawBg(cwTop,cwH){cancelAnimationFrame(bgRaf);bgRaf=requestAnimationFrame(()=>{if(!host)return;const cv=$('o_bg');if(!cv)return;const hw=host.clientWidth,hh=host.clientHeight;if(!hw||!hh)return;

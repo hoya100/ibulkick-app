@@ -2735,14 +2735,15 @@ function hdBust(el,key){const F=hdBuildFigure(key),cvs=document.createElement('c
   if(armR){const S=[SRx+dT,SYo+ty],r=ik2(S,[cur.rx-jx,cur.ry+jy]);arms.R={S:S,E:[r.ex,r.ey],H:[r.hx,r.hy]};hr=[r.hx,r.hy]}
   hairStep(tl*.9+tn*.5,ln+cur.ty);
   F.render(tctx,{cx:CXo+Math.round(cur.sh),cy:CYo,tilt:tl,lean:Math.round(ln),ty:ty,turn:tn,hair:{sx:hsp.x,sy:hsp.y},arms:(armL||armR)?arms:null});props();hdEnhance(tmp,cvs)}
- function tick(ts){raf=0;const dt=Math.min(.06,(ts-lastTs)/1000||.016);lastTs=ts;t+=dt;const k=1-Math.exp(-rate*dt);let mv=0;
+ let drawMs=0;function tick(ts){raf=0;const dt=Math.min(.06,(ts-lastTs)/1000||.016);lastTs=ts;t+=dt;const k=1-Math.exp(-rate*dt);let mv=0;
   for(const n of NUM){const d=tgt[n]-cur[n];cur[n]+=d*k;mv=Math.max(mv,Math.abs(d))}
   if(cur.burst>0)cur.burst=Math.max(0,cur.burst-dt*2.6);
   if(laT)armL=true;else if(armL&&Math.hypot(cur.lx-REST.L[0],cur.ly-REST.L[1])<3)armL=false;
   if(raT)armR=true;else if(armR&&Math.hypot(cur.rx-REST.R[0],cur.ry-REST.R[1])<3)armR=false;
   const moving=mv>.12||tgt.doze>0||tgt.jit>0||cur.burst>.03||cur.doze>.03||cur.jit>.03||(armL&&!laT)||(armR&&!raT)||Math.abs(hsp.x)>.25||Math.abs(hsp.y)>.25||Math.abs(hsp.vx)>.8;
   if(!cvs.isConnected){raf=0;return}
-  if(mv>1.5||ts-lastDraw>=(moving||talk?40:100)){lastDraw=ts;if(!document.hidden)draw()}
+  /* 성능: 움직임이 없으면 드물게(0.3초), 움직일 땐 40ms, 그리기가 느린 기기에서는 그리기 시간의 3배 이상 간격을 둔다. 화면에 안 보이면 안 그린다. */
+  if(mv>1.5||ts-lastDraw>=Math.max(moving||talk?40:300,drawMs*3)){lastDraw=ts;if(!document.hidden&&cvs.offsetParent!==null&&!G.ui.stageCovered()){const q0=performance.now();draw();drawMs=drawMs*.8+(performance.now()-q0)*.2}}
   raf=requestAnimationFrame(tick)}
  function kick(){if(!raf){lastTs=performance.now();raf=requestAnimationFrame(tick)}}
  /* 자세 바꾸기: F.pose('slam',{rate:40}) / 일부만 덮어쓰기 F.pose({lx:-70},{rate:30}) / {snap:true}=즉시 */
@@ -3267,10 +3268,10 @@ G.engine.courtExtURL=function(){if(extURL)return extURL;const cv=document.create
 G.engine.fx=(function(){
   const F={};let cv,cx,B,motes=[];
   F.init=function(world,bg){const Wd=G.engine.WORLD;B=bg;
-    cv=document.createElement('canvas');cv.width=Wd.CW;cv.height=Wd.CH;cv.className='layer';cv.style.cssText='left:'+Wd.OX+'px;top:'+Wd.OY+'px;mix-blend-mode:screen;pointer-events:none';
+    cv=document.createElement('canvas');cv.width=Wd.CW;cv.height=Wd.CH;cv.className='layer';cv.style.cssText='left:'+Wd.OX+'px;top:'+Wd.OY+'px;pointer-events:none';
     world.appendChild(cv);cx=cv.getContext('2d');
-    motes=Array.from({length:36},()=>({x:Math.random()*Wd.CW,y:Math.random()*Wd.CH*.7,r:1+Math.random()*2.2,v:4+Math.random()*9,p:Math.random()*6}));
-    const t0=performance.now();(function loop(now){const t=(now-t0)/1000,W=Wd.CW,H=Wd.CH,L=B.theme.light;
+    motes=Array.from({length:18},()=>({x:Math.random()*Wd.CW,y:Math.random()*Wd.CH*.7,r:1+Math.random()*2.2,v:4+Math.random()*9,p:Math.random()*6}));
+    let last=0;const t0=performance.now();(function loop(now){if(now-last<45||document.hidden||cv.offsetParent===null||G.ui.stageCovered()){requestAnimationFrame(loop);return}last=now;const t=(now-t0)/1000,W=Wd.CW,H=Wd.CH,L=B.theme.light;
       cx.clearRect(0,0,W,H);const fl=.07+.03*Math.sin(t*.9);
       ((B.photo||B.hd)?[]:[[W*.135,W*.12],[W*.865,W*.12]]).forEach(([x,w])=>{cx.fillStyle='rgba('+rgb(L)+','+fl+')';cx.beginPath();cx.moveTo(x-w/2,H*.14);cx.lineTo(x+w/2,H*.14);cx.lineTo(x+w*1.6,H*.9);cx.lineTo(x-w*1.6,H*.9);cx.fill()});
       for(const m of motes){const y=(m.y+t*m.v)%(H*.75),x=m.x+Math.sin(t*.6+m.p)*14;cx.fillStyle='rgba(255,236,190,'+(.25+.25*Math.sin(t*1.3+m.p))+')';cx.beginPath();cx.arc(x,y,m.r,0,7);cx.fill()}
@@ -3374,8 +3375,9 @@ G.engine.idle=(function(){
   function gaze(k,S){setTimeout(()=>{if(on){S.figs[k].setGaze([-1,0,1][Math.floor(Math.random()*3)],[0,0,1][Math.floor(Math.random()*3)]);S.figs[k].redraw()}gaze(k,S)},1800+Math.random()*3000)}
   I.start=function(S){
     Object.keys(S.figs).forEach(k=>{blink(k,S);gaze(k,S)});
-    const t0=performance.now();(function loop(now){const t=(now-t0)/1000;
-      if(on)for(const k in S.slots){const s=Math.sin(t*1.6+PH[k]),el=S.slots[k];el.style.transform='translateY('+(-s*1.2).toFixed(2)+'px) scale('+(1+s*.0045).toFixed(4)+','+(1+s*.007).toFixed(4)+')'}
+    let last=0;const t0=performance.now();(function loop(now){const t=(now-t0)/1000;
+      if(now-last<33||document.hidden||G.ui.stageCovered()){requestAnimationFrame(loop);return}last=now;
+      if(on)for(const k in S.slots){const s=Math.sin(t*1.6+PH[k]),el=S.slots[k];el.style.transform='translateY('+(-s*1.2).toFixed(2)+'px)'}
       requestAnimationFrame(loop)})(t0)};
   return I})();
 
@@ -4005,6 +4007,10 @@ G.tm=(function(){
 G.ui=(function(){
   const U={hudH:0,dockH:0};
   U.screen=function(html,cls){const host=G.$('screen');host.innerHTML='';const s=G.el('div','scr '+(cls||''),html,host);return s};
+  /* 로비(홈·탭 화면)가 법정 장면을 완전히 덮고 있으면 뒤의 캐릭터·효과는 그릴 필요가 없다(모바일 성능) */
+  U.stageCovered=()=>!!document.querySelector('#screen>.scr.lobby,#screen>.scr.pg');
+  U.watchCover=()=>{const sc=document.getElementById('screen'),st=document.getElementById('world');if(!sc||!st||!window.MutationObserver)return;
+    const f=()=>{st.style.visibility=U.stageCovered()?'hidden':''};new MutationObserver(f).observe(sc,{childList:true});f()};
   U.clearScreen=()=>{G.$('screen').innerHTML=''};
   U.modal=function(html,cls){const m=G.$('modal');m.innerHTML='<div class="mbox '+(cls||'')+'">'+html+'</div>';m.classList.add('on');return m.firstChild};
   U.closeModal=()=>{const m=G.$('modal');m.classList.remove('on');m.innerHTML=''};
@@ -4962,7 +4968,9 @@ G.scene.office=(function(){
     const bub=$('o_bubble');
     function say(s,ms){if(!s){bub.classList.remove('on');return}bub.textContent=s;bub.classList.add('on');spPlaceBubble(bub);bubbleOff=t+(ms||2600)/1000}
     function nextStep(){if(!queue.length)queue=plan();step=queue.shift();tgt=P[step.p];stepEnd=t+step.d/1000;if(step.s)say(step.s,Math.min(step.d,3400))}
-    let last=0;function loop(ts){if(last){const dt=Math.min(ts-last,64)/1000;t+=dt;if(!step||t>=stepEnd)nextStep();if(bubbleOff&&t>bubbleOff){say(null);bubbleOff=0}render(dt)}last=ts;raf=requestAnimationFrame(loop)}
+    /* 성능: 사무실 캐릭터는 초당 약 24번만 그리고(느린 기기는 그리기 시간의 3배 간격), 탭이 숨겨졌으면 쉰다 */
+    let last=0,lastR=0,costMs=0;function loop(ts){if(document.hidden){last=ts;raf=requestAnimationFrame(loop);return}if(last){const dt=Math.min(ts-last,64)/1000;t+=dt;if(!step||t>=stepEnd)nextStep();if(bubbleOff&&t>bubbleOff){say(null);bubbleOff=0}
+      if(ts-lastR>=Math.max(41,costMs*3)){const rdt=Math.min(ts-lastR,100)/1000;lastR=ts;const q0=performance.now();render(rdt);costMs=costMs*.8+(performance.now()-q0)*.2}}last=ts;raf=requestAnimationFrame(loop)}
     $('o_cw').addEventListener('click',()=>{G.audio&&G.audio.sfx('tap');queue.unshift({p:'wave',d:1800,s:rnd(LL.poke||['앗!'])});stepEnd=0});
     /* 배경(통창 도시)은 책상 세트 위치에 맞춰 바닥선(fy)을 잡아 다시 그린다 */
     function drawBg(cwTop,cwH){cancelAnimationFrame(bgRaf);bgRaf=requestAnimationFrame(()=>{if(!host)return;const cv=$('o_bg');if(!cv)return;const hw=host.clientWidth,hh=host.clientHeight;if(!hw||!hh)return;
@@ -5372,7 +5380,7 @@ G.app=(function(){
     if(q.has('dev'))X.devPanel(S);
     window.S=S;
     try{const so=G.scene.lobby.summonDecode(location.hash);if(so){G._summon=so;history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
-    setTimeout(()=>{try{G.ops.apply()}catch(e){}},2500);try{G.tm.log('app_open',ST.data.profile.trials?'ret':'new')}catch(e){}
+    setTimeout(()=>{try{G.ops.apply()}catch(e){}},2500);try{G.ui.watchCover()}catch(e){}try{G.tm.log('app_open',ST.data.profile.trials?'ret':'new')}catch(e){}
     const go=q.get('go');   /* 개발·시험용: ?go=lobby 처럼 바로 해당 화면으로 */
     if(go==='lobby')G.scene.lobby.show();else if(go==='story')X.story();else G.scene.title.show()};
   X.title=()=>{G.scene.lobby.hide();G.scene.title.show()};
